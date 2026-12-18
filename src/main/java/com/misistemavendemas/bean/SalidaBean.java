@@ -31,18 +31,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.servlet.http.HttpSession;
-import org.primefaces.model.charts.ChartData;
-import org.primefaces.model.charts.axes.cartesian.CartesianScales;
-import org.primefaces.model.charts.axes.cartesian.linear.CartesianLinearAxes;
-import org.primefaces.model.charts.bar.BarChartDataSet;
-import org.primefaces.model.charts.bar.BarChartModel;
-import org.primefaces.model.charts.bar.BarChartOptions;
-import org.primefaces.model.charts.donut.DonutChartDataSet;
-import org.primefaces.model.charts.donut.DonutChartModel;
-import org.primefaces.model.charts.line.LineChartDataSet;
-import org.primefaces.model.charts.line.LineChartModel;
-import org.primefaces.model.charts.line.LineChartOptions;
-import org.primefaces.model.charts.optionconfig.title.Title;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Panel de decisión de salidas de producto: indicadores, ABC, rotación, alertas de quiebre, productos sin
@@ -110,12 +101,12 @@ public class SalidaBean implements Serializable {
     private List<ResumenProducto> lstSinMovimiento = new ArrayList<>();
     private List<Alerta> lstAlertas = new ArrayList<>();
 
-    // ---- gráficas
-    private BarChartModel modeloVentasMes;
-    private BarChartModel modeloPareto;
-    private BarChartModel modeloRotacion;
-    private DonutChartModel modeloAbc;
-    private LineChartModel modeloProyeccion;
+    // ---- gráficas (PrimeFaces 16: <p:chart value="..."> recibe el JSON de configuración de Chart.js)
+    private String modeloVentasMes;
+    private String modeloPareto;
+    private String modeloRotacion;
+    private String modeloAbc;
+    private String modeloProyeccion;
 
     public SalidaBean() {
     }
@@ -465,25 +456,85 @@ public class SalidaBean implements Serializable {
         return l;
     }
 
-    private static CartesianLinearAxes eje(String id, String posicion, boolean cero) {
-        CartesianLinearAxes axis = new CartesianLinearAxes();
-        axis.setId(id);
-        axis.setPosition(posicion);
-        axis.setBeginAtZero(cero);
-        return axis;
+    // ---- Constructores del JSON de Chart.js 4 (reemplazan org.primefaces.model.charts, eliminado en PrimeFaces 16)
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private static ArrayNode numeros(List<?> valores) {
+        ArrayNode a = JSON.createArrayNode();
+        for (Object v : valores) {
+            if (v == null) {
+                a.addNull();
+            } else if (v instanceof Number) {
+                double d = ((Number) v).doubleValue();
+                if (Double.isNaN(d) || Double.isInfinite(d)) {
+                    a.addNull();
+                } else {
+                    a.add(d);
+                }
+            } else {
+                a.add(v.toString());
+            }
+        }
+        return a;
     }
 
-    private static Title titulo(String texto) {
-        Title t = new Title();
-        t.setDisplay(true);
-        t.setText(texto);
-        return t;
+    private static ArrayNode textos(List<String> valores) {
+        ArrayNode a = JSON.createArrayNode();
+        for (String v : valores) {
+            a.add(v);
+        }
+        return a;
+    }
+
+    /** Eje numérico de Chart.js 4: la clave del objeto "scales" es el id que usa yAxisID en cada conjunto de datos. */
+    private static ObjectNode eje(String posicion, boolean cero) {
+        ObjectNode e = JSON.createObjectNode();
+        e.put("type", "linear");
+        e.put("position", posicion);
+        e.put("beginAtZero", cero);
+        return e;
+    }
+
+    /** Conjunto de datos; tipo = "bar" o "line" (permite combinar barras y línea). El eje puede ser null. */
+    private static ObjectNode conjunto(String tipo, String etiqueta, List<?> datos, String eje) {
+        ObjectNode ds = JSON.createObjectNode();
+        ds.put("type", tipo);
+        ds.put("label", etiqueta);
+        ds.set("data", numeros(datos));
+        if (eje != null) {
+            ds.put("yAxisID", eje);
+        }
+        return ds;
+    }
+
+    private static ObjectNode opciones(String titulo, ObjectNode escalas) {
+        ObjectNode o = JSON.createObjectNode();
+        o.put("responsive", true);
+        ObjectNode t = o.putObject("plugins").putObject("title");
+        t.put("display", true);
+        t.put("text", titulo);
+        if (escalas != null) {
+            o.set("scales", escalas);
+        }
+        return o;
+    }
+
+    /** Arma la configuración completa (type + data + options) y la devuelve como JSON para &lt;p:chart value&gt;. */
+    private static String grafica(String tipo, List<String> etiquetas, ArrayNode conjuntos, ObjectNode opciones) {
+        ObjectNode raiz = JSON.createObjectNode();
+        raiz.put("type", tipo);
+        ObjectNode data = raiz.putObject("data");
+        data.set("labels", textos(etiquetas));
+        data.set("datasets", conjuntos);
+        if (opciones != null) {
+            raiz.set("options", opciones);
+        }
+        return raiz.toString();
     }
 
     /** Pareto: ingreso por producto (barras) y porcentaje acumulado (línea). */
     private void construirPareto() {
-        this.modeloPareto = new BarChartModel();
-        ChartData data = new ChartData();
         int n = Math.min(this.topN, this.lstProductos.size());
         List<String> etiquetas = new ArrayList<>();
         List<Number> ingresos = new ArrayList<>();
@@ -497,39 +548,27 @@ public class SalidaBean implements Serializable {
             fondos.add(AnalisisInventario.CLASE_A.equals(r.clase) ? COLOR_PRIMARIO
                     : (AnalisisInventario.CLASE_B.equals(r.clase) ? COLOR_VERDE : COLOR_GRIS));
         }
-        BarChartDataSet barras = new BarChartDataSet();
-        barras.setLabel("Ingreso del periodo");
-        barras.setData(new ArrayList<Object>(ingresos));
-        barras.setBackgroundColor(fondos);
-        barras.setYaxisID("y1");
-        data.addChartDataSet(barras);
+        ArrayNode conjuntos = JSON.createArrayNode();
+        ObjectNode barras = conjunto("bar", "Ingreso del periodo", ingresos, "y1");
+        barras.set("backgroundColor", textos(fondos));
+        conjuntos.add(barras);
 
-        LineChartDataSet linea = new LineChartDataSet();
-        linea.setLabel("% acumulado");
-        linea.setData(acumulado);
-        linea.setBorderColor(COLOR_SECUNDARIO);
-        linea.setBackgroundColor(COLOR_SECUNDARIO);
-        linea.setFill(false);
-        linea.setTension(0.1);
-        linea.setYaxisID("y2");
-        data.addChartDataSet(linea);
-        data.setLabels(etiquetas);
+        ObjectNode linea = conjunto("line", "% acumulado", acumulado, "y2");
+        linea.put("borderColor", COLOR_SECUNDARIO);
+        linea.put("backgroundColor", COLOR_SECUNDARIO);
+        linea.put("fill", false);
+        linea.put("tension", 0.1);
+        conjuntos.add(linea);
 
-        BarChartOptions options = new BarChartOptions();
-        CartesianScales scales = new CartesianScales();
-        scales.addYAxesData(eje("y1", "left", true));
-        scales.addYAxesData(eje("y2", "right", true));
-        options.setScales(scales);
-        options.setTitle(titulo("Pareto de ingresos: top " + n + " productos (azul = clase A, verde = B, gris = C)"));
-        options.setResponsive(true);
-        this.modeloPareto.setOptions(options);
-        this.modeloPareto.setData(data);
+        ObjectNode escalas = JSON.createObjectNode();
+        escalas.set("y1", eje("left", true));
+        escalas.set("y2", eje("right", true));
+        this.modeloPareto = grafica("bar", etiquetas, conjuntos,
+                opciones("Pareto de ingresos: top " + n + " productos (azul = clase A, verde = B, gris = C)", escalas));
     }
 
     /** Venta vs existencia de los productos que más se venden, con los días de inventario que les quedan. */
     private void construirRotacion() {
-        this.modeloRotacion = new BarChartModel();
-        ChartData data = new ChartData();
         List<ResumenProducto> orden = new ArrayList<>(this.lstProductos);
         orden.sort((a, b) -> Double.compare(b.unidades, a.unidades));
         int n = Math.min(this.topN, orden.size());
@@ -544,46 +583,31 @@ public class SalidaBean implements Serializable {
             existencias.add(r.existencia);
             dias.add(r.diasInventario == null ? null : Math.round(r.diasInventario * 10) / 10d);
         }
-        BarChartDataSet bv = new BarChartDataSet();
-        bv.setLabel("Unidades vendidas");
-        bv.setData(vendidas);
-        bv.setBackgroundColor(colores(n, COLOR_PRIMARIO));
-        bv.setYaxisID("y1");
-        data.addChartDataSet(bv);
+        ArrayNode conjuntos = JSON.createArrayNode();
+        ObjectNode bv = conjunto("bar", "Unidades vendidas", vendidas, "y1");
+        bv.set("backgroundColor", textos(colores(n, COLOR_PRIMARIO)));
+        conjuntos.add(bv);
 
-        BarChartDataSet be = new BarChartDataSet();
-        be.setLabel("Existencia actual");
-        be.setData(existencias);
-        be.setBackgroundColor(colores(n, COLOR_GRIS));
-        be.setYaxisID("y1");
-        data.addChartDataSet(be);
+        ObjectNode be = conjunto("bar", "Existencia actual", existencias, "y1");
+        be.set("backgroundColor", textos(colores(n, COLOR_GRIS)));
+        conjuntos.add(be);
 
-        LineChartDataSet ld = new LineChartDataSet();
-        ld.setLabel("Días de inventario");
-        ld.setData(dias);
-        ld.setBorderColor(COLOR_SECUNDARIO);
-        ld.setBackgroundColor(COLOR_SECUNDARIO);
-        ld.setFill(false);
-        ld.setShowLine(false);
-        ld.setYaxisID("y2");
-        data.addChartDataSet(ld);
-        data.setLabels(etiquetas);
+        ObjectNode ld = conjunto("line", "Días de inventario", dias, "y2");
+        ld.put("borderColor", COLOR_SECUNDARIO);
+        ld.put("backgroundColor", COLOR_SECUNDARIO);
+        ld.put("fill", false);
+        ld.put("showLine", false);
+        conjuntos.add(ld);
 
-        BarChartOptions options = new BarChartOptions();
-        CartesianScales scales = new CartesianScales();
-        scales.addYAxesData(eje("y1", "left", true));
-        scales.addYAxesData(eje("y2", "right", true));
-        options.setScales(scales);
-        options.setTitle(titulo("Venta vs existencia: top " + n + " por unidades vendidas"));
-        options.setResponsive(true);
-        this.modeloRotacion.setOptions(options);
-        this.modeloRotacion.setData(data);
+        ObjectNode escalas = JSON.createObjectNode();
+        escalas.set("y1", eje("left", true));
+        escalas.set("y2", eje("right", true));
+        this.modeloRotacion = grafica("bar", etiquetas, conjuntos,
+                opciones("Venta vs existencia: top " + n + " por unidades vendidas", escalas));
     }
 
     /** Cantidad de productos por clase (A concentra el 80 % del ingreso con pocos productos). */
     private void construirAbc() {
-        this.modeloAbc = new DonutChartModel();
-        ChartData data = new ChartData();
         int a = 0, b = 0, c = 0, s = 0;
         for (ResumenProducto r : this.lstProductos) {
             switch (r.clase) {
@@ -593,27 +617,27 @@ public class SalidaBean implements Serializable {
                 default: s++;
             }
         }
-        DonutChartDataSet ds = new DonutChartDataSet();
         List<Number> valores = new ArrayList<>();
         valores.add(a);
         valores.add(b);
         valores.add(c);
         valores.add(s);
-        ds.setData(valores);
         List<String> fondos = new ArrayList<>();
         fondos.add(COLOR_PRIMARIO);
         fondos.add(COLOR_VERDE);
         fondos.add(COLOR_SECUNDARIO);
         fondos.add(COLOR_GRIS);
-        ds.setBackgroundColor(fondos);
-        data.addChartDataSet(ds);
+        ObjectNode ds = JSON.createObjectNode();
+        ds.set("data", numeros(valores));
+        ds.set("backgroundColor", textos(fondos));
+        ArrayNode conjuntos = JSON.createArrayNode();
+        conjuntos.add(ds);
         List<String> etiquetas = new ArrayList<>();
         etiquetas.add("A (80 % del ingreso)");
         etiquetas.add("B (15 %)");
         etiquetas.add("C (5 %)");
         etiquetas.add("Sin ventas en el periodo");
-        data.setLabels(etiquetas);
-        this.modeloAbc.setData(data);
+        this.modeloAbc = grafica("doughnut", etiquetas, conjuntos, null);
     }
 
     /** Historia de los últimos meses completos y proyección (tendencia + escenario con % de crecimiento). */
@@ -639,39 +663,26 @@ public class SalidaBean implements Serializable {
             int y = anioPrimero + (mesPrimero - 1 + i) / 12;
             etiquetas.add(MESES[m] + " " + y);
         }
-        this.modeloVentasMes = new BarChartModel();
-        ChartData dm = new ChartData();
-        BarChartDataSet bi = new BarChartDataSet();
-        bi.setLabel("Ingresos");
         List<Object> li = new ArrayList<>();
         List<Object> lu = new ArrayList<>();
         for (int i = 0; i < this.mesesHistoria; i++) {
             li.add(Math.round(hist[0][i] * 100) / 100d);
             lu.add(hist[1][i]);
         }
-        bi.setData(li);
-        bi.setBackgroundColor(colores(this.mesesHistoria, COLOR_PRIMARIO));
-        bi.setYaxisID("y1");
-        dm.addChartDataSet(bi);
-        LineChartDataSet lineaU = new LineChartDataSet();
-        lineaU.setLabel("Unidades");
-        lineaU.setData(lu);
-        lineaU.setBorderColor(COLOR_SECUNDARIO);
-        lineaU.setBackgroundColor(COLOR_SECUNDARIO);
-        lineaU.setFill(false);
-        lineaU.setTension(0.1);
-        lineaU.setYaxisID("y2");
-        dm.addChartDataSet(lineaU);
-        dm.setLabels(etiquetas);
-        BarChartOptions om = new BarChartOptions();
-        CartesianScales sm = new CartesianScales();
-        sm.addYAxesData(eje("y1", "left", true));
-        sm.addYAxesData(eje("y2", "right", true));
-        om.setScales(sm);
-        om.setTitle(titulo("Ventas mensuales de la tienda (meses completos)"));
-        om.setResponsive(true);
-        this.modeloVentasMes.setOptions(om);
-        this.modeloVentasMes.setData(dm);
+        ArrayNode cm = JSON.createArrayNode();
+        ObjectNode bi = conjunto("bar", "Ingresos", li, "y1");
+        bi.set("backgroundColor", textos(colores(this.mesesHistoria, COLOR_PRIMARIO)));
+        cm.add(bi);
+        ObjectNode lineaU = conjunto("line", "Unidades", lu, "y2");
+        lineaU.put("borderColor", COLOR_SECUNDARIO);
+        lineaU.put("backgroundColor", COLOR_SECUNDARIO);
+        lineaU.put("fill", false);
+        lineaU.put("tension", 0.1);
+        cm.add(lineaU);
+        ObjectNode sm = JSON.createObjectNode();
+        sm.set("y1", eje("left", true));
+        sm.set("y2", eje("right", true));
+        this.modeloVentasMes = grafica("bar", etiquetas, cm, opciones("Ventas mensuales de la tienda (meses completos)", sm));
 
         // --- proyección
         double[] tendencia = AnalisisInventario.pronosticar(serie, mesPrimero, this.mesesProyectado);
@@ -700,39 +711,28 @@ public class SalidaBean implements Serializable {
             tend.add(redondear(tendencia[i]));
             esc.add(redondear(escenario[i]));
         }
-        this.modeloProyeccion = new LineChartModel();
-        ChartData dp = new ChartData();
-        dp.addChartDataSet(lineaSimple("INGRESO".equals(this.metricaProy) ? "Ingresos reales" : "Unidades reales", real, COLOR_PRIMARIO, false));
-        dp.addChartDataSet(lineaSimple(otra.length >= 24 ? "Pronóstico (tendencia + estacionalidad)" : "Pronóstico (tendencia)", tend, COLOR_VERDE, true));
-        dp.addChartDataSet(lineaSimple("Escenario con tus % de crecimiento", esc, COLOR_SECUNDARIO, true));
-        dp.setLabels(etq);
-        LineChartOptions op = new LineChartOptions();
-        CartesianScales sp = new CartesianScales();
-        sp.addYAxesData(eje("y", "left", true));
-        op.setScales(sp);
-        op.setTitle(titulo("Proyección de " + ("INGRESO".equals(this.metricaProy) ? "ingresos" : "unidades") + " a " + this.mesesProyectado + " meses"));
-        op.setResponsive(true);
-        this.modeloProyeccion.setOptions(op);
-        this.modeloProyeccion.setData(dp);
+        ArrayNode cp = JSON.createArrayNode();
+        cp.add(lineaSimple("INGRESO".equals(this.metricaProy) ? "Ingresos reales" : "Unidades reales", real, COLOR_PRIMARIO, false));
+        cp.add(lineaSimple(otra.length >= 24 ? "Pronóstico (tendencia + estacionalidad)" : "Pronóstico (tendencia)", tend, COLOR_VERDE, true));
+        cp.add(lineaSimple("Escenario con tus % de crecimiento", esc, COLOR_SECUNDARIO, true));
+        ObjectNode sp = JSON.createObjectNode();
+        sp.set("y", eje("left", true));
+        this.modeloProyeccion = grafica("line", etq, cp,
+                opciones("Proyección de " + ("INGRESO".equals(this.metricaProy) ? "ingresos" : "unidades") + " a " + this.mesesProyectado + " meses", sp));
     }
 
     private static double redondear(double v) {
         return Math.round(v * 100) / 100d;
     }
 
-    private static LineChartDataSet lineaSimple(String etiqueta, List<Object> datos, String color, boolean punteada) {
-        LineChartDataSet ds = new LineChartDataSet();
-        ds.setLabel(etiqueta);
-        ds.setData(datos);
-        ds.setBorderColor(color);
-        ds.setBackgroundColor(color);
-        ds.setFill(false);
-        ds.setTension(0.15);
+    private static ObjectNode lineaSimple(String etiqueta, List<Object> datos, String color, boolean punteada) {
+        ObjectNode ds = conjunto("line", etiqueta, datos, null);
+        ds.put("borderColor", color);
+        ds.put("backgroundColor", color);
+        ds.put("fill", false);
+        ds.put("tension", 0.15);
         if (punteada) {
-            List<Number> guion = new ArrayList<>();
-            guion.add(6);
-            guion.add(4);
-            ds.setBorderDash(guion);
+            ds.putArray("borderDash").add(6).add(4);
         }
         return ds;
     }
@@ -803,9 +803,9 @@ public class SalidaBean implements Serializable {
     public List<ResumenProducto> getLstProductos() { return lstProductos; }
     public List<ResumenProducto> getLstSinMovimiento() { return lstSinMovimiento; }
     public List<Alerta> getLstAlertas() { return lstAlertas; }
-    public BarChartModel getModeloVentasMes() { return modeloVentasMes; }
-    public BarChartModel getModeloPareto() { return modeloPareto; }
-    public BarChartModel getModeloRotacion() { return modeloRotacion; }
-    public DonutChartModel getModeloAbc() { return modeloAbc; }
-    public LineChartModel getModeloProyeccion() { return modeloProyeccion; }
+    public String getModeloVentasMes() { return modeloVentasMes; }
+    public String getModeloPareto() { return modeloPareto; }
+    public String getModeloRotacion() { return modeloRotacion; }
+    public String getModeloAbc() { return modeloAbc; }
+    public String getModeloProyeccion() { return modeloProyeccion; }
 }

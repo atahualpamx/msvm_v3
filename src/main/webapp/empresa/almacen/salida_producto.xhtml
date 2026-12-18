@@ -151,7 +151,7 @@
                 <p:tabView id="tv" dynamic="true" cache="false" rendered="#{salidaBean.tieneTienda}">
 
                     <p:tab id="tabResumen" title="Resumen">
-                        <p:barChart id="bcVentasMes" model="#{salidaBean.modeloVentasMes}" rendered="#{salidaBean.modeloVentasMes != null}" style="width: 100%; height: 360px;" />
+                        <p:chart id="bcVentasMes" value="#{salidaBean.modeloVentasMes}" rendered="#{salidaBean.modeloVentasMes != null}" style="width: 100%; height: 360px;" />
                         <div class="amx-ayuda">Solo meses completos, para que el mes en curso no distorsione la tendencia.</div>
                     </p:tab>
 
@@ -162,10 +162,10 @@
                         </div>
                         <div class="amx-dos-col">
                             <div>
-                                <p:barChart id="bcPareto" model="#{salidaBean.modeloPareto}" rendered="#{salidaBean.modeloPareto != null}" style="width: 100%; height: 360px;" />
+                                <p:chart id="bcPareto" value="#{salidaBean.modeloPareto}" rendered="#{salidaBean.modeloPareto != null}" style="width: 100%; height: 360px;" />
                             </div>
                             <div>
-                                <p:donutChart id="dcAbc" model="#{salidaBean.modeloAbc}" rendered="#{salidaBean.modeloAbc != null}" style="width: 100%; height: 360px;" />
+                                <p:chart id="dcAbc" value="#{salidaBean.modeloAbc}" rendered="#{salidaBean.modeloAbc != null}" style="width: 100%; height: 360px;" />
                             </div>
                         </div>
                         <p:dataTable id="dtAbc" value="#{salidaBean.lstProductos}" var="r" paginator="true" rows="15"
@@ -194,7 +194,7 @@
                             el inventario en un año al ritmo actual (estimada con la existencia actual más la mitad de lo vendido, porque no se guarda
                             la existencia histórica).
                         </div>
-                        <p:barChart id="bcRotacion" model="#{salidaBean.modeloRotacion}" rendered="#{salidaBean.modeloRotacion != null}" style="width: 100%; height: 360px;" />
+                        <p:chart id="bcRotacion" value="#{salidaBean.modeloRotacion}" rendered="#{salidaBean.modeloRotacion != null}" style="width: 100%; height: 360px;" />
                         <p:dataTable id="dtRotacion" value="#{salidaBean.lstProductos}" var="r" paginator="true" rows="15"
                                      rowsPerPageTemplate="15,30,50" reflow="true" emptyMessage="Sin productos para los filtros elegidos">
                             <p:column headerText="Marca" sortBy="#{r.marca}"><h:outputText value="#{r.marca}" /></p:column>
@@ -311,7 +311,7 @@
                             <b>Escenario</b>: parte del último mes real y aplica tu % de crecimiento mensual compuesto (el primero a la primera tercera parte de los meses,
                             el segundo a la siguiente y el tercero al resto). Es una estimación, no una garantía: con poca historia o ventas irregulares la banda de error es grande.
                         </div>
-                        <p:lineChart id="lcProyeccion" model="#{salidaBean.modeloProyeccion}" rendered="#{salidaBean.modeloProyeccion != null}" style="width: 100%; height: 360px;" />
+                        <p:chart id="lcProyeccion" value="#{salidaBean.modeloProyeccion}" rendered="#{salidaBean.modeloProyeccion != null}" style="width: 100%; height: 360px;" />
                     </p:tab>
                 </p:tabView>
             </h:form>
