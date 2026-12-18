@@ -17,18 +17,18 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.view.ViewScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.transaction.SystemException;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.UserTransaction;
 import org.primefaces.PrimeFaces;
 import org.primefaces.model.CheckboxTreeNode;
 import org.primefaces.model.TreeNode;
@@ -276,7 +276,7 @@ public class PlanVentaBean implements Serializable {
             return true;
         } catch (Exception ee) {
             try {
-                if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (SystemException ex) {
@@ -304,7 +304,7 @@ public class PlanVentaBean implements Serializable {
             return true;
         } catch (Exception ee) {
             try {
-                if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (SystemException ex) {
@@ -334,7 +334,7 @@ public class PlanVentaBean implements Serializable {
             FacesUtil.addSuccessMessage(null, this.bundleMessage.getString("registro_baja"), "");
         } catch (Exception ee) {
             try {
-                if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (SystemException ex) {
@@ -513,7 +513,7 @@ public class PlanVentaBean implements Serializable {
      */
     private boolean verificarSesion(FacesContext fc, ExternalContext ec) {
         try {
-            javax.servlet.http.HttpSession session = (javax.servlet.http.HttpSession) ec.getSession(false);
+            jakarta.servlet.http.HttpSession session = (jakarta.servlet.http.HttpSession) ec.getSession(false);
             
             if (session != null) {
                 this.usuario = (Usuario) session.getAttribute("amxUsr");

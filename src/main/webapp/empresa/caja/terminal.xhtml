@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <!-- DIÁLOGO PRINCIPAL: LISTADO DE TERMINALES DE PAGO -->
     <p:dialog id="d_terminales" widgetVar="popterminales" dynamic="true" 
               position="center" header="Terminales Punto de Venta (#{tiendaBean.tienda.nombre})" 
@@ -93,9 +93,9 @@
               modal="true" responsive="true" width="55vw" resizable="false" position="center" fitViewport="true"
               closeOnEscape="true">                    
         <h:panelGroup id="pnlFormTerminal" layout="block">
-            <div class="ui-fluid p-formgrid p-grid" id="pnlTerminal">    
+            <div class="ui-fluid formgrid grid" id="pnlTerminal">    
                 <!-- Access Token -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="txtAccessToken" value="Access Token" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <div class="ui-inputgroup">
                         <p:password id="txtAccessToken" value="#{tiendaBean.configuracionTerminalPago.accessToken}" 
@@ -108,17 +108,17 @@
                     </div>
                 </div>
                 <!-- Public Key -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="txtPublicKey" value="Public Key (Opcional)" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:inputText id="txtPublicKey" value="#{tiendaBean.configuracionTerminalPago.publicKey}" maxlength="255" />
                 </div>
                 <!-- Store Id -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="txtStoreId" value="Store Id" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:inputText id="txtStoreId" value="#{tiendaBean.configuracionTerminalPago.storeId}" maxlength="100" />
                 </div>
                 <!-- Caja -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="cmbCajaTerminal" value="#{label['caja']}" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:selectOneMenu id="cmbCajaTerminal" value="#{tiendaBean.configuracionTerminalPago.idCaja}" 
                                      required="true" converter="cajaConverter" style="width: 100%;">
@@ -128,7 +128,7 @@
                     </p:selectOneMenu>
                 </div>
                 <!-- Proveedor -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="cmbProveedor" value="Proveedor" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:selectOneMenu id="cmbProveedor" value="#{tiendaBean.configuracionTerminalPago.proveedor}" required="true" style="width: 100%;">
                         <f:selectItem itemLabel="Mercado Pago Point" itemValue="MERCADO_PAGO" />
@@ -138,19 +138,19 @@
                     </p:selectOneMenu>
                 </div>
                 <!-- Nombre Terminal -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="txtNombreTerminal" value="Nombre Terminal" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:inputText id="txtNombreTerminal" value="#{tiendaBean.configuracionTerminalPago.nombreTerminal}" 
                                  maxlength="100" required="true" placeholder="Ej: Point Smart Caja 1" />
                 </div>
                 <!-- Device ID -->
-                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                <div class="field col-12 md:col-6" style="margin-bottom: 10px;">
                     <p:outputLabel for="txtDeviceId" value="Device ID (S/N)" style="font-weight: bold; display: block; margin-bottom: 4px;" />
                     <p:inputText id="txtDeviceId" value="#{tiendaBean.configuracionTerminalPago.deviceId}" 
                                  maxlength="100" required="true" placeholder="PAX_A920_SN_12345" />
                 </div>
                 <!-- Contenedor en fila única con Flexbox -->
-                <div class="p-col-12" style="display: flex; gap: 15px; margin-bottom: 10px;">
+                <div class="col-12" style="display: flex; gap: 15px; margin-bottom: 10px;">
                     <!-- Modo Sandbox -->
                     <div style="flex: 1;">
                         <p:outputLabel for="chkSandbox" value="Modo Sandbox" style="font-weight: bold; display: block; margin-bottom: 4px;" />
@@ -173,7 +173,7 @@
             </div>
         </h:panelGroup>
         <f:facet name="footer">
-            <div class="p-d-flex p-jc-end p-ai-center" style="gap: 0.5rem;">
+            <div class="flex justify-content-end align-items-center" style="gap: 0.5rem;">
                 <p:tooltip for="btnGuardarTerm" value="#{label.guardar}" />
                 <p:commandButton id="btnGuardarTerm" 
                                  icon="pi pi-save" 

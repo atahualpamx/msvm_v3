@@ -16,14 +16,14 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.faces.context.ExternalContext;
+import jakarta.faces.context.ExternalContext;
 import javax.imageio.ImageIO;
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 import com.misistemavendemas.entities.Empresa;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import javax.persistence.TypedQuery;
+import jakarta.persistence.TypedQuery;
 import org.apache.commons.io.FilenameUtils;
 
 /**

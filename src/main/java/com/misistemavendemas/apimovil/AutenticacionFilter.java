@@ -3,12 +3,12 @@ package com.misistemavendemas.apimovil;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.misistemavendemas.entities.Usuario;
 import java.io.IOException;
-import javax.annotation.Priority;
-import javax.enterprise.inject.spi.CDI;
-import javax.ws.rs.Priorities;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.container.ContainerRequestFilter;
-import javax.ws.rs.ext.Provider;
+import jakarta.annotation.Priority;
+import jakarta.enterprise.inject.spi.CDI;
+import jakarta.ws.rs.Priorities;
+import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.container.ContainerRequestFilter;
+import jakarta.ws.rs.ext.Provider;
 
 /**
  * Exige "Authorization: Bearer <token de acceso>" en los recursos marcados con @Seguro.
@@ -48,7 +48,7 @@ public class AutenticacionFilter implements ContainerRequestFilter {
         rc.setProperty(PROP_USUARIO, u);
     }
 
-    private static javax.ws.rs.core.Response noAutorizado() {
+    private static jakarta.ws.rs.core.Response noAutorizado() {
         return Respuestas.error(401, "no_autorizado", "Sesión no válida o expirada");
     }
 }

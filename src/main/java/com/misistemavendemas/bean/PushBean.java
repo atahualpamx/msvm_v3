@@ -9,14 +9,14 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.faces.context.FacesContext;
-import javax.inject.Named;
-import javax.inject.Inject;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import com.misistemavendemas.entities.Tienda;
-import javax.enterprise.context.SessionScoped;
+import jakarta.enterprise.context.SessionScoped;
 
 /**
  *
@@ -82,7 +82,7 @@ public class PushBean implements Serializable{
         if (fc == null) {
             return null;
         }
-        javax.servlet.http.HttpSession ses = (javax.servlet.http.HttpSession) fc.getExternalContext().getSession(false);
+        jakarta.servlet.http.HttpSession ses = (jakarta.servlet.http.HttpSession) fc.getExternalContext().getSession(false);
         return ses == null ? null : (com.misistemavendemas.entities.Usuario) ses.getAttribute("amxUsr");
     }
 

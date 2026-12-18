@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
 
     <ui:param name="formId" value="#{empty idForm ? 'frmProducto' : idForm}" />
 
@@ -92,7 +92,7 @@
               width="30vw" fitViewport="true" responsive="true" modal="true">
         <p:ajax event="close" listener="#{productoBean.cargarProductos}" update=":#{formId}" />
         <b><p:outputLabel value="#{label.clave}: #{productoBean.productoPrecio.idProducto.clave}" /></b>
-        <p:panelGrid id="pnlPrecio" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid id="pnlPrecio" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="lblPrecioCompra" value="#{label.precio_compra}" />
             <h:outputText id="lblPrecioCompra" value="#{productoBean.obtener_precio_compra()}">
                 <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
@@ -182,18 +182,18 @@
     <!-- Subida PDF -->
     <p:dialog id="dlgUploadPdf" header="Subir Documento PDF" widgetVar="dlgUploadPdf" modal="true" responsive="true" width="500" closeOnEscape="true">
         <h:form id="frmUploadCat" enctype="multipart/form-data">
-            <div class="ui-fluid p-formgrid p-grid">
-                <div class="p-field p-col-12 p-mb-3">
-                    <p:outputLabel for="tsTipoCat" value="Es catálogo con precios " styleClass="p-d-block p-mb-2" />
+            <div class="ui-fluid formgrid grid">
+                <div class="field col-12 mb-3">
+                    <p:outputLabel for="tsTipoCat" value="Es catálogo con precios " styleClass="block mb-2" />
                     <p:toggleSwitch id="tsTipoCat" value="#{productoBean.catalogoExclusivo}">
                         <p:ajax process="@this" />
                     </p:toggleSwitch>
-                    <p:outputLabel for="tsTipoCatOf" value="Es catálogo de ofertas" styleClass="p-d-block p-mb-2" />
+                    <p:outputLabel for="tsTipoCatOf" value="Es catálogo de ofertas" styleClass="block mb-2" />
                     <p:toggleSwitch id="tsTipoCatOf" value="#{productoBean.catalogoOferta}">
                         <p:ajax process="@this" />
                     </p:toggleSwitch>
                 </div>
-                <div class="p-field p-col-12">
+                <div class="field col-12">
                     <p:fileUpload listener="#{productoBean.handleFileUpload}" mode="advanced" auto="true" accept=".pdf" multiple="false"
                                   label="#{label.cargar} catálogo"
                                   update=":#{formId}:growl_producto, :#{formId}:dtProducto" allowTypes="/(\.|\/)(pdf)$/"   

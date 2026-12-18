@@ -2,8 +2,8 @@ package com.misistemavendemas.bean;
 
 import com.google.gson.Gson;
 import com.misistemavendemas.clases.countries.Countries;
-import javax.inject.Named;
-import javax.faces.view.ViewScoped;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 /**
  *

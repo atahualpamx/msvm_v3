@@ -1,13 +1,13 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <p:dialog id="d_cobro" widgetVar="popcobro" header="#{label.ventana_cobro}" dynamic="true" closable="true" closeOnEscape="true"
               width="70vw" fitViewport="true" responsive="true" modal="true"
               showEffect="fade" hideEffect="fade" position="center" resizable="false">
         <p:ajax event="close" listener="#{ventaBean.limpiar_campos_cobro}" update=":frmVenta:d_cobro, :frmVenta:myFocus"/>
-        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <h:panelGroup id="pnlCobro">
                 <p:panel header="#{label.efectivo}">
                     <p:inputNumber id="txtMontoEfectivo" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
@@ -31,7 +31,7 @@
                                          rendered="#{ventaBean.ctp != null and (ventaBean.modoTerminal eq 'PDV' or ventaBean.ctp.esSandbox)}" />
                     </div>
                 </p:panel>
-                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid formgrid grid">
                     <h:panelGroup>
                         <p:panel id="pnlTicket" styleClass="ui-fluid">
                             <h:panelGrid columns="2" columnClasses="ui-grid-col-8, ui-grid-col-4" style="width: 100%; align-items: center;">        
@@ -92,7 +92,7 @@
             </h:panelGroup>
             <p:accordionPanel id="pnlOtroPago" widgetVar="accOtroPago" cache="false" activeIndex="1">
                 <p:tab id="tabCupon" title="#{label.cupon}">
-                    <h:panelGrid columns="1" id="pnlCupon" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <h:panelGrid columns="1" id="pnlCupon" styleClass="grid-responsive ui-fluid formgrid grid">
                         <p:selectBooleanCheckbox id="chkcupondev" value="#{ventaBean.venta.cuponDevolucion}" itemLabel="#{label['usar_cupon_devolucion']}">
                             <p:ajax event="change" update="pnlCupon, focusCodigoDev, :frmVenta:pnlResumenPago" 
                                     listener="#{ventaBean.restar_montos()}" />
@@ -133,8 +133,8 @@
                             listener="#{ventaBean.consultarEstadoPagoTerminal}" 
                             update="pnlBotonesMP, pnlStatusMP, :frmVenta:growl_venta" 
                             autoStart="false" stop="#{!ventaBean.esperandoPagoTerminal}"/>
-                    <div class="ui-fluid p-formgrid p-grid" id="pnlTarjeta">
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                    <div class="ui-fluid formgrid grid" id="pnlTarjeta">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 8px;">
                             <p:outputLabel for="cboFormaPago" value="#{label.forma_pago}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <p:selectOneMenu id="cboFormaPago" value="#{ventaBean.venta.idFormaPago}" converter="formaPagoConverter" required="false"
                                              filter="true" filterMatchMode="contains" filterNormalize="true" style="width: 100%;">
@@ -145,7 +145,7 @@
                                                itemValue="#{formaPago}"/>
                             </p:selectOneMenu>
                         </div>
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 8px;">
                             <p:outputLabel for="cboBanco" value="#{label.banco}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <p:selectOneMenu id="cboBanco" value="#{ventaBean.venta.idBanco}" converter="bancoConverter"
                                              filter="true" filterMatchMode="contains" filterNormalize="true" style="width: 100%;"
@@ -156,7 +156,7 @@
                                                itemValue="#{banco}"/>
                             </p:selectOneMenu> 
                         </div>
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 8px;">
                             <p:outputLabel for="txtOtroMonto" value="#{label.monto}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <h:panelGroup id="pnlOtroMontoMp" layout="block">
                                 <p:inputNumber id="txtOtroMonto" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
@@ -172,7 +172,7 @@
                                 </p:inputNumber>
                             </h:panelGroup>
                         </div>
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 8px;">
                             <p:outputLabel for="txtComision" value="#{label.comision} (%)" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <p:inputNumber id="txtComision" thousandSeparator="" decimalSeparator="." decimalPlaces="1" onfocus="this.select();"
@@ -263,14 +263,14 @@
                                                  styleClass="ui-button-danger" />
                             </h:panelGroup>
                         </h:panelGroup>
-                        <div class="p-field p-col-12" style="margin-bottom: 8px;">
+                        <div class="field col-12" style="margin-bottom: 8px;">
                             <p:outputLabel for="txtNumReferencia" value="#{label.nummero_referencia}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <p:inputText id="txtNumReferencia" value="#{ventaBean.venta.numReferencia}" 
                                          onkeypress="if (event.keyCode == 13) {
                                                      return false; }"
                                          style="width: 100%;" required="false" maxlength="30" onfocus="this.select();" />
                         </div>
-                        <div class="p-field p-col-12" style="margin-bottom: 8px;">
+                        <div class="field col-12" style="margin-bottom: 8px;">
                             <p:outputLabel for="txtObservaciones" value="#{label.observaciones}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
                             <p:inputTextarea id="txtObservaciones" rows="3" counter="display" maxlength="100" value="#{ventaBean.venta.observaciones}"
                                              counterTemplate="{0} #{label.car_restantes}" autoResize="false" style="width: 100%;" /><br/>

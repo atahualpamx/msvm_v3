@@ -1,12 +1,12 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:pe="http://primefaces.org/ui/extensions"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <h:form id="frmEmpresaEdit">
         <p:growl id="growl_empresa" showDetail="false" sticky="false" />
-        <p:panelGrid id="pnlEmpresaEdit" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid id="pnlEmpresaEdit" columns="4" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="txtRazonSocial" value="#{label['razon_social']}" />
             <p:inputText id="txtRazonSocial" value="#{empresaBean.empresa.razonSocial}"  required="true" oninput="this.value = this.value.toUpperCase()" >
             </p:inputText>

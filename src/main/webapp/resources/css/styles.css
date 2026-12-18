@@ -10,7 +10,7 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background: url('#{request.contextPath}/faces/javax.faces.resource/imagenes/msvm_general.jfif') no-repeat center center fixed;
+    background: url('#{request.contextPath}/faces/jakarta.faces.resource/imagenes/msvm_general.jfif') no-repeat center center fixed;
     background-size: cover;
     position: relative;
     overflow: hidden; 

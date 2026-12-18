@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
-import javax.ejb.Asynchronous;
-import javax.ejb.Stateless;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.ejb.Asynchronous;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
  * Notificaciones push a la app móvil: registro de dispositivos, preferencias por dispositivo y avisos de
@@ -115,7 +115,7 @@ public class ApiPushService {
             if (!ApiConfig.habilitada() || !FcmCliente.configurado()) {
                 return;
             }
-            javax.persistence.TypedQuery<Integer> q = em.createQuery("SELECT u.idUsuario FROM Usuario u WHERE u.idEmpresa.idEmpresa = :e AND u.baja = false "
+            jakarta.persistence.TypedQuery<Integer> q = em.createQuery("SELECT u.idUsuario FROM Usuario u WHERE u.idEmpresa.idEmpresa = :e AND u.baja = false "
                     + "AND (u.super1 = false OR u.super1 IS NULL) AND (u.admin = true"
                     + (idTienda > 0 ? " OR EXISTS (SELECT et.idEmpleadoTienda FROM EmpleadoTienda et WHERE et.idEmpleado = u.idEmpleado "
                     + "AND et.idTienda.idTienda = :t AND et.baja = false)" : "") + ")", Integer.class)

@@ -63,7 +63,7 @@ html, body {
 .content .ui-inputfield,
 .content .ui-selectonemenu,
 .content .ui-autocomplete { max-width: 100%; box-sizing: border-box; }
-.content .p-grid > *, .content .ui-g > * { min-width: 0; }
+.content .grid > *, .content .ui-g > * { min-width: 0; }
 
 /* Tablas: scroll horizontal propio en vez de cortar columnas */
 .ui-datatable .ui-datatable-tablewrapper { overflow-x: auto; max-width: 100%; }
@@ -110,8 +110,8 @@ html, body {
    ========================================================================== */
 @media (max-width: 768px) {
     /* Los campos en rejilla de PrimeFlex con breakpoint se apilan */
-    .p-grid > [class*="p-md-"],
-    .p-grid > [class*="p-lg-"] { flex: 0 0 100%; width: 100%; max-width: 100%; }
+    .grid > [class*="md:col-"],
+    .grid > [class*="lg:col-"] { flex: 0 0 100%; width: 100%; max-width: 100%; }
 
     .ui-panelgrid .ui-panelgrid-cell { word-break: break-word; }
 

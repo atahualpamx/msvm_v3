@@ -18,14 +18,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.view.ViewScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.primefaces.PrimeFaces;
 
 @ViewScoped
@@ -322,7 +322,7 @@ public class SuscripcionBean implements Serializable {
 
     private Usuario usuarioActual() {
         try {
-            javax.servlet.http.HttpSession ses = (javax.servlet.http.HttpSession)
+            jakarta.servlet.http.HttpSession ses = (jakarta.servlet.http.HttpSession)
                     FacesContext.getCurrentInstance().getExternalContext().getSession(false);
             return ses == null ? null : (Usuario) ses.getAttribute("amxUsr");
         } catch (Exception e) {
@@ -343,7 +343,7 @@ public class SuscripcionBean implements Serializable {
 
     private boolean verificarSesion(FacesContext fc, ExternalContext ec) {
         try {
-            javax.servlet.http.HttpSession session = (javax.servlet.http.HttpSession) ec.getSession(false);
+            jakarta.servlet.http.HttpSession session = (jakarta.servlet.http.HttpSession) ec.getSession(false);
             
             if ((Usuario) session.getAttribute("amxUsr") == null) {
                 ec.redirect(ec.getRequestContextPath() + "/faces/index.xhtml");

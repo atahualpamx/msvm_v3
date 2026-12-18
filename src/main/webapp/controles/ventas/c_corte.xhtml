@@ -1,13 +1,13 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <h:panelGroup id="pnlCorte" layout="block" style="padding: 2px;">        
         <p:panel header="#{label.conteo_efectivo}" style="margin-bottom: 8px;">
             <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank" columnClasses="ui-g-12 ui-md-6, ui-g-12 ui-md-6">
                 <p:fieldset legend="Billetes" style="padding: 8px;">
-                    <p:panelGrid columns="4" styleClass="ui-panelgrid-blank" columnClasses="ui-g-2 p-text-right, ui-g-4, ui-g-2 p-text-right, ui-g-4" style="width:100%;">
+                    <p:panelGrid columns="4" styleClass="ui-panelgrid-blank" columnClasses="ui-g-2 text-right, ui-g-4, ui-g-2 text-right, ui-g-4" style="width:100%;">
 
                         <p:outputLabel for="txt1000p" value="$1,000" style="font-weight: bold; align-self: center;"/>   
                         <p:inputNumber id="txt1000p" size="2" value="#{ventaBean.valor100p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" onfocus="this.select();" style="margin-right: 15px;"/>

@@ -1,12 +1,12 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <p:panelGrid id="pnlEntrada" columns="1">        
         <p:tabView id="tvEntrada">
             <p:tab id="tabTipoEntrada" title="#{label.generales_empresa}" titleStyle="font-weight: bolder;color: indigo;">
-                <p:panelGrid columns="4" id="pnlFactura" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="4" id="pnlFactura" styleClass="grid-responsive ui-fluid formgrid grid">
                     <p:outputLabel for="cboTipoEntrada" value="#{label.tipo_entrada}" />
                     <p:selectOneMenu id="cboTipoEntrada" value="#{entradaBean.entrada.idTipoEntrada}" converter="tipoEntradaConverter" required="true">
                         <p:ajax event="change" listener="#{entradaBean.generarCodigoEntrada}" update="txtCodEnt, d_Entrada"   />
@@ -74,7 +74,7 @@
                 </p:panelGrid>
             </p:tab>
             <p:tab id="tabFactura" title="#{label.datos_facturacion}" titleStyle="font-weight: bolder;color: red;">
-                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid formgrid grid">
                     <p:outputLabel for="txtNumeroFactura" value="#{label.numero_factura}" />
                     <p:inputText id="txtNumeroFactura" maxlength="10" value="#{entradaBean.entrada.numeroFactura}" 
                                  required="#{entradaBean.entrada.idTipoEntrada.obligatorio}" >
@@ -115,7 +115,7 @@
                 </p:panelGrid>
             </p:tab>
             <p:tab id="tabPago" title="#{label.metodo_pago}" titleStyle="font-weight: bolder;color: blue;">
-                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid formgrid grid">
                     <p:outputLabel for="cboFormaPago" value="#{label.forma_pago}" />
                     <p:selectOneMenu id="cboFormaPago" value="#{entradaBean.entrada.idFormaPago}" converter="formaPagoConverter" required="true"
                                      filter="true" filterMatchMode="contains" filterNormalize="true">
@@ -151,7 +151,7 @@
                         <p:ajax update="pnlContenedorAbonos"/>
                     </p:selectBooleanButton>                    
                 </p:panelGrid>                
-                <p:panel id="pnlContenedorAbonos" header="#{label.abono}" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panel id="pnlContenedorAbonos" header="#{label.abono}" styleClass="grid-responsive ui-fluid formgrid grid">
                     <f:facet name="actions">
                         <p:tooltip for="@next" value="#{label.agregar} #{label.abono.toLowerCase()}" />
                         <p:commandButton id="bthAddAbono" icon="pi pi-plus" title="#{label.agregar} #{label.abono.toLowerCase()}" actionListener="#{entradaBean.nuevo_abono}"
@@ -182,7 +182,7 @@
                                 <h:outputText value="#{entradaBean.totalAbonado}">
                                     <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
                                 </h:outputText>
-                                <p:separator />
+                                <p:divider />
                                 <h:outputText value="#{label.restante}: " />
                                 <h:outputText value="#{entradaBean.totalRestante}">
                                     <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
@@ -193,7 +193,7 @@
                 </p:panel>
             </p:tab>
             <p:tab id="tabDescuento" title="#{label.descuento}" titleStyle="font-weight: bolder;color: green;">
-                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid formgrid grid">
                     <p:outputLabel for="chkApDescuento" value="#{label.aplica_descuento}" />
                     <p:selectBooleanCheckbox id="chkApDescuento" value="#{entradaBean.entrada.incluyeDescuento}" >
                         <p:ajax event="change" listener="#{entradaBean.calcularTotal}" update="cboTipoDescuento" />
@@ -221,7 +221,7 @@
                 </p:panelGrid>
             </p:tab>
             <p:tab id="tabResumen" title="#{label.resumen}" titleStyle="font-weight: bolder;color: chocolate;">
-                <p:panelGrid columns="3" id="pnlresumen" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid columns="3" id="pnlresumen" styleClass="grid-responsive ui-fluid formgrid grid">
                     <p:outputLabel for="txtSubtotal" value="#{label.subtotal}" />
                     <p:inputNumber id="txtSubtotal" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
                                    value="#{entradaBean.entrada.montoSubtotal}" required="true" >

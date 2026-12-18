@@ -56,22 +56,22 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.faces.application.ViewHandler;
-import javax.faces.component.UIViewRoot;
-import javax.inject.Named;
-import javax.faces.view.ViewScoped;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.AjaxBehaviorEvent;
-import javax.inject.Inject;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
-import javax.transaction.SystemException;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.faces.application.ViewHandler;
+import jakarta.faces.component.UIViewRoot;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.UserTransaction;
 import com.misistemavendemas.entities.CajaCorteUsuario;
 import com.misistemavendemas.entities.Color;
 import com.misistemavendemas.entities.Configuracion;
@@ -102,10 +102,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import javax.faces.application.FacesMessage;
-import javax.persistence.NoResultException;
-import javax.persistence.NonUniqueResultException;
-import javax.persistence.TypedQuery;
+import jakarta.faces.application.FacesMessage;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.NonUniqueResultException;
+import jakarta.persistence.TypedQuery;
 import org.primefaces.PrimeFaces;
 import org.primefaces.component.inputnumber.InputNumber;
 import org.primefaces.event.CellEditEvent;
@@ -121,7 +121,7 @@ import org.primefaces.util.EscapeUtils;
 @ViewScoped
 @Named("ventaBean")
 public class VentaBean implements Serializable {
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.apimovil.ApiPushService apiPush;
 
     @Inject
@@ -146,7 +146,7 @@ public class VentaBean implements Serializable {
     private InventarioService inventarioService;
     @Inject
     private CancelacionVentaService cancelacionVentaService;
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;
@@ -1280,8 +1280,8 @@ public class VentaBean implements Serializable {
             /* Se valida el tiempo para establecer el fondo */
             String contextPath = ec.getRequestContextPath();
             String pathImage = "/".equals(contextPath)
-                    ? "/faces/javax.faces.resource/images/"
-                    : contextPath + "/faces/javax.faces.resource/images/";
+                    ? "/faces/jakarta.faces.resource/images/"
+                    : contextPath + "/faces/jakarta.faces.resource/images/";
 
             int timeOfDay = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
             if (timeOfDay >= 0 && timeOfDay < 12) {
@@ -2885,7 +2885,7 @@ public class VentaBean implements Serializable {
             if (Boolean.TRUE.equals(this.venta.getCuponDevolucion())) {
                 // Bloqueo pesimista: evita que el mismo cupón se cobre dos veces en paralelo
                 Devolucion dev = this.em.find(Devolucion.class, this.venta.getIdDevolucion().getIdDevolucion(),
-                        javax.persistence.LockModeType.PESSIMISTIC_WRITE);
+                        jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
                 if (dev == null || Boolean.TRUE.equals(dev.getAplicado())) {
                     throw new IllegalStateException("El cupón de devolución ya fue aplicado o no existe");
                 }
@@ -3120,14 +3120,14 @@ public class VentaBean implements Serializable {
      * Validador del campo "otro monto": se evalúa en servidor con los montos
      * vigentes, sin depender de un maxValue ya enviado al cliente.
      */
-    public void validarOtroMonto(FacesContext ctx, javax.faces.component.UIComponent comp, Object valor) {
+    public void validarOtroMonto(FacesContext ctx, jakarta.faces.component.UIComponent comp, Object valor) {
         if (valor == null) {
             return;
         }
         double monto = redondear(((Number) valor).doubleValue());
         double max = getMaxOtroMonto();
         if (monto > max) {
-            throw new javax.faces.validator.ValidatorException(new FacesMessage(FacesMessage.SEVERITY_ERROR,
+            throw new jakarta.faces.validator.ValidatorException(new FacesMessage(FacesMessage.SEVERITY_ERROR,
                     "El monto no puede exceder " + String.format("$%,.2f", max), null));
         }
     }
@@ -3497,7 +3497,7 @@ public class VentaBean implements Serializable {
 
         } catch (Exception ee) {
             try {
-                if (uTx != null && uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx != null && uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (Exception rollEx) {
@@ -4045,7 +4045,7 @@ public class VentaBean implements Serializable {
                 // BYPASS: el cupón pudo cobrarse desde otra sesión; no confiar en la caché
                 List<Devolucion> lst = this.em.createNamedQuery("Devolucion.findByIdDevolucion", Devolucion.class)
                         .setParameter("idDevolucion", id)
-                        .setHint("javax.persistence.cache.retrieveMode", "BYPASS")
+                        .setHint("jakarta.persistence.cache.retrieveMode", "BYPASS")
                         .setMaxResults(1)
                         .getResultList();
                 dev = lst.isEmpty() ? null : lst.get(0);

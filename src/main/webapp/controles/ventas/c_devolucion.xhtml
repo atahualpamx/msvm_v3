@@ -1,15 +1,15 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-    xmlns:f="http://java.sun.com/jsf/core">
+    xmlns:f="jakarta.faces.core">
     <p:dialog id="d_devolucion" widgetVar="popdevolucion" header="#{label['devolucion']}" dynamic="true"
               width="85vw" fitViewport="true" modal="true"
               closable="true" closeOnEscape="true"
               blockScroll="true"  showEffect="blind" resizable="false" position="top" responsive="true">
         <p:ajax event="close" listener="#{ventaBean.limpiar_busqueda_ticket}" />
         <p:panel id="pnlDevolucion" header="#{label.buscar} #{label.numero_nota.toLowerCase()}" >
-            <p:panelGrid columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid" >
+            <p:panelGrid columns="6" styleClass="grid-responsive ui-fluid formgrid grid" >
                 <p:outputLabel for="txtCodBarBusq" value="#{label.codigo_barras} (#{label.ticket.toLowerCase()})"/>
                 <h:panelGroup>
                     <p:remoteCommand name="findNota" actionListener="#{ventaBean.buscar_ticket}" 

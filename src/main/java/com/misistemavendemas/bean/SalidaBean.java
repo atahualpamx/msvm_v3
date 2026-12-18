@@ -19,18 +19,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-import javax.faces.view.ViewScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
 import org.primefaces.model.charts.ChartData;
 import org.primefaces.model.charts.axes.cartesian.CartesianScales;
 import org.primefaces.model.charts.axes.cartesian.linear.CartesianLinearAxes;
@@ -353,8 +353,8 @@ public class SalidaBean implements Serializable {
                 + "WHERE vp.baja = 0 AND v.baja = 0 AND v.idTienda = ? AND v.fechaVenta BETWEEN ? AND ? "
                 + "GROUP BY vp.idAlmacenProducto")
                 .setParameter(1, this.tienda.getIdTienda())
-                .setParameter(2, desde, javax.persistence.TemporalType.TIMESTAMP)
-                .setParameter(3, fin, javax.persistence.TemporalType.TIMESTAMP)
+                .setParameter(2, desde, jakarta.persistence.TemporalType.TIMESTAMP)
+                .setParameter(3, fin, jakarta.persistence.TemporalType.TIMESTAMP)
                 .getResultList();
     }
 

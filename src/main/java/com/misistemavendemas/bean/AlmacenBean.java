@@ -6,16 +6,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.inject.Named;
-import javax.faces.view.ViewScoped;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import com.misistemavendemas.util.FacesUtil;
 import java.util.ResourceBundle;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpSession;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpSession;
 import com.misistemavendemas.entities.Empresa;
 import com.misistemavendemas.entities.Almacen;
 import com.misistemavendemas.entities.AlmacenProducto;
@@ -29,14 +29,14 @@ import java.nio.file.Files;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.stream.Stream;
-import javax.annotation.Resource;
-import javax.persistence.PersistenceContext;
-import javax.transaction.HeuristicMixedException;
-import javax.transaction.HeuristicRollbackException;
-import javax.transaction.NotSupportedException;
-import javax.transaction.RollbackException;
-import javax.transaction.SystemException;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.Resource;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.HeuristicMixedException;
+import jakarta.transaction.HeuristicRollbackException;
+import jakarta.transaction.NotSupportedException;
+import jakarta.transaction.RollbackException;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.UserTransaction;
 import com.misistemavendemas.entities.AjusteAlmacen;
 import com.misistemavendemas.entities.EmpresaSuscripcion;
 import com.misistemavendemas.entities.ProductoColorTipoMaterial;
@@ -56,8 +56,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.inject.Inject;
-import javax.persistence.TypedQuery;
+import jakarta.inject.Inject;
+import jakarta.persistence.TypedQuery;
 import org.primefaces.PrimeFaces;
 import org.primefaces.component.datatable.DataTable;
 import org.primefaces.event.CellEditEvent;
@@ -1211,7 +1211,7 @@ public class AlmacenBean implements Serializable {
 
         } catch (Exception ex) {
             try {
-                if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (Exception exRollback) {

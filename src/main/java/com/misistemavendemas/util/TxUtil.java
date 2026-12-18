@@ -2,8 +2,8 @@ package com.misistemavendemas.util;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.transaction.Status;
-import javax.transaction.UserTransaction;
+import jakarta.transaction.Status;
+import jakarta.transaction.UserTransaction;
 
 /**
  * Utilidades para transacciones manuales (UserTransaction).

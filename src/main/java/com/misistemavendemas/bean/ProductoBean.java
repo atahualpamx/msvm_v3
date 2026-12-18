@@ -35,20 +35,20 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-import javax.faces.view.ViewScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
-import javax.transaction.SystemException;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.UserTransaction;
 import org.apache.commons.codec.binary.Base64;
 import org.primefaces.PrimeFaces;
 import org.primefaces.component.api.UIColumn;
@@ -82,7 +82,7 @@ public class ProductoBean implements Serializable {
     @Inject
     private UnidadMedidaBean unidadMedidaBean;
     private static final Logger LOG = Logger.getLogger(ProductoBean.class.getCanonicalName());
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;
@@ -1178,7 +1178,7 @@ public class ProductoBean implements Serializable {
                     errores++;
                     LOG.log(Level.SEVERE, "Error al optimizar producto ID: " + prod.getIdProducto(), ex);
                     try {
-                        if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                        if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                             uTx.rollback();
                         }
                     } catch (Exception e) {
@@ -1399,7 +1399,7 @@ public class ProductoBean implements Serializable {
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "Error general en el proceso de migración", e);
             try {
-                if (uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                if (uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                     uTx.rollback();
                 }
             } catch (Exception ex) {
@@ -1432,7 +1432,7 @@ public class ProductoBean implements Serializable {
         if (file != null && file.getContent() != null) {
             if (!"application/pdf".equals(MyUtil.detectarTipo(file.getContent())) || file.getContent().length > 20 * 1024 * 1024) {
                 FacesContext.getCurrentInstance().addMessage(null,
-                        new javax.faces.application.FacesMessage(javax.faces.application.FacesMessage.SEVERITY_ERROR, "Archivo no permitido", "Solo se aceptan PDF de hasta 20 MB."));
+                        new jakarta.faces.application.FacesMessage(jakarta.faces.application.FacesMessage.SEVERITY_ERROR, "Archivo no permitido", "Solo se aceptan PDF de hasta 20 MB."));
                 return;
             }
             try {
@@ -1510,7 +1510,7 @@ public class ProductoBean implements Serializable {
 
             } catch (Exception e) {
                 try {
-                    if (uTx != null && uTx.getStatus() == javax.transaction.Status.STATUS_ACTIVE) {
+                    if (uTx != null && uTx.getStatus() == jakarta.transaction.Status.STATUS_ACTIVE) {
                         uTx.rollback();
                     }
                 } catch (Exception ex) {

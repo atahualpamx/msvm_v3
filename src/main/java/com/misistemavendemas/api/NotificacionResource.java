@@ -2,12 +2,12 @@
 package com.misistemavendemas.api;
 
 import com.misistemavendemas.bean.PushService;
-import javax.inject.Inject;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import com.misistemavendemas.clases.NotificacionPayload;
 
 /**
@@ -24,7 +24,7 @@ public class NotificacionResource {
     @Path("/nueva")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response recibirNotificacion(NotificacionPayload payload,
-            @javax.ws.rs.HeaderParam("X-AMX-Secret") String secretoRecibido) {
+            @jakarta.ws.rs.HeaderParam("X-AMX-Secret") String secretoRecibido) {
         String esperado = com.misistemavendemas.util.MyUtil.secreto("AMX_NOTIFY_SECRET", false);
         if (esperado == null) {
             return Response.status(Response.Status.SERVICE_UNAVAILABLE).build();

@@ -20,11 +20,11 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.ejb.Stateless;
-import javax.persistence.EntityManager;
-import javax.persistence.LockModeType;
-import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 
 /**
  * Único punto donde se modifica la existencia de AlmacenProducto.
@@ -48,7 +48,7 @@ public class InventarioService {
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;
 
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private BitacoraService bitacoraService;
 
     // ------------------------------------------------------------------ Salidas / reintegros

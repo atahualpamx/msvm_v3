@@ -7,10 +7,10 @@ import com.misistemavendemas.entities.Venta;
 import com.misistemavendemas.entities.VentaCancelada;
 import com.misistemavendemas.entities.VentaProducto;
 import java.util.List;
-import javax.ejb.Stateless;
-import javax.inject.Inject;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.ejb.Stateless;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
  * Cancela una venta en UNA sola transacción (la del llamador): da de baja la venta y sus

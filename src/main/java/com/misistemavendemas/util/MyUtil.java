@@ -31,9 +31,9 @@ import java.util.Properties;
 import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.faces.context.FacesContext;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.faces.context.FacesContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import javax.swing.ImageIcon;
 import com.misistemavendemas.entities.AlmacenProducto;
 import com.misistemavendemas.entities.EntradaProducto;
@@ -41,7 +41,7 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.security.SecureRandom;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.codec.binary.Base64;
 import org.primefaces.model.file.UploadedFile;
 import com.auth0.jwt.JWT;
@@ -52,7 +52,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.Arrays;
 import java.util.UUID;
-import javax.faces.context.ExternalContext;
+import jakarta.faces.context.ExternalContext;
 
 public class MyUtil {
 

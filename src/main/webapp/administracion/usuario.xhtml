@@ -1,9 +1,9 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/amxtemplate.xhtml">
     <ui:define name="metadata">
     </ui:define>
@@ -109,7 +109,7 @@
                 <p:dialog id="d_usuario" widgetVar="popusuario" dynamic="true" position="center" header="#{label['usuario']}" resizable="false" 
                           width="45vw" fitViewport="true" responsive="true">
                     <p:ajax event="close" update="frmUsuario" listener="#{usuarioBean.cargarUsuarios}" />
-                    <p:panelGrid id="pnlUsuario" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:panelGrid id="pnlUsuario" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
                             <p:outputLabel for="cboEmpleado" value="#{label['empleado']}" />
                             <p:selectOneMenu id="cboEmpleado" value="#{usuarioBean.usuario.idEmpleado}" converter="empleadoConverter" required="true">
                                 <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />

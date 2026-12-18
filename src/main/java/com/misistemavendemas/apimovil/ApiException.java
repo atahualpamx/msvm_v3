@@ -1,6 +1,6 @@
 package com.misistemavendemas.apimovil;
 
-import javax.ejb.ApplicationException;
+import jakarta.ejb.ApplicationException;
 
 /** Error de negocio del API: se traduce a {"error": codigo, "mensaje": ...} con el estado HTTP indicado. */
 @ApplicationException(rollback = false)

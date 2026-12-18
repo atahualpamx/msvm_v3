@@ -8,18 +8,18 @@ import com.misistemavendemas.entities.TiendaDispositivo;
 import com.misistemavendemas.util.ApiKeyGenerator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.Resource;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.Produces;
-import javax.ws.rs.Path;
-import javax.enterprise.context.RequestScoped;
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.transaction.UserTransaction;
-import javax.ws.rs.POST;
-import javax.ws.rs.core.MediaType;
+import jakarta.annotation.Resource;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.Path;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.transaction.UserTransaction;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.core.MediaType;
 
 /**
  * REST Web Service
@@ -46,7 +46,7 @@ public class ConfigurationApi {
     @Path("createApiKey")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public String postCreateApiKey(String datos, @javax.ws.rs.HeaderParam("X-AMX-Enroll-Token") String enrollToken) {
+    public String postCreateApiKey(String datos, @jakarta.ws.rs.HeaderParam("X-AMX-Enroll-Token") String enrollToken) {
         ApiRespuesta resp = new ApiRespuesta();
         Gson gson = new Gson();
 

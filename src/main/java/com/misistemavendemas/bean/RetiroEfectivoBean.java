@@ -11,18 +11,18 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.inject.Named;
-import javax.faces.view.ViewScoped;
-import javax.inject.Inject;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.UserTransaction;
 import com.misistemavendemas.entities.Caja;
 import com.misistemavendemas.entities.CajaCorte;
 import com.misistemavendemas.entities.CajaMovimiento;
@@ -44,7 +44,7 @@ import org.primefaces.PrimeFaces;
 @ViewScoped
 public class RetiroEfectivoBean implements Serializable {
     private static final Logger LOG = Logger.getLogger(RetiroEfectivoBean.class.getCanonicalName());
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;

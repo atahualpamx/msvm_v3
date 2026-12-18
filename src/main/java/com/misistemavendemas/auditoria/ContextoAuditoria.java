@@ -1,9 +1,9 @@
 package com.misistemavendemas.auditoria;
 
 import com.misistemavendemas.entities.Usuario;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Obtiene quién y desde dónde se hace una operación, a partir de la petición actual.

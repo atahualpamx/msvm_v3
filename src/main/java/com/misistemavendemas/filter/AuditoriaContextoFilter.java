@@ -6,14 +6,14 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Pasa usuario, empresa e IP de la petición a la bitácora automática del core
@@ -29,7 +29,7 @@ public class AuditoriaContextoFilter implements Filter {
     private Method limpiar;
 
     @Override
-    public void init(javax.servlet.FilterConfig cfg) {
+    public void init(jakarta.servlet.FilterConfig cfg) {
         try {
             Class<?> c = Class.forName("com.misistemavendemas.listener.AuditoriaContexto");
             establecer = c.getMethod("establecer", Integer.class, Integer.class, String.class);

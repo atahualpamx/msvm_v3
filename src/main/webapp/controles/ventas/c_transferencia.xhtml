@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">    
+                xmlns:f="jakarta.faces.core">    
 
     <!-- DIÁLOGO DE TRANSFERENCIA DE PRODUCTOS -->
     <p:dialog id="d_transferencia" widgetVar="poptransferencia" position="top" 
@@ -14,8 +14,8 @@
         <p:messages id="msj_transfer" showDetail="false" closable="true" />
         <p:ajax event="close" listener="#{transferenciaBean.limpiarTablaProductos}" />
         <!-- Panel de Configuración de la Transferencia -->
-        <h:panelGroup id="pnlTrans" layout="block" styleClass="ui-fluid p-formgrid p-grid p-mb-3">
-            <div class="p-field p-col-12 p-md-4">
+        <h:panelGroup id="pnlTrans" layout="block" styleClass="ui-fluid formgrid grid mb-3">
+            <div class="field col-12 md:col-4">
                 <p:outputLabel for="cboTiendaDestino" value="#{label.tienda_destino}" />
                 <p:selectOneMenu id="cboTiendaDestino" value="#{transferenciaBean.transferencia.idTiendaDestino}" 
                                  converter="tiendaConverter" required="true">
@@ -24,7 +24,7 @@
                                    itemLabel="#{tienda.nombre.toUpperCase()}" itemValue="#{tienda}"/>
                 </p:selectOneMenu>
             </div>
-            <div class="p-field p-col-12 p-md-4">
+            <div class="field col-12 md:col-4">
                 <p:outputLabel for="cboEmpleadoEnvia" value="#{label.empleado}" />
                 <p:selectOneMenu id="cboEmpleadoEnvia" value="#{transferenciaBean.transferencia.idEmpleadoEnvia}" 
                                  converter="empleadoConverter" required="true">
@@ -33,7 +33,7 @@
                                    itemLabel="#{emp_env.idPersona.nombre.toUpperCase()}" itemValue="#{emp_env}"/>
                 </p:selectOneMenu>
             </div>
-            <div class="p-field p-col-12 p-md-4">
+            <div class="field col-12 md:col-4">
                 <p:outputLabel for="txtBuscarCodigoTransfer" value="#{label.codigo_barras}" />
                 <p:remoteCommand name="findCodigoTransfer" actionListener="#{transferenciaBean.buscar_producto_()}" 
                                  process="@this pnlTrans" update="pnlTrans, dtProductoTransfer, msj_transfer" />
@@ -53,9 +53,9 @@
             </div>
         </h:panelGroup>
         <!-- Lo mismo aplica para pnlBcarProd: usar layout="block" -->
-        <p:panel header="Búsqueda avanzada" toggleable="true" styleClass="p-mb-3">
-            <h:panelGroup id="pnlBcarProd" layout="block" styleClass="ui-fluid p-formgrid p-grid align-items-end">
-                <div class="p-field p-col-12 p-md-3">
+        <p:panel header="Búsqueda avanzada" toggleable="true" styleClass="mb-3">
+            <h:panelGroup id="pnlBcarProd" layout="block" styleClass="ui-fluid formgrid grid align-items-end">
+                <div class="field col-12 md:col-3">
                     <p:outputLabel for="cboBusqMarcaTransfer" value="#{label.marca}" />
                     <p:selectOneMenu id="cboBusqMarcaTransfer" value="#{transferenciaBean.marca}" converter="marcaConverter"
                                      filter="true" filterMatchMode="contains">
@@ -64,14 +64,14 @@
                                        itemLabel="#{marca.nombre.toUpperCase()}" itemValue="#{marca}"/>
                     </p:selectOneMenu>
                 </div>
-                <div class="p-field p-col-12 p-md-3">
+                <div class="field col-12 md:col-3">
                     <p:outputLabel for="txtBusqModeloTransfer" value="#{label.clave}" />
                     <p:inputText id="txtBusqModeloTransfer" value="#{transferenciaBean.modelo}" 
                                  onkeydown="if (event.keyCode === 13) {
                                              return false;
                                          }" />
                 </div>
-                <div class="p-field p-col-12 p-md-4">
+                <div class="field col-12 md:col-4">
                     <p:outputLabel for="cboBusqLineaTransfer" value="#{label.linea}" />
                     <p:selectOneMenu id="cboBusqLineaTransfer" value="#{transferenciaBean.linea}" converter="lineaConverter"
                                      filter="true" filterMatchMode="contains" filterNormalize="true">
@@ -80,7 +80,7 @@
                                        itemLabel="#{linea.descripcion.toUpperCase()}" itemValue="#{linea}"/>
                     </p:selectOneMenu>
                 </div>
-                <div class="p-field p-col-12 p-md-2">
+                <div class="field col-12 md:col-2">
                     <p:commandButton id="btnBuscarProductoTransfer" icon="pi pi-search" value="#{label.buscar}"
                                      process="@this pnlBcarProd" update="pnlBcarProd, dtProductoTransfer, msj_transfer, d_resultado" 
                                      actionListener="#{transferenciaBean.buscar_producto_almacen}" />
@@ -91,7 +91,7 @@
         <p:dataTable id="dtProductoTransfer" var="trans" value="#{transferenciaBean.lstTransferenciaDetalleTmp}" 
                      paginator="true" widgetVar="wvtrans" scrollable="true" scrollHeight="350" 
                      selection="#{transferenciaBean.lstProductosSeleccionados}" rows="20"
-                     styleClass="centrar-filas p-mt-2" rowKey="#{trans.idAlmacenProducto}" 
+                     styleClass="centrar-filas mt-2" rowKey="#{trans.idAlmacenProducto}" 
                      emptyMessage="#{msj.sin_registros}">
             <p:column headerText="#{label.marca}" style="text-align: center;">
                 <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
@@ -115,7 +115,7 @@
                 </h:outputText>
             </p:column>
             <f:facet name="footer">
-                <div class="p-d-flex p-jc-end">
+                <div class="flex justify-content-end">
                     <p:commandButton id="btnTransferTmp" icon="pi pi-arrow-right-arrow-left" 
                                      value="#{label.transferir} (#{transferenciaBean.totalSeleccionadosTmp})" 
                                      styleClass="ui-button-success" process="@this pnlTrans"
@@ -185,7 +185,7 @@
                 </p:inputNumber>
             </p:column>
             <f:facet name="footer">
-                <div class="p-d-flex p-jc-end">
+                <div class="flex justify-content-end">
                     <p:commandButton id="btnAgregarTmp" icon="pi pi-arrow-down" 
                                      value="#{label.agregar_seleccion} (#{transferenciaBean.totalSeleccionadosTmp})" 
                                      process="@this dtProductoResultado" styleClass="ui-button-success" immediate="true"
@@ -199,7 +199,7 @@
               blockScroll="true" showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
               header="#{label.tranfer_recibida}" >
         <p:ajax event="close" listener="#{transferenciaBean.borrar_campos()}" update="@(.dt-transferencia-recibida)" />
-        <p:panelGrid id="pnlTransRec" columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">                            
+        <p:panelGrid id="pnlTransRec" columns="1" styleClass="grid-responsive ui-fluid formgrid grid">                            
             <h:panelGroup>
                 <p:panelGrid columns="4">
                     <p:outputLabel for="cboEmpleadoRecibe" value="#{label.empleado_recibe}" />

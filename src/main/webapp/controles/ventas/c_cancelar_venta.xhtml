@@ -1,15 +1,15 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">    
+                xmlns:f="jakarta.faces.core">    
     <p:dialog id="d_cancelar_venta" widgetVar="popcancelarventa" header="#{label['cancelar_venta']}" dynamic="true"
               showEffect="blind" hideEffect="explode" resizable="false" position="center" responsive="true"
               width="55vw" fitViewport="true" modal="true">        
-        <h:panelGrid id="pnlBusqVentas" columns="3" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <h:panelGrid id="pnlBusqVentas" columns="3" styleClass="grid-responsive ui-fluid formgrid grid">
             <h:panelGroup>
-                <div class="p-col-12 p-md-5 p-field">
-                    <p:outputLabel for="txtFolioCv" value="#{label.numero_nota}:" styleClass="p-d-block p-mb-1" />
+                <div class="col-12 md:col-5 field">
+                    <p:outputLabel for="txtFolioCv" value="#{label.numero_nota}:" styleClass="block mb-1" />
                     <p:inputNumber id="txtFolioCv" value="#{ventaBean.folio}" 
                                    thousandSeparator="" decimalPlaces="0" decimalSeparator=""
                                    onfocus="this.select();" required="true"
@@ -17,8 +17,8 @@
                 </div>
             </h:panelGroup>
             <h:panelGroup>
-                <div class="p-col-12 p-md-5 p-field">
-                    <p:outputLabel for="txtAnioCv" value="#{label.anio}:" styleClass="p-d-block p-mb-1" />
+                <div class="col-12 md:col-5 field">
+                    <p:outputLabel for="txtAnioCv" value="#{label.anio}:" styleClass="block mb-1" />
                     <p:inputNumber id="txtAnioCv" value="#{ventaBean.anio}" 
                                    thousandSeparator="" decimalPlaces="0" decimalSeparator="" 
                                    maxlength="4" onfocus="this.select();" required="true"
@@ -26,7 +26,7 @@
                 </div>
             </h:panelGroup>            
             <h:panelGroup>
-                <div class="p-col-12 p-md-5 p-field"><br/>
+                <div class="col-12 md:col-5 field"><br/>
                     <p:tooltip for="btnBuscVenta" value="#{label.buscar}" />
                     <p:commandButton id="btnBuscVenta" icon="pi pi-search" title="#{label.buscar}" 
                                      process="pnlBusqVentas" 
@@ -37,7 +37,7 @@
             </h:panelGroup>
         </h:panelGrid>
         <h:outputText value="DATOS DE LA VENTA" style="font-weight: bold; display: block; margin-bottom: 5px;"/>        
-        <p:panelGrid id="pnlVentaCv" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid" >
+        <p:panelGrid id="pnlVentaCv" columns="4" styleClass="grid-responsive ui-fluid formgrid grid" >
             <p:outputLabel value="#{label['numero_nota']}:" style="font-weight: bold;"/>
             <h:outputText value="#{ventaBean.ventaCancelada.idVenta.consecutivo}" />
             <p:outputLabel value="#{label['fecha']}:" style="font-weight: bold;"/>
@@ -55,7 +55,7 @@
         
         <h:outputText value="AUTORIZACIÓN DE CANCELACIÓN" style="font-weight: bold; display: block; margin-top: 15px; margin-bottom: 5px;"/>
         
-        <p:panelGrid id="pnlAutorizacion" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid id="pnlAutorizacion" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="txtMotivoVc" value="#{label['motivo']}" style="grid-column: 1 / span 1;"/>
             <p:inputText id="txtMotivoVc" maxlength="100" value="#{ventaBean.ventaCancelada.motivoCancelacion}" 
                          required="true" style="grid-column: 2 / span 3;"/>            

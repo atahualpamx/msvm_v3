@@ -1,9 +1,9 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="jakarta.faces.core"
                 xmlns:pe="http://primefaces.org/ui/extensions"
                 template="/WEB-INF/template/amxtemplate.xhtml">
     <ui:define name="content">
@@ -119,8 +119,8 @@
                 width="80vw" fitViewport="true" responsive="true" closeOnEscape="true">
                 <h:form id="frmModalCotizacion">
                     <p:growl id="growlModal" showDetail="true" />
-                    <div class="ui-fluid p-formgrid p-grid">
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 1rem;">
+                    <div class="ui-fluid formgrid grid">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 1rem;">
                             <p:outputLabel for="cboCliente" value="Cliente:" style="font-weight: bold; margin-bottom: 0.5rem; display: block;" />
                             <p:selectOneMenu id="cboCliente" value="#{cotizacionBean.cotizacion.idCliente}" 
                                              converter="omnifaces.SelectItemsConverter" filter="true" filterMatchMode="contains">
@@ -129,21 +129,21 @@
                                                itemLabel="#{cli.idPersona.nombre.toUpperCase()} #{cli.idPersona.primerApellido.toUpperCase()} #{cli.idPersona.segundoApellido.toUpperCase()}" itemValue="#{cli}" />
                             </p:selectOneMenu>
                         </div>
-                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 1rem;">
+                        <div class="field col-12 md:col-6" style="margin-bottom: 1rem;">
                             <p:outputLabel for="txtDesc" value="Descripción / Proyecto:" style="font-weight: bold; margin-bottom: 0.5rem; display: block;" />
                             <p:inputText id="txtDesc" value="#{cotizacionBean.cotizacion.descripcion}" 
                                          placeholder="Ej: Calzado deportivo / Pedido Especial" />
                         </div>
                     </div>
                     <p:divider align="left" style="margin: 1rem 0;">
-                        <div class="p-d-inline-flex p-ai-center">
+                        <div class="inline-flex align-items-center">
                             <i class="pi pi-box" style="margin-right: 0.5rem;"></i>
                             <b>Agregar Partida desde Inventario (Almacén)</b>
                         </div>
                     </p:divider>
-                    <div class="ui-fluid p-formgrid p-grid" style="display: flex; align-items: flex-end; margin-bottom: 1rem;">
+                    <div class="ui-fluid formgrid grid" style="display: flex; align-items: flex-end; margin-bottom: 1rem;">
                         <!-- Artículo / Talla / Stock (5 Col) -->
-                        <div class="p-field p-col-12 p-md-5">
+                        <div class="field col-12 md:col-5">
                             <p:outputLabel value="#{label.producto} / #{label.talla} / #{label.existencia}}:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
                             <p:selectOneMenu value="#{cotizacionBean.detalleTmp.idAlmacenProducto}" 
                                              converter="omnifaces.SelectItemsConverter" filter="true" filterMatchMode="contains">
@@ -159,7 +159,7 @@
                             </p:selectOneMenu>
                         </div>
                         <p:spacer width="2" />
-                        <div class="p-field p-col-6 p-md-2">
+                        <div class="field col-6 md:col-2">
                             <p:outputLabel value="#{label.cantidad}" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
                             <p:inputNumber id="txtCantidadPartida" value="#{cotizacionBean.detalleTmp.cantidad}" 
                                            thousandSeparator="" decimalPlaces="#{cotizacionBean.decimalesPermitidos}" decimalSeparator="" minValue="1" required="true">
@@ -167,7 +167,7 @@
                             </p:inputNumber>
                         </div>
                         <p:spacer width="2" />
-                        <div class="p-field p-col-6 p-md-2">
+                        <div class="field col-6 md:col-2">
                             <p:outputLabel value="Precio U.:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
                             <p:inputNumber id="txtPrecioUnit" value="#{cotizacionBean.detalleTmp.precioUnitario}" 
                                            symbol="$ " symbolPosition="p" decimalPlaces="2" decimalSeparator="." thousandSeparator="," minValue="0">
@@ -175,18 +175,18 @@
                             </p:inputNumber>
                         </div>
                         <p:spacer width="2" />
-                        <div class="p-field p-col-6 p-md-2">
+                        <div class="field col-6 md:col-2">
                             <p:outputLabel value="Subtotal:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
                             <p:inputNumber id="txtSubtotalPartida" value="#{cotizacionBean.detalleTmp.subtotal}" 
                                            symbol="$ " symbolPosition="p" decimalPlaces="2" decimalSeparator="." thousandSeparator="," readonly="true" />
                         </div>
                         <p:spacer width="2" />
-                        <div class="p-field p-col-6 p-md-2">
+                        <div class="field col-6 md:col-2">
                             <p:outputLabel value="#{label.incluye_iva}" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
                             <p:toggleSwitch id="tsIva" value="#{cotizacionBean.cotizacion.incluirIva}" offIcon="pi pi-times" onIcon="pi pi-check" />
                         </div>
                         <p:spacer width="2" />
-                        <div class="p-field p-col-12 p-md-1" style="text-align: right;">
+                        <div class="field col-12 md:col-1" style="text-align: right;">
                             <p:tooltip for="@next" value="#{label.agregar_seleccion}" />
                             <p:commandButton icon="pi pi-plus" actionListener="#{cotizacionBean.agregarPartida()}" value="#{label.agregar}"
                                              update="tblDetalle, pnlTotales, frmModalCotizacion" 
@@ -293,7 +293,7 @@
                                      detail="Esta acción registrará la venta directamente en caja y actualizará la cotización como VENTA GENERADA." 
                                      style="width: 100%; margin-bottom: 15px;" />
 
-                    <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
                         <h:outputText value="Folio Cotización:" style="font-weight: bold;" />
                         <h:outputText value="COT-#{cotizacionBean.cotizacionSel.anio}-#{cotizacionBean.cotizacionSel.consecutivo}" />
 

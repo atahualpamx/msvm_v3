@@ -1,8 +1,8 @@
 package com.misistemavendemas.filter;
 
 import org.omnifaces.cdi.viewscope.ViewScopeManager;
-import javax.servlet.*;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.*;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
 public class ViewScopeUnloadFilter implements Filter {

@@ -12,9 +12,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.faces.context.FacesContext;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.faces.context.FacesContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 
 /**
  *

@@ -8,17 +8,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.inject.Named;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.annotation.PostConstruct;
+import jakarta.inject.Named;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 import com.misistemavendemas.entities.Menu;
 import com.misistemavendemas.entities.Usuario;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 import com.misistemavendemas.entities.Empresa;
 import com.misistemavendemas.entities.Tienda;
 import com.misistemavendemas.socket.SocketCliente;
@@ -35,14 +35,14 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Calendar;
-import javax.annotation.Resource;
-import javax.enterprise.context.SessionScoped;
-import javax.faces.application.FacesMessage;
-import javax.faces.application.ViewHandler;
-import javax.inject.Inject;
-import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.Resource;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.application.ViewHandler;
+import jakarta.inject.Inject;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import jakarta.transaction.UserTransaction;
 import org.primefaces.PrimeFaces;
 import org.primefaces.model.CheckboxTreeNode;
 import org.primefaces.model.DefaultTreeNode;
@@ -196,7 +196,7 @@ public class MenuBean implements Serializable {
 
     private transient TaskManager taskManager;
 
-    @javax.annotation.PreDestroy
+    @jakarta.annotation.PreDestroy
     public void detenerTareas() {
         if (this.taskManager != null) {
             this.taskManager.detener();
@@ -307,8 +307,8 @@ public class MenuBean implements Serializable {
 
     private void setWallpaper(ExternalContext ec) {
         String pathImage = ec.getRequestContextPath().equals("/")
-                ? "/faces/javax.faces.resource/images/mes/"
-                : ec.getRequestContextPath().concat("/faces/javax.faces.resource/images/mes/");
+                ? "/faces/jakarta.faces.resource/images/mes/"
+                : ec.getRequestContextPath().concat("/faces/jakarta.faces.resource/images/mes/");
 
         String[] wallpapers = {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg",

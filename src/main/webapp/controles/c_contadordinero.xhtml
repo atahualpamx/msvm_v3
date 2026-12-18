@@ -1,9 +1,9 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
-    <p:panelGrid columns="3" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                xmlns:f="jakarta.faces.core">
+    <p:panelGrid columns="3" styleClass="grid-responsive ui-fluid formgrid grid">
         <p:outputLabel for="txt1000p" value="$1000"/>   
         <p:inputNumber id="txt1000p" size="10" value="#{ventaBean.valor1000p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
                        onkeypress="if (event.keyCode == 13) {

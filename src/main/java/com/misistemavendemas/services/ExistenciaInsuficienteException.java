@@ -1,6 +1,6 @@
 package com.misistemavendemas.services;
 
-import javax.ejb.ApplicationException;
+import jakarta.ejb.ApplicationException;
 
 /**
  * Se lanza cuando un movimiento dejaría la existencia en negativo y la configuración

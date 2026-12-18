@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="http://java.sun.com/jsf/html"
-      xmlns:f="http://java.sun.com/jsf/core"
-      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
       xmlns:o="http://omnifaces.org/ui"
       xmlns:p="http://primefaces.org/ui">
     <f:view locale="#{configuracionBean.locale}">
@@ -39,7 +39,7 @@
                                                  icon="pi pi-eye"
                                                  action="TRANSFERENCIA"
                                                  immediate="true"
-                                                 styleClass="p-button-sm p-mr-2" rendered="false"/>
+                                                 styleClass="p-button-sm mr-2" rendered="false"/>
                                 <p:spacer width="3" />
                                 <p:commandButton value="#{label.cerrar}"
                                                  icon="pi pi-times"

@@ -5,9 +5,9 @@
  */
 package com.misistemavendemas.bean;
 
-import javax.inject.Named;
-import javax.enterprise.context.RequestScoped;
-import javax.faces.context.FacesContext;
+import jakarta.inject.Named;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.context.FacesContext;
 
 /**
  *
@@ -26,7 +26,7 @@ public class ErrorHandlerBean {
     public String getStatusCode() {
         try {
             String val = String.valueOf((Integer) FacesContext.getCurrentInstance().getExternalContext().
-                getRequestMap().get("javax.servlet.error.status_code"));
+                getRequestMap().get("jakarta.servlet.error.status_code"));
             return val;
         } catch (Exception ee) {
             return ee.getMessage();
@@ -36,7 +36,7 @@ public class ErrorHandlerBean {
     public String getMessage() {
         try {
             String val = (String) FacesContext.getCurrentInstance().getExternalContext().
-                getRequestMap().get("javax.servlet.error.message");
+                getRequestMap().get("jakarta.servlet.error.message");
             return val;
         } catch (Exception ee) {
             return ee.getMessage();
@@ -46,7 +46,7 @@ public class ErrorHandlerBean {
     public String getExceptionType() {
         try {
             String val = FacesContext.getCurrentInstance().getExternalContext().
-                getRequestMap().get("javax.servlet.error.exception_type").toString();
+                getRequestMap().get("jakarta.servlet.error.exception_type").toString();
             return val;
         } catch (Exception ee) {
             return ee.getMessage();
@@ -56,7 +56,7 @@ public class ErrorHandlerBean {
     public String getException() {
         try {
             String val = (String) ((Exception) FacesContext.getCurrentInstance().getExternalContext().
-                    getRequestMap().get("javax.servlet.error.exception")).toString();
+                    getRequestMap().get("jakarta.servlet.error.exception")).toString();
             return val;
         } catch (Exception ee) {
             return ee.getMessage();
@@ -66,7 +66,7 @@ public class ErrorHandlerBean {
     public String getRequestURI() {
         try {
             String val = (String) FacesContext.getCurrentInstance().getExternalContext().
-                getRequestMap().get("javax.servlet.error.request_uri");
+                getRequestMap().get("jakarta.servlet.error.request_uri");
             return val;
         } catch (Exception ee) {
             return ee.getMessage();
@@ -76,7 +76,7 @@ public class ErrorHandlerBean {
     public String getServletName() {
         try {
             String val = (String) FacesContext.getCurrentInstance().getExternalContext().
-                getRequestMap().get("javax.servlet.error.servlet_name");
+                getRequestMap().get("jakarta.servlet.error.servlet_name");
             return val;
         } catch (Exception ee) {
             return ee.getMessage();

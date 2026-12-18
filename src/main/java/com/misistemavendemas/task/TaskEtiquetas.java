@@ -10,14 +10,14 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 import com.misistemavendemas.entities.Entrada;
 import com.misistemavendemas.entities.ImpresionEtiquetas;
 import com.misistemavendemas.views.VImpresionEtiquetas;
 import java.util.ArrayList;
 import java.util.List;
-import javax.persistence.Query;
-import javax.transaction.UserTransaction;
+import jakarta.persistence.Query;
+import jakarta.transaction.UserTransaction;
 
 /**
  *

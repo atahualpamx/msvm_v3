@@ -5,13 +5,13 @@ import com.misistemavendemas.entities.Configuracion;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.logging.Logger;
-import javax.inject.Named;
+import jakarta.inject.Named;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ValueChangeEvent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ValueChangeEvent;
 import com.misistemavendemas.entities.Empresa;
 import com.misistemavendemas.util.FacesUtil;
 import java.util.Date;
@@ -19,22 +19,22 @@ import java.util.Properties;
 import java.util.ResourceBundle;
 import java.util.TimeZone;
 import java.util.logging.Level;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.enterprise.context.ApplicationScoped;
-import javax.faces.context.ExternalContext;
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.PasswordAuthentication;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.faces.context.ExternalContext;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.UserTransaction;
 import com.misistemavendemas.entities.Usuario;
 import com.misistemavendemas.task.TaskSendMail;
 import com.misistemavendemas.util.EncryptDecryptUtil;
@@ -43,7 +43,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import javax.faces.event.AjaxBehaviorEvent;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import org.primefaces.PrimeFaces;
 
 /**
@@ -53,7 +53,7 @@ import org.primefaces.PrimeFaces;
 @ApplicationScoped
 @Named("configuracionBean")
 public class ConfiguracionBean implements Serializable {
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;
@@ -87,11 +87,11 @@ public class ConfiguracionBean implements Serializable {
      */
     public int getDiferenciaHoras() {
         try {
-            javax.faces.context.FacesContext fc = javax.faces.context.FacesContext.getCurrentInstance();
+            jakarta.faces.context.FacesContext fc = jakarta.faces.context.FacesContext.getCurrentInstance();
             if (fc == null) {
                 return 0;
             }
-            javax.servlet.http.HttpSession ses = (javax.servlet.http.HttpSession) fc.getExternalContext().getSession(false);
+            jakarta.servlet.http.HttpSession ses = (jakarta.servlet.http.HttpSession) fc.getExternalContext().getSession(false);
             Usuario u = ses == null ? null : (Usuario) ses.getAttribute("amxUsr");
             if (u == null || u.getIdEmpresa() == null) {
                 return 0;
@@ -367,7 +367,7 @@ public class ConfiguracionBean implements Serializable {
             }
 
             InternetAddress[] destinatarios = {new InternetAddress(email)};
-            Session mailSession = Session.getInstance(props, new javax.mail.Authenticator() {
+            Session mailSession = Session.getInstance(props, new jakarta.mail.Authenticator() {
                 protected PasswordAuthentication getPasswordAuthentication() {
                     return new PasswordAuthentication(username, password);
                 }

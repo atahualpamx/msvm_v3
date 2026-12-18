@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-    xmlns:f="http://java.sun.com/jsf/core">
+    xmlns:f="jakarta.faces.core">
     
     <p:dialog id="d_retiroEfectivo" widgetVar="popretiroEfectivo" position="center" closeOnEscape="true" dynamic="true" resizable="false"
               width="75vw" fitViewport="true" responsive="true" modal="true"
@@ -68,7 +68,7 @@
                     </p:outputLabel>
                 </p:panelGrid>
             </h:panelGroup>            
-            <h:panelGroup layout="block" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <h:panelGroup layout="block" styleClass="grid-responsive ui-fluid formgrid grid">
                 <h:outputText value="#{label.caja}" style="font-weight: bolder; font-size: large; display: block; margin-bottom: 10px;"/>                
                 <p:panelGrid id="pnlRetiroEfectivo" columns="2" styleClass="corte-final-grid" columnClasses="etiqueta, control">                    
                     <p:outputLabel for="@next" value="#{label.caja}: "  />

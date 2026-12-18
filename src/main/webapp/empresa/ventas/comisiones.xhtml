@@ -1,9 +1,9 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/amxtemplate.xhtml">
     <ui:define name="metadata">
     </ui:define>
@@ -11,12 +11,12 @@
         <f:view>
             <h:form id="frmComisiones" style="background: #fff;">
                 <p:growl id="growl_empleado" showDetail="false" sticky="false" />
-                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid" class="modulos" >
+                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid formgrid grid" class="modulos" >
                     <h:panelGroup>
                         <h2><h:outputText value="#{label.comision}" /></h2>
                     </h:panelGroup>
                 </p:panelGrid>
-                <p:panelGrid id="pnlParametros" columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:panelGrid id="pnlParametros" columns="6" styleClass="grid-responsive ui-fluid formgrid grid">
                     <h:panelGroup>
                         <p:outputLabel for="calFechaDe" value="#{label.fecha}" />
                         <p:datePicker id="calFechaDe" value="#{comisionBean.lstRango}" maxdate="#{comisionBean.fechaLimite}" showIcon="true"

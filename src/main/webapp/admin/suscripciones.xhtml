@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/amxtemplate_admin.xhtml">
 
     <ui:define name="content">
@@ -162,7 +162,7 @@
                 <p:ajax event="close" update=":frmSuscripciones:dtEmpresas" listener="#{suscripcionBean.cargarDatos}" />
                 <h:form id="frmEmpresaAdd">
                     <p:panel id="pnlEmpresaAdd">
-                        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
                             <p:outputLabel for="txtRazonSocialAdd" value="#{label['razon_social']}" />
                             <p:inputText id="txtRazonSocialAdd" value="#{empresaBean.empresa.razonSocial}" required="true" oninput="this.value = this.value.toUpperCase()" />
                         </p:panelGrid>
@@ -186,7 +186,7 @@
             <p:dialog header="Historial de Suscripciones y Cambio de Estatus" widgetVar="popHistorialSuscripciones" 
                       modal="true" resizable="false" width="850" showEffect="fade" closeOnEscape="true">
                 <h:form id="dlgHistorialForm">
-                    <div class="p-mb-3" style="margin-bottom: 15px;">
+                    <div class="mb-3" style="margin-bottom: 15px;">
                         <h:outputText value="Empresa: " style="font-weight: bold;" />
                         <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" style="font-size: 1.1rem;" />
                     </div>
@@ -252,13 +252,13 @@
             <p:dialog header="Asignar / Cambiar Plan de Venta" widgetVar="popPlanEmpresa" modal="true" 
                       resizable="false" width="400" showEffect="fade">
                 <h:form id="dlgPlanForm">
-                    <div class="ui-fluid p-formgrid p-grid" style="padding: 10px;">
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                    <div class="ui-fluid formgrid grid" style="padding: 10px;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel value="Empresa:" style="font-weight: bold;" /><br/>
                             <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" />
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="cboPlanes" value="Seleccionar Nuevo Plan:" />
                             <p:selectOneMenu id="cboPlanes" value="#{suscripcionBean.planNuevo}" 
                                              converter="planVentaConverter" required="true">
@@ -284,25 +284,25 @@
             <p:dialog header="Registrar Pago de Suscripción" widgetVar="popPago" modal="true" 
                       resizable="false" width="450" showEffect="fade">
                 <h:form id="dlgPagoForm">
-                    <div class="ui-fluid p-formgrid p-grid" style="padding: 10px;">
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                    <div class="ui-fluid formgrid grid" style="padding: 10px;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel value="Empresa:" style="font-weight: bold;" /><br/>
                             <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" />
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="txtMonto" value="Monto a Cobrar ($ MXN):" />
                             <p:inputNumber id="txtMonto" value="#{suscripcionBean.nuevoPago.monto}" 
                                            symbol="$ " decimalPlaces="2" required="true" />
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="dtVencimiento" value="Nueva Fecha de Vencimiento:" />
                             <p:datePicker id="dtVencimiento" value="#{suscripcionBean.fechaVencimientoPropuesta}" 
                                           pattern="dd/MM/yyyy" showIcon="true" required="true" />
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="cboMetodo" value="Método de Pago:" />
                             <p:selectOneMenu id="cboMetodo" value="#{suscripcionBean.nuevoPago.metodoPago}" required="true">
                                 <f:selectItem itemLabel="Mercado Pago Point" itemValue="MERCADO_PAGO" />
@@ -311,12 +311,12 @@
                             </p:selectOneMenu>
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="txtRef" value="Referencia / Folio de Operación:" />
                             <p:inputText id="txtRef" value="#{suscripcionBean.nuevoPago.referenciaPago}" />
                         </div>
 
-                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                        <div class="field col-12" style="margin-bottom: 1rem;">
                             <p:outputLabel for="txtObs" value="Observaciones:" />
                             <p:inputTextarea id="txtObs" value="#{suscripcionBean.nuevoPago.observaciones}" rows="2" maxlength="255" />
                         </div>

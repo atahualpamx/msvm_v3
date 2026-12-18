@@ -1,9 +1,9 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/template/amxtemplate.xhtml">
     <ui:define name="metadata">
     </ui:define>
@@ -30,7 +30,7 @@
                     </h:panelGroup>
                 </p:panelGrid>
                 <p:dataTable reflow="true" id="dtPerfil" var="item" value="#{perfilBean.lstPerfil}"
-                             paginator="true" rows="10" styleClass="grid-responsive ui-fluid p-formgrid p-grid"
+                             paginator="true" rows="10" styleClass="grid-responsive ui-fluid formgrid grid"
                              emptyMessage="#{msj.sin_registros}">
                     <p:column headerText="#{label['nombre_perfil']}" >
                         <h:outputText value="#{item.descripcion.toUpperCase()}" />
@@ -61,7 +61,7 @@
                 <p:dialog id="d_perfil" widgetVar="popperfil" position="center" header="#{label['perfil']}" 
                           width="33vw" fitViewport="true" responsive="true" resizable="false" modal="true">
                     <p:ajax event="close" update="frmPerfil" />
-                    <p:panelGrid id="pnlPerfil" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:panelGrid id="pnlPerfil" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
                         <p:outputLabel for="txtNombrePerfil" value="#{label.nombre_perfil}" />
                         <p:inputText id="txtNombrePerfil" value="#{perfilBean.perfil.descripcion}" required="true" oninput="this.value = this.value.toUpperCase()" />
                         <p:outputLabel for="tsPermiteCambiarPrecio" value="#{label.modificar_precio_venta}" />

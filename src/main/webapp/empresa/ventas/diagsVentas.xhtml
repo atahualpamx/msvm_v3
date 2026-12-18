@@ -1,8 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="jakarta.faces.core">
     <script>
         function calcularTotal() {
             let denominaciones = [
@@ -298,7 +298,7 @@
     <p:dialog id="d_abonos" widgetVar="popabono" position="center" dynamic="true" closable="true" 
               showEffect="blind" closeOnEscape="true" resizable="false" width="30vw" fitViewport="true" modal="true" 
               header="#{label.abonar}" responsive="true">
-        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="lblNumAVenta" value="#{label.venta}" />
             <p:outputLabel id="lblNumAVenta" value="#{ventaBean.apartadoAbono.idApartado.idVenta.consecutivo} / #{ventaBean.apartadoAbono.idApartado.idVenta.anio}" />
 
@@ -307,21 +307,21 @@
                 <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
             </p:outputLabel>
         </p:panelGrid>
-        <div class="p-grid">
+        <div class="grid">
             <ui:repeat value="#{ventaBean.lstApartadoAbono}" var="abono">
-                <!-- p-col-12 en móviles, p-md-6 para hacer 2 columnas en pantallas medianas/grandes -->
-                <div class="p-col-12 p-md-6">
-                    <div class="p-d-flex p-jc-between p-ai-center p-p-3" 
+                <!-- col-12 en móviles, md:col-6 para hacer 2 columnas en pantallas medianas/grandes -->
+                <div class="col-12 md:col-6">
+                    <div class="flex justify-content-between align-items-center p-3" 
                          style="background-color: var(--surface-card, #f8f9fa); border: 1px solid var(--surface-border, #dee2e6); border-radius: 6px;">
 
                         <!-- Columna Interna 1: Importe -->
-                        <div class="p-d-flex p-ai-center">
-                            <p:outputLabel value="#{label.abono}: " styleClass="p-text-bold p-mr-2" />
-                            <h:outputText value="#{abono.abono}" styleClass="p-text-bold" style="color: var(--green-600, #2b8a3e);">
+                        <div class="flex align-items-center">
+                            <p:outputLabel value="#{label.abono}: " styleClass="font-bold mr-2" />
+                            <h:outputText value="#{abono.abono}" styleClass="font-bold" style="color: var(--green-600, #2b8a3e);">
                                 <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" /> 
                             </h:outputText>
                             <p:spacer width="10" />
-                            <p:outputLabel value="#{label.fecha}: " styleClass="p-text-secondary p-mr-2" />
+                            <p:outputLabel value="#{label.fecha}: " styleClass="text-color-secondary mr-2" />
                             <h:outputText value="#{abono.fechaAbono}">
                                 <f:convertDateTime pattern="dd/MM/yyyy" />
                             </h:outputText>
@@ -330,7 +330,7 @@
                 </div>
             </ui:repeat>
         </div>
-        <p:panelGrid id="pnlAbono" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:panelGrid id="pnlAbono" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="txtMontoAbono" value="#{label.monto}" />
             <p:inputNumber id="txtMontoAbono" value="#{ventaBean.apartadoAbono.abono}" decimalPlaces="2" decimalSeparator="."
                            thousandSeparator="," symbol="$" required="true" />

@@ -8,22 +8,22 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.ejb.EJBException;
-import javax.enterprise.context.RequestScoped;
-import javax.inject.Inject;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.ejb.EJBException;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 /** API móvil v1 (/resources/v1/...). Consultas y, con permiso, ajuste/conteo de inventario. Todo exige token de acceso. */
 @Path("v1")
@@ -275,13 +275,13 @@ public class MovilResource {
     private static Response imagen(Callable<ApiMediaService.Imagen> origen, String inm) {
         try {
             ApiMediaService.Imagen im = origen.call();
-            javax.ws.rs.core.CacheControl cc = new javax.ws.rs.core.CacheControl();
+            jakarta.ws.rs.core.CacheControl cc = new jakarta.ws.rs.core.CacheControl();
             cc.setPrivate(true);
             cc.setMaxAge(86400);
             if (inm != null && inm.contains(im.etag)) {
-                return Response.notModified(new javax.ws.rs.core.EntityTag(im.etag)).cacheControl(cc).build();
+                return Response.notModified(new jakarta.ws.rs.core.EntityTag(im.etag)).cacheControl(cc).build();
             }
-            return Response.ok(im.datos, im.tipo).tag(new javax.ws.rs.core.EntityTag(im.etag)).cacheControl(cc).build();
+            return Response.ok(im.datos, im.tipo).tag(new jakarta.ws.rs.core.EntityTag(im.etag)).cacheControl(cc).build();
         } catch (Exception e) {
             Throwable c = e instanceof EJBException && e.getCause() != null ? e.getCause() : e;
             if (c instanceof ApiException) {

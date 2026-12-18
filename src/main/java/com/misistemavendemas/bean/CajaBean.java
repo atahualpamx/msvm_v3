@@ -17,21 +17,21 @@ import java.util.ArrayList;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.inject.Named;
-import javax.faces.view.ViewScoped;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.servlet.http.HttpSession;
-import javax.transaction.UserTransaction;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.UserTransaction;
 import com.misistemavendemas.entities.CajaMovimiento;
 import com.misistemavendemas.entities.TipoMovimiento;
 import com.misistemavendemas.util.MyUtil;
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import org.primefaces.PrimeFaces;
 
 /**
@@ -42,7 +42,7 @@ import org.primefaces.PrimeFaces;
 @Named("cajaBean")
 public class CajaBean implements Serializable {
     private static final Logger LOG = Logger.getLogger(CajaBean.class.getCanonicalName());
-    @javax.inject.Inject
+    @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
     @PersistenceContext(unitName = "amx-corePU")
     private EntityManager em;
