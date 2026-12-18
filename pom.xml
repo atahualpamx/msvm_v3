@@ -17,6 +17,11 @@
     
     <dependencies>
         <dependency>
+            <groupId>jakarta.activation</groupId>
+            <artifactId>jakarta.activation-api</artifactId>
+            <version>2.1.4</version>
+        </dependency>
+        <dependency>
             <groupId>commons-codec</groupId>
             <artifactId>commons-codec</artifactId>
             <version>1.15</version>
@@ -80,8 +85,7 @@
         <dependency>
             <groupId>org.primefaces.extensions</groupId>
             <artifactId>primefaces-extensions</artifactId>
-            <version>16.0.4</version>
-            <type>jar</type>
+            <version>16.0.5</version>
         </dependency>
         <dependency>
             <groupId>org.primefaces</groupId>
@@ -117,7 +121,7 @@
             <version>9.0.8</version>
         </dependency>
     </dependencies>    
-     <build>
+    <build>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

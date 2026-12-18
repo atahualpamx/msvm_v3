@@ -5,7 +5,6 @@ import com.misistemavendemas.dto.ProductoColorTipoMaterialDTO;
 import com.misistemavendemas.entities.ProductoColorTipoMaterial;
 import java.util.List;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 /**

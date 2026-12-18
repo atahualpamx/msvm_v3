@@ -21,8 +21,6 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import jakarta.activation.DataHandler;
-import jakarta.activation.FileDataSource;
 import jakarta.faces.context.ExternalContext;
 import jakarta.mail.BodyPart;
 import jakarta.mail.Message;
@@ -41,13 +39,15 @@ import com.misistemavendemas.entities.Configuracion;
 import com.misistemavendemas.entities.Contacto;
 import com.misistemavendemas.entities.TiendaDispositivo;
 import com.misistemavendemas.util.MyUtil;
+import jakarta.activation.DataHandler;
+import jakarta.activation.DataSource;
+import jakarta.activation.FileDataSource;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.activation.DataSource;
 
 /**
  *
