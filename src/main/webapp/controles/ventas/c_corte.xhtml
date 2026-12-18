@@ -1,0 +1,268 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:panelGroup id="pnlCorte" layout="block" style="padding: 2px;">        
+        <p:panel header="#{label.conteo_efectivo}" style="margin-bottom: 8px;">
+            <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank" columnClasses="ui-g-12 ui-md-6, ui-g-12 ui-md-6">
+                <p:fieldset legend="Billetes" style="padding: 8px;">
+                    <p:panelGrid columns="4" styleClass="ui-panelgrid-blank" columnClasses="ui-g-2 p-text-right, ui-g-4, ui-g-2 p-text-right, ui-g-4" style="width:100%;">
+
+                        <p:outputLabel for="txt1000p" value="$1,000" style="font-weight: bold; align-self: center;"/>   
+                        <p:inputNumber id="txt1000p" size="2" value="#{ventaBean.valor100p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" onfocus="this.select();" style="margin-right: 15px;"/>
+
+                        <p:outputLabel for="txt500p" value="$500" style="font-weight: bold; align-self: center;"/>
+                        <p:inputNumber id="txt500p" size="2" value="#{ventaBean.valor500p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()"/>
+
+                        <p:outputLabel for="txt200p" value="$200" style="font-weight: bold; align-self: center;"/>
+                        <p:inputNumber id="txt200p" size="2" value="#{ventaBean.valor200p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" style="margin-right: 15px;"/>
+
+                        <p:outputLabel for="txt100p" value="$100" style="font-weight: bold; align-self: center;"/>
+                        <p:inputNumber id="txt100p" size="2" value="#{ventaBean.valor100p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()"/>
+
+                        <p:outputLabel for="txt50p" value="$50" style="font-weight: bold; align-self: center;"/>
+                        <p:inputNumber id="txt50p" size="2" value="#{ventaBean.valor50p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" style="margin-right: 15px;"/>
+
+                        <p:outputLabel for="txt20p" value="$20" style="font-weight: bold; align-self: center;"/>
+                        <p:inputNumber id="txt20p" size="2" value="#{ventaBean.valor20p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()"/>
+
+                    </p:panelGrid>
+                </p:fieldset>
+                <p:fieldset legend="Monedas" style="padding: 4px;">
+                    <p:panelGrid columns="4" styleClass="ui-panelgrid-blank" style="width:100%;">
+                        <p:outputLabel for="txt10p" value="$10" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt10p" size="2" value="#{ventaBean.valor10p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt5p" value="$5" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt5p" size="2" value="#{ventaBean.valor5p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt2p" value="$2" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt2p" size="2" value="#{ventaBean.valor2p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt1p" value="$1" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt1p" size="2" value="#{ventaBean.valor1p}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt50c" value="$0.50" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt50c" size="2" value="#{ventaBean.valor50c}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt20c" value="$0.20" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt20c" size="2" value="#{ventaBean.valor20c}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt10c" value="$0.10" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt10c" size="2" value="#{ventaBean.valor10c}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+
+                        <p:outputLabel for="txt5c" value="$0.05" style="font-weight: bold;"/>
+                        <p:inputNumber id="txt5c" size="2" value="#{ventaBean.valor5c}" decimalPlaces="0" minValue="0" oninput="calcularTotal()" />
+                    </p:panelGrid>
+                </p:fieldset>
+            </p:panelGrid>
+            <div style="background: #e8f5e9; padding: 6px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                <span style="font-weight: bold; color: #2e7d32;">#{label.total_contado}:</span>
+                <p:outputLabel id="txtTotalCaja" value="#{ventaBean.totalCorte}" style="font-weight: bold; color: #2e7d32; font-size: 1.2em;">
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                </p:outputLabel>
+            </div>
+        </p:panel>
+        <!-- SECCIÓN 2: INICIAR CORTE DE CAJA (ULTRACOMPACTO) -->
+        <p:panel header="#{ventaBean.terminarCorte ? label.terminar_corte : label.iniciar_corte}">
+            <!-- INICIAR CORTE -->
+            <h:panelGroup id="pnlCorteInicial" rendered="#{!ventaBean.terminarCorte}" layout="block">
+                <div  style="border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px; background: #fafafa; margin-bottom: 6px;">                    
+                    <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank" 
+                                 columnClasses="ui-g-12 ui-md-2, ui-g-12 ui-md-4, ui-g-12 ui-md-2, ui-g-12 ui-md-4" 
+                                 style="font-size: 0.88em;">
+                        <p:outputLabel for="cboCaja" value="#{label.caja}:" style="font-weight: bold; align-self: center;" />
+                        <p:selectOneMenu id="cboCaja" value="#{ventaBean.cajaCorte.idCaja}" converter="cajaConverter" required="true" style="width: 100%;">
+                            <p:ajax event="change" listener="#{ventaBean.cargar_ultimo_corte}" update="pnlCorteInicial, :frmVenta:growl_venta" />
+                            <f:selectItem itemLabel="#{msj['sel_caja']}" itemValue="" />
+                            <f:selectItems value="#{ventaBean.lstCaja}" var="caja" itemLabel="#{caja.numeroCaja}" itemValue="#{caja}"/>
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="lblNumeroCorte" value="#{label.numero_corte}:" style="font-weight: bold; align-self: center;" />
+                        <h:outputText id="lblNumeroCorte" value="#{ventaBean.cajaCorte.numeroCorte}" style="font-size: 1.5em !important; font-weight: bold; color: #0277bd;" />
+
+                        <p:outputLabel for="txtUltimaFechaCorte" value="#{label.ultima_fecha_corte}:" style="color: #555; align-self: center;" />
+                        <h:outputText id="txtUltimaFechaCorte" value="#{ventaBean.cajaCorteAnterior.fechaInicioCorte}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+
+                        <p:outputLabel for="txtFechaCorte" value="#{label.fecha_corte}:" style="color: #555; align-self: center;" />
+                        <h:outputText id="txtFechaCorte" value="#{ventaBean.cajaCorte.fechaInicioCorte}" style="font-weight: bold;">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+
+                        <p:outputLabel for="lblSaldoAnterior" value="#{label.saldo_anterior}:" style="color: #555; align-self: center;" />
+                        <h:outputText id="lblSaldoAnterior" value="#{ventaBean.cajaCorte.idCaja.saldo}" style="font-weight: bold; color: #2e7d32;">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </h:outputText>
+
+                        <p:outputLabel for="txtEfectivoInicial" value="#{label.saldo_inicial}:" style="font-weight: bold; align-self: center;" />
+                        <p:inputNumber id="txtEfectivoInicial" size="6" decimalPlaces="2" symbol="$" minValue="0"
+                                       decimalSeparator="." thousandSeparator="," required="true"
+                                       disabled="#{ventaBean.terminarCorte}"
+                                       onkeypress="if (event.keyCode == 13) return false;"
+                                       value="#{ventaBean.cajaCorte.efectivoInicial}"/>
+                    </p:panelGrid>
+                </div>
+                <!-- Observaciones y Botón en 1 fila compacta -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <p:outputLabel for="txtObservacionesInicial" value="#{label.observaciones}:" style="font-size: 0.85em; white-space: nowrap;" />
+                    <p:inputTextarea id="txtObservacionesInicial" value="#{ventaBean.cajaCorte.observaciones1}" rows="1" 
+                                     style="flex-grow: 1; font-size: 0.85em; resize: none;" maxlength="100" 
+                                     readonly="#{ventaBean.terminarCorte}" />
+                    <p:message for="txtObservacionesInicial" display="icon" />
+                    <p:commandButton id="btnGuardarCorte" icon="pi pi-save" value="#{label.guardar}" styleClass="ui-button-success" style="padding: 2px 10px;"
+                                     process="@this pnlCorteInicial"
+                                     rendered="#{ventaBean.iniciarCorte}" actionListener="#{ventaBean.guardar_corte}" 
+                                     onkeypress="if (event.keyCode == 13) return false;"
+                                     update=":frmVenta:pnlCorte, :frmVenta:growl_venta" />
+                </div>
+            </h:panelGroup>
+            <!-- TERMINAR CORTE -->
+            <h:panelGroup rendered="#{ventaBean.terminarCorte}" layout="block">
+                <!-- 1. Fechas en barra superior compacta -->
+                <div style="display: flex; gap: 20px; background: #f5f5f5; padding: 4px 10px; border-radius: 3px; font-size: 0.85em; margin-bottom: 6px;">
+                    <div>
+                        <span style="color: #666;">#{label.fecha_corte}: </span>
+                        <h:outputText value="#{ventaBean.cajaCorte.fechaInicioCorte}" style="font-weight: bold; color: #0277bd;">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </div>
+                    <div>
+                        <span style="color: #666;">#{label.fecha_termino_corte}: </span>
+                        <h:outputText value="#{ventaBean.cajaCorte.fechaTerminoCorte}" style="font-weight: bold; color: #c62828;">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </div>
+                </div>
+                <div style="border: 1px solid #e0e0e0; border-radius: 4px; padding: 6px; background: #fafafa; margin-bottom: 6px;">
+                    <p:panelGrid columns="3" layout="grid" styleClass="ui-panelgrid-blank" columnClasses="ui-g-12 ui-md-5, ui-g-12 ui-md-3, ui-g-12 ui-md-4">
+                        <h:panelGroup>
+                            <div style="border-right: 1px solid #e0e0e0; padding-right: 8px;">
+                            <div style="font-weight: bold; font-size: 0.85em; color: #333; margin-bottom: 4px; border-bottom: 1px solid #ddd; padding-bottom: 2px;">
+                                🔄 Movimientos
+                            </div>
+                            <table style="width: 100%; font-size: 0.82em; line-height: 1.3;">
+                                <tr>
+                                    <td>#{label.saldo_inicial} (+):</td>
+                                    <td style="text-align: right; font-weight: bold;">
+                                        <h:outputText value="#{ventaBean.cajaCorte.efectivoInicial}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.pago_efectivo} (+):</td>
+                                    <td style="text-align: right; font-weight: bold;">
+                                        <h:outputText value="#{ventaBean.totalVentaEfectivo}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.otro_pago} (+):</td>
+                                    <td style="text-align: right; font-weight: bold;">
+                                        <h:outputText value="#{ventaBean.totalVentaOtrosPagos}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.gasto} (-):</td>
+                                    <td style="text-align: right; font-weight: bold; color: #c62828;">
+                                        <h:outputText value="#{ventaBean.cajaCorte.gasto}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.pago_cupon} (-):</td>
+                                    <td style="text-align: right; font-weight: bold; color: #c62828;">
+                                        <h:outputText value="#{ventaBean.totalDevolucion}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.retiro_dinero} (-):</td>
+                                    <td style="text-align: right; font-weight: bold; color: #c62828;">
+                                        <h:outputText value="#{ventaBean.cajaCorte.retiroDeCaja}"><f:convertNumber currencySymbol="$" type="currency" locale="mx"/></h:outputText>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <div style="border-right: 1px solid #e0e0e0; padding-right: 8px;">
+                            <div style="font-weight: bold; font-size: 0.85em; color: #333; margin-bottom: 4px; border-bottom: 1px solid #ddd; padding-bottom: 2px;">
+                                🖥️ Saldo en sistema
+                            </div>
+                            <table style="width: 100%; font-size: 0.82em; line-height: 1.4;">
+                                <tr>
+                                    <td style="font-weight: bold;">#{label.saldo_final} (=):</td>
+                                    <td style="text-align: right; font-weight: bold; color: #0277bd;">
+                                        <h:outputText value="#{ventaBean.cajaCorte.efectivoFinal}">
+                                            <f:convertNumber currencySymbol="$" type="currency" locale="mx"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #666;">#{label.efectivo_caja} (Actual):</td>
+                                    <td style="text-align: right;">
+                                        <h:outputText value="#{ventaBean.cajaCorte.idCaja.saldo}">
+                                            <f:convertNumber currencySymbol="$" type="currency" locale="mx"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <div>
+                            <div style="font-weight: bold; font-size: 0.85em; color: #333; margin-bottom: 4px; border-bottom: 1px solid #ddd; padding-bottom: 2px;">
+                                🔒 Cierre físico
+                            </div>
+                            <table style="width: 100%; font-size: 0.82em; line-height: 1.5;">
+                                <tr>
+                                    <td style="font-weight: bold;">#{label.efectivo_contado}:</td>
+                                    <td style="text-align: right; font-weight: bold; color: #2e7d32;">
+                                        <h:outputText value="#{ventaBean.totalCorte}">
+                                            <f:convertNumber currencySymbol="$" type="currency" locale="mx"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputLabel for="txtEfectivoRetirado" value="#{label.efectivo_retirado}:" /></td>
+                                    <td style="text-align: right;">
+                                        <p:inputNumber id="txtEfectivoRetirado" 
+                                                       value="#{ventaBean.cajaCorte.efectivoRetirado}" 
+                                                       size="6" 
+                                                       decimalPlaces="2" 
+                                                       symbol="$"
+                                                       decimalSeparator="." 
+                                                       thousandSeparator=","
+                                                       readonly="#{ventaBean.iniciarCorte}" 
+                                                       minValue="0" 
+                                                       maxValue="#{ventaBean.cajaCorte.efectivoFinal}">
+                                            <p:ajax event="change" listener="#{ventaBean.calcular_diferencia_efectivo}" update="lblQueda" />
+                                        </p:inputNumber>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#{label.efectivo_restante}:</td>
+                                    <td style="text-align: right; font-weight: bold; color: #2e7d32;">
+                                        <h:outputText id="lblQueda" value="#{ventaBean.cajaCorte.quedaEnCaja}">
+                                            <f:convertNumber currencySymbol="$" type="currency" locale="mx"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <p:outputLabel for="txtObservacionesFinal" value="#{label.observaciones}:" style="font-size: 0.85em; white-space: nowrap;" />
+                    <p:inputTextarea id="txtObservacionesFinal" value="#{ventaBean.cajaCorte.observaciones2}" rows="1" style="flex-grow: 1; font-size: 0.85em; resize: none;" 
+                                     maxlength="100" readonly="#{ventaBean.iniciarCorte}" />
+                    <p:commandButton id="btnGuardarTerminoCorte" icon="pi pi-save" value="#{label.guardar}" styleClass="ui-button-success"
+                                     rendered="#{ventaBean.terminarCorte}"
+                                     process="@this"
+                                     actionListener="#{ventaBean.guardar_cierre}" 
+                                     update=":frmVenta:pnlCorte, :frmVenta:growl_venta" />
+                </div>
+            </h:panelGroup>
+        </p:panel>
+    </h:panelGroup>
+</ui:composition>

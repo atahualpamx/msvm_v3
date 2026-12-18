@@ -1,0 +1,141 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panelGrid id="pnlParametros" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <h:panelGroup>
+            <p:outputLabel for="calFechaDe" value="#{label.fecha}: " />
+            <p:spacer width="3" />
+            <p:datePicker id="calFechaDe" value="#{reporteVentaBean.lstRango}" maxdate="#{reporteVentaBean.fechaActual}" showIcon="true"
+                          monthNavigator="true" yearNavigator="true" selectionMode="range" rangeSeparator="-"
+                          readonlyInput="true" locale="es" pattern="dd/MM/yyyy" >
+            </p:datePicker> 
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel for="cboTiendas" value="#{label.tienda}" />
+            <p:spacer width="3" />
+            <p:selectOneMenu id="cboTiendas" value="#{reporteVentaBean.tienda}" converter="tiendaConverter">
+                <f:selectItems var="item" value="#{reporteVentaBean.lstTiendas}"
+                               itemLabel="#{item.nombre.toUpperCase()}"
+                               itemValue="#{item}" />
+            </p:selectOneMenu>
+        </h:panelGroup>        
+        <p:spacer />
+        <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                         update="reporte_venta,pnlResultado" 
+                         process="pnlParametros" 
+                         actionListener="#{reporteVentaBean.consultar_ventas}" />
+    </p:panelGrid>
+    <p:panel id="pnlResultado" styleClass="ui-fluid" style="width: 100%; overflow-x: auto;">
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton icon="pi pi-file-excel" title="XLSX" ajax="false" rendered="#{reporteVentaBean.lstReporteVenta.rowCount != 0}">
+                <p:dataExporter type="xlsxstream" target="reporte_venta" fileName="ventas_#{reporteVentaBean.tienda.nombre}" options="#{reporteVentaBean.excelOptions}"  />
+            </p:commandButton>
+        </div>
+        <p:remoteCommand name="updateFooter" actionListener="#{reporteVentaBean.reporteCalcularTotales}" 
+                         update="reporte_venta:txtTotalVenta, reporte_venta:txtTotCantidad, reporte_venta:txtTotalEfectivo, reporte_venta:txtTotalOtraForma, reporte_venta:txtTotalEfectivoCalculado" />
+        <p:dataTable id="reporte_venta" var="item" value="#{reporteVentaBean.lstReporteVenta}" emptyMessage="#{msj.sin_registros}"
+                     styleClass="mitabla centrar-filas"
+                     rowStyleClass="#{empty rowIx or rowIx mod 2 ne 0 ? 'fila-par' : 'fila-impar'}" rowIndexVar="rowIx"
+                     scrollable="true" scrollHeight="270" 
+                     scrollWidth="100%"
+                     widgetVar="reporteTable"
+                     style="width: 100%; overflow: hidden;">
+            <p:ajax event="filter" oncomplete="updateFooter()" />
+            <p:column headerText="#{label.numero_nota}" filterBy="#{item.idVenta.consecutivo}" styleClass="ui-datatable-group-col" 
+                      groupRow="true" >
+                <h:outputText value="#{item.idVenta.consecutivo}" />
+            </p:column>
+            <p:column headerText="#{label.fecha}" style="text-align: center;" groupRow="true">
+                <h:outputText value="#{item.idVenta.fechaVenta}" >
+                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="#{label.caja}" style="text-align: center;">
+                <h:outputText value="#{item.idVenta.idCajaCorte.idCaja.numeroCaja}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;" filterBy="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" 
+                      filterMatchMode="contains">
+                <h:outputText value="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.marca}" style="text-align: center;" filterMatchMode="contains"
+                      filterBy="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" >
+                <h:outputText value="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" filterMatchMode="contains" style="text-align: center;"
+                      filterBy="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}">
+                <h:outputText value="#{item.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center;">
+                <h:outputText value="#{item.idAlmacenProducto.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                <h:outputText value="#{item.cantidad}" />
+                <f:facet name="footer">
+                    <h:outputText id="txtTotCantidad" value="#{reporteVentaBean.sumCantidad}" style="color: #fff; font-weight: bolder;" />
+                </f:facet>
+            </p:column>
+            <p:column headerText="#{label.precio}" style="text-align: center;">
+                <h:outputText value="#{item.costoProducto}">
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{label.descuento}" style="text-align: center;">
+               <h:outputText value="#{item.idVenta.montoDescuento}" rendered="#{(item.idVenta.idTipoDescuento.simbolo eq '$') and (item.idVenta.aplicaDescuento)}">
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+                <h:outputText value="#{item.idVenta.montoDescuento}%" rendered="#{(item.idVenta.idTipoDescuento.simbolo eq '%') and (item.idVenta.aplicaDescuento)}"/>
+            </p:column>
+            <p:column headerText="#{label.descuento_unidad}" groupRow="false" style="text-align: center;">
+                <h:outputText value="#{reporteVentaBean.calcularVentaTotal(item)}" >
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+                <f:facet name="footer">
+                    <h:outputText id="txtTotalEfectivoCalculado" value="#{reporteVentaBean.repSumTotalVentaCalculado}" style="font-weight: bolder;">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </f:facet>
+            </p:column>
+            <p:column headerText="#{label.total}" style="text-align: center; font-weight: bolder;" groupRow="true" >
+                    <h:outputText value="#{item.idVenta.total}" >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                <f:facet name="footer">
+                    <h:outputText id="txtTotalVenta" value="#{reporteVentaBean.repSumTotalVenta}" style="font-weight: bolder;">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </f:facet>
+            </p:column>
+            <p:column headerText="#{label.pago_efectivo}" style="text-align: center;" groupRow="true">
+                <h:panelGroup >
+                    <h:outputText value="#{reporteVentaBean.montoEnEfectivo(item.idVenta)}" >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </h:panelGroup>
+                <f:facet name="footer">
+                    <h:outputText id="txtTotalEfectivo" value="#{reporteVentaBean.repSumEfectivo}" style="font-weight: bolder;">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </f:facet>
+            </p:column>
+            <p:column headerText="#{label.otro_pago}" style="text-align: center;" groupRow="true">
+                <h:panelGroup>
+                    <h:outputText value=" #{item.idVenta.idFormaPago.descripcion}" style="font-weight: bold;" rendered="#{item.idVenta.otroMonto gt 0}" /><br/>
+                    <h:outputText  value="#{item.idVenta.otroMonto}" rendered="#{item.idVenta.otroMonto gt 0}">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText><br/>
+                    <h:outputText value="#{label.referencia}: #{item.idVenta.numReferencia}" rendered="#{item.idVenta.otroMonto gt 0}"/>
+                </h:panelGroup>
+                <f:facet name="footer">
+                    <h:outputText id="txtTotalOtraForma" value="#{reporteVentaBean.repSumOtrosPagos}" style="font-weight: bolder;">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </f:facet>
+            </p:column>
+        </p:dataTable>
+    </p:panel>
+</ui:composition>

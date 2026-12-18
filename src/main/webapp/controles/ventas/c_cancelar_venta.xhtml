@@ -1,0 +1,80 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">    
+    <p:dialog id="d_cancelar_venta" widgetVar="popcancelarventa" header="#{label['cancelar_venta']}" dynamic="true"
+              showEffect="blind" hideEffect="explode" resizable="false" position="center" responsive="true"
+              width="55vw" fitViewport="true" modal="true">        
+        <h:panelGrid id="pnlBusqVentas" columns="3" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <h:panelGroup>
+                <div class="p-col-12 p-md-5 p-field">
+                    <p:outputLabel for="txtFolioCv" value="#{label.numero_nota}:" styleClass="p-d-block p-mb-1" />
+                    <p:inputNumber id="txtFolioCv" value="#{ventaBean.folio}" 
+                                   thousandSeparator="" decimalPlaces="0" decimalSeparator=""
+                                   onfocus="this.select();" required="true"
+                                   onkeypress="if (event.keyCode == 13) { return false; }" />
+                </div>
+            </h:panelGroup>
+            <h:panelGroup>
+                <div class="p-col-12 p-md-5 p-field">
+                    <p:outputLabel for="txtAnioCv" value="#{label.anio}:" styleClass="p-d-block p-mb-1" />
+                    <p:inputNumber id="txtAnioCv" value="#{ventaBean.anio}" 
+                                   thousandSeparator="" decimalPlaces="0" decimalSeparator="" 
+                                   maxlength="4" onfocus="this.select();" required="true"
+                                   onkeypress="if (event.keyCode == 13) { return false; }" />
+                </div>
+            </h:panelGroup>            
+            <h:panelGroup>
+                <div class="p-col-12 p-md-5 p-field"><br/>
+                    <p:tooltip for="btnBuscVenta" value="#{label.buscar}" />
+                    <p:commandButton id="btnBuscVenta" icon="pi pi-search" title="#{label.buscar}" 
+                                     process="pnlBusqVentas" 
+                                     actionListener="#{ventaBean.buscar_venta_para_cancelar}" 
+                                     update="pnlBusqVentas, pnlVentaCv, frmVenta:growl_venta, btnGuardarCancelacion" 
+                                     styleClass="ui-button-primary" />
+                </div>
+            </h:panelGroup>
+        </h:panelGrid>
+        <h:outputText value="DATOS DE LA VENTA" style="font-weight: bold; display: block; margin-bottom: 5px;"/>        
+        <p:panelGrid id="pnlVentaCv" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid" >
+            <p:outputLabel value="#{label['numero_nota']}:" style="font-weight: bold;"/>
+            <h:outputText value="#{ventaBean.ventaCancelada.idVenta.consecutivo}" />
+            <p:outputLabel value="#{label['fecha']}:" style="font-weight: bold;"/>
+            <h:outputText value="#{ventaBean.ventaCancelada.idVenta.fechaVenta}" >
+                <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+            </h:outputText>
+            
+            <p:outputLabel value="#{label['cliente']}:" style="font-weight: bold;"/>
+            <h:outputText value="#{ventaBean.ventaCancelada.idVenta.idCliente.idPersona.nombre.toUpperCase()}" />
+            <p:outputLabel value="#{label['total']}:" style="font-weight: bold;"/>
+            <h:outputText value="#{ventaBean.ventaCancelada.idVenta.total}" >
+                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+            </h:outputText>
+        </p:panelGrid>
+        
+        <h:outputText value="AUTORIZACIÓN DE CANCELACIÓN" style="font-weight: bold; display: block; margin-top: 15px; margin-bottom: 5px;"/>
+        
+        <p:panelGrid id="pnlAutorizacion" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtMotivoVc" value="#{label['motivo']}" style="grid-column: 1 / span 1;"/>
+            <p:inputText id="txtMotivoVc" maxlength="100" value="#{ventaBean.ventaCancelada.motivoCancelacion}" 
+                         required="true" style="grid-column: 2 / span 3;"/>            
+            <p:outputLabel for="lblUsrAutVc" value="#{label.usuario}" />
+            <p:inputText id="lblUsrAutVc" value="#{ventaBean.usuarioAutorizas}" required="true" style="width: 100%;"
+                         onkeypress="if (event.keyCode == 13) { return false; }">
+            </p:inputText>            
+            <p:outputLabel for="txtPassVc" value="#{label.password}" />
+            <p:password id="txtPassVc" value="#{ventaBean.password}" required="true" style="width: 100%;" redisplay="true"
+                                    toggleMask="true"
+                        onkeypress="if (event.keyCode == 13) { return false; }" >
+            </p:password>            
+        </p:panelGrid>        
+        <div style="width: 100%; text-align: right; margin-top: 20px;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarCancelacion" icon="pi pi-save" 
+                             process="@this pnlAutorizacion" 
+                             update="pnlVentaCv, pnlBusqVentas, frmVenta:growl_venta" 
+                             actionListener="#{ventaBean.guardar_cancelacion}" />
+        </div>        
+    </p:dialog>
+</ui:composition>

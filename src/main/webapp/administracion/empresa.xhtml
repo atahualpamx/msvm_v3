@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmEmpresa" style="background: #fff;">
+                <p:growl id="growl_empresa" showDetail="true" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputLabel id="otEmpresa" value="#{label.empresa}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="btnAddEmpresa" value="#{label.agregar} #{label.empresa}" rendered="#{empresaBean.usuario.super1}" />
+                            <p:commandButton id="btnAddEmpresa" icon="pi pi-plus" title="#{label.agregar} #{label.empresa}" 
+                                             immediate="true" update="d_empresa_admin" rendered="#{empresaBean.usuario.super1}"
+                                             actionListener="#{empresaBean.nueva_empresa}" />
+                            <p:spacer width="2" rendered="#{empresaBean.usuario.super1}" />
+                            <p:tooltip for="btnBuscar" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="dtEmpresa" process="@this"
+                                             actionListener="#{empresaBean.cargar_empresas}" /> 
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtEmpresa" var="item" value="#{empresaBean.lstEmpresas}"
+                             paginator="true" rows="10" styleClass="centrar-filas"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="ID">
+                        <h:outputText value="#{item.idEmpresa}" />
+                    </p:column>
+                    <p:column headerText="#{label['razon_social']}" >
+                        <h:outputText value="#{item.razonSocial}" />
+                    </p:column>
+                    <p:column headerText="#{label['logo']}" style="text-align: center;">
+                        <center>
+                            <h:graphicImage value="#{empresaBean.mostrarImagen(item)}" title="#{label['logo']}" style="height: 50px;" />
+                        </center>
+                    </p:column>
+                    <p:column headerText="#{label['rfc']}">
+                        <h:outputText value="#{item.rfc}" />
+                    </p:column>
+                    <p:column headerText="#{label['representante']}">
+                        <h:outputText value="#{item.idPersona.nombre} " />
+                        <h:outputText value="#{item.idPersona.primerApellido} " />
+                        <h:outputText value="#{item.idPersona.segundoApellido}" />
+                    </p:column>
+                    <p:column headerText="#{label['contacto']}">
+                        <h:outputText id="otContacto" value="#{empresaBean.obtenerContacto(item)}" escape="false" styleClass="truncate" />
+                        <p:tooltip for="otContacto" value="#{empresaBean.obtenerContacto(item)}" showEffect="clip" hideEffect="fold" escape="false" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.configuracion}" />
+                        <p:commandButton id="btnConfiguracion" icon="pi pi-cog" actionListener="#{configuracionBean.cargar_configuracion_edit(item)}"
+                                         update="frmEmpresa:d_configuracion" title="#{label.configuracion}"
+                                         styleClass="ui-button-info"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditEmpresa" icon="pi pi-file-edit"
+                                         styleClass="ui-button-warning"
+                                         update="frmEmpresa:d_empresa" immediate="true" title="#{label['editar']}"
+                                         actionListener="#{empresaBean.editar_empresa(item)}" rendered="#{!(item.idEmpresa == null)}"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.contacto}" />
+                        <p:commandButton id="btnAddContacto" actionListener="#{empresaBean.agregarContacto(item)}" icon="pi pi-id-card"
+                                         styleClass="ui-button-help"
+                                         update="frmEmpresa:d_contacto"
+                                         title="#{label['agregar_editar']} #{label['contacto']}" rendered="#{!(item.idEmpresa == null)}"/>
+                        <p:spacer width="2" rendered="#{mercadoLibreBean.puedeConectar(item)}" />
+                        <p:tooltip for="@next" value="Mercado Libre" rendered="#{mercadoLibreBean.puedeConectar(item)}" />
+                        <p:commandButton id="btnMl" icon="pi pi-shopping-cart" immediate="true" process="@this"
+                                         styleClass="#{mercadoLibreBean.conectada(item) ? 'ui-button-success' : 'ui-button-secondary'}"
+                                         title="Mercado Libre" update="frmEmpresa:d_mercadolibre"
+                                         actionListener="#{mercadoLibreBean.configurar(item)}"
+                                         rendered="#{mercadoLibreBean.puedeConectar(item) and !(item.idEmpresa == null)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar}" />
+                        <p:commandButton id="btnDelEmpresa" icon="pi pi-trash"
+                                         styleClass="ui-button-danger"
+                                         update="frmEmpresa:dtEmpresa" immediate="true" title="#{label['borrar']}"
+                                         actionListener="#{empresaBean.borrar_empresa(item)}" rendered="#{!(item.idEmpresa == null)}"/>
+                    </p:column>
+                </p:dataTable>    
+                <!-- empresa admin -->
+                <p:dialog id="d_empresa_admin" widgetVar="popempresaadmin" dynamic="true" appendTo="@(body)" position="center" 
+                          fitViewport="true" responsive="true"
+                          header="#{label['empresa']}" resizable="false" closeOnEscape="true">
+                    <p:ajax event="close" update="dtEmpresa" listener="#{empresaBean.cargar_empresas}" />
+                    <h:form id="frmEmpresaAdd">
+                        <p:panel id="pnlEmpresaAdd">
+                            <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                                <p:outputLabel for="txtRazonSocialAdd" value="#{label['razon_social']}" />
+                                <p:inputText id="txtRazonSocialAdd" value="#{empresaBean.empresa.razonSocial}" required="true" oninput="this.value = this.value.toUpperCase()" >
+                                </p:inputText>
+                            </p:panelGrid>
+                            <div style="width: 100%; text-align: right;">
+                                <p:tooltip for="@next" value="#{label.guardar}" />
+                                <p:commandButton id="btnGuardarAdd" icon="pi pi-save" title="#{label.guardar}" 
+                                                 process="@form" update="frmEmpresaAdd, frmEmpresa:growl_empresa"
+                                                 actionListener="#{empresaBean.guardar_primera_vez}" />
+                            </div>
+                        </p:panel>
+                    </h:form>
+                </p:dialog>
+                <!-- empresa -->
+                <p:dialog id="d_empresa" widgetVar="popempresa" dynamic="true" appendTo="@(body)" position="center" 
+                          width="75vw" fitViewport="true" responsive="true"
+                          header="#{label['empresa']}" resizable="false" closeOnEscape="true">
+                    <p:ajax event="close" update="dtEmpresa" listener="#{empresaBean.cargar_empresas}" />
+                    <f:facet name="head">
+                        <h:outputText value="#{label['empresa']}" />
+                    </f:facet>
+                    <ui:include src="/controles/c_empresa.xhtml"/>
+                </p:dialog>
+                <!-- contacto -->
+                <p:dialog id="d_contacto" widgetVar="popcontacto" dynamic="true" appendTo="@(body)" position="center" header="#{label['contacto']}" 
+                          width="70vw" fitViewport="true" responsive="true"
+                          closeOnEscape="true" resizable="false">
+                    <p:ajax event="close" update="dtEmpresa" />
+                    <f:facet name="head">
+                        <h:outputText value="#{label['contacto']}" />
+                    </f:facet>
+                    <ui:include src="/controles/c_contacto.xhtml" />
+                </p:dialog>
+                <!-- configuración -->
+                <p:dialog id="d_mercadolibre" widgetVar="popmercadolibre" dynamic="true" appendTo="@(body)" position="center"
+                          header="Mercado Libre" modal="true" resizable="false" responsive="true" fitViewport="true" width="560" closeOnEscape="true">
+                    <h:form id="frmMercadoLibre">
+                        <p:growl id="growl_ml" showDetail="false" />
+                        <p:panelGrid columns="1" styleClass="ui-fluid" layout="grid">
+                            <h:outputText value="Estado: #{mercadoLibreBean.conectadaSel ? 'cuenta conectada' : 'sin conectar'}" style="font-weight: bold;" />
+                            <h:outputText value="1. Crea tu aplicación en developers.mercadolibre.com.mx (México) y registra estas URL:" />
+                            <p:inputText value="#{mercadoLibreBean.urlRetorno}" readonly="true" onfocus="this.select()" />
+                            <h:outputText value="URL de retorno (redirect URI)" styleClass="text-sm" />
+                            <p:inputText value="#{mercadoLibreBean.urlNotificaciones}" readonly="true" onfocus="this.select()" />
+                            <h:outputText value="URL de notificaciones, tema orders_v2" styleClass="text-sm" />
+                            <h:outputText value="2. Captura las credenciales de tu aplicación:" />
+                            <p:outputLabel for="txtMlAppId" value="App ID" />
+                            <p:inputText id="txtMlAppId" value="#{mercadoLibreBean.appId}" maxlength="20" autocomplete="off" />
+                            <p:outputLabel for="txtMlSecret" value="Secret key" />
+                            <p:password id="txtMlSecret" value="#{mercadoLibreBean.secret}" maxlength="100" autocomplete="new-password"
+                                        placeholder="#{mercadoLibreBean.credencialesGuardadas ? 'Guardado (déjalo vacío para conservarlo)' : ''}" />
+                        </p:panelGrid>
+                        <div style="text-align: right; margin-top: 10px;">
+                            <p:commandButton value="Guardar" icon="pi pi-save" process="@form" update="@form" actionListener="#{mercadoLibreBean.guardar}" />
+                            <p:spacer width="4" />
+                            <p:commandButton value="Conectar cuenta" icon="pi pi-link" ajax="false" process="@form" styleClass="ui-button-success"
+                                             actionListener="#{mercadoLibreBean.conectar}"
+                                             disabled="#{!mercadoLibreBean.credencialesGuardadas}" />
+                            <p:spacer width="4" />
+                            <p:commandButton value="Desconectar" icon="pi pi-times" process="@this" update="@form frmEmpresa:dtEmpresa" styleClass="ui-button-danger"
+                                             actionListener="#{mercadoLibreBean.desconectar}" onclick="return confirm('¿Desconectar la cuenta de Mercado Libre?');"
+                                             rendered="#{mercadoLibreBean.conectadaSel}" />
+                        </div>
+                    </h:form>
+                </p:dialog>
+
+                <ui:include src="/controles/c_configuracion.xhtml" />
+                <p:dialog id="d_persona" widgetVar="poppersona" header="#{label['persona']}" dynamic="true" appendTo="@(body)"
+                          modal="true" resizable="false" position="center" width="70vw" fitViewport="true" responsive="true" >
+                    <p:ajax event="close" listener="#{empleadoBean.asignar_persona_empleado}" update="frmEmpresa:d_empresa_admin"
+                            oncomplete="PF('popempleado').show();" />
+                    <ui:include src="/controles/c_persona.xhtml" />
+                </p:dialog>
+            </h:form>           
+        </f:view>       
+    </ui:define>
+</ui:composition>

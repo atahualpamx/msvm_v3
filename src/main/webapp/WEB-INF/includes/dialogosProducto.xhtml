@@ -1,0 +1,206 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+
+    <ui:param name="formId" value="#{empty idForm ? 'frmProducto' : idForm}" />
+
+    <!-- Modal Producto Principal (para llamadas desde otras vistas) -->
+    <p:dialog id="d_producto" widgetVar="popproducto" dynamic="true" position="center" header="#{label.producto}"
+              resizable="false" width="80vw" fitViewport="true" responsive="true" modal="false">       
+        <p:ajax event="close" 
+                rendered="#{empty usaListenerEntrada}" 
+                listener="#{productoBean.limpiarProducto}" 
+                update=":#{formId}:dtProducto, @(.actualizar-producto)"/>        
+        <p:ajax event="close" 
+                rendered="#{usaListenerEntrada}" 
+                listener="#{entradaBean.cambio_marca}" 
+                update="@(.actualizar-producto)"/>
+        
+        <ui:include src="/WEB-INF/includes/formularioProducto.xhtml">
+            <ui:param name="esDialogo" value="true" />
+            <ui:param name="idForm" value="#{formId}" />
+        </ui:include>
+    </p:dialog>
+    
+    <!-- Material / Color -->
+    <p:dialog id="d_materialColor" widgetVar="popmaterialcolor" dynamic="true" resizable="false" 
+              position="center" responsive="true" width="45vw" fitViewport="true" modal="true"
+              header="#{label.tipo_material} / #{label.color}">
+        <p:ajax event="close" update="@(.subtabla), dtColorMaterialCons" listener="#{productoBean.cargarProductoColorTipoMaterial}" />
+        
+        <p:ajax event="close" 
+                rendered="#{empty usaListenerEntrada}" 
+                listener="#{productoBean.cargarProductoColorTipoMaterial}" 
+                update="@(.subtabla)"/>
+        <p:ajax event="close" 
+                rendered="#{usaListenerEntrada}" 
+                listener="#{entradaBean.cambio_producto}" 
+                update="@(.subtabla)"/>
+        
+        <h:panelGroup id="pnlTipoMaterialColor" layout="block" styleClass="ui-fluid formgrid grid p-3">
+            <!-- Campo Tipo de Material -->
+            <div class="field col-12 mb-3">
+                <p:outputLabel for="cboTipoMaterial" value="#{label['tipo_material']}" styleClass="font-bold block mb-2" />
+                <div class="ui-inputgroup">
+                    <p:selectOneMenu id="cboTipoMaterial" converter="tipoMaterialConverter" required="true"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true" 
+                                     value="#{productoBean.tipoMaterial}">
+                        <f:selectItem itemLabel="#{msj['sel_material']}" itemValue="" />
+                        <f:selectItems value="#{productoBean.lstTipoMaterial}" var="tipoMaterial"
+                                       itemLabel="#{tipoMaterial.nombre.toUpperCase()}" itemValue="#{tipoMaterial}"/>
+                    </p:selectOneMenu>
+                    <p:tooltip for="@next" value="#{label.nuevo} #{label.tipo_material.toLowerCase()}" />
+                    <p:commandButton id="btnAddTipoMaterial" icon="pi pi-plus" title="#{label.nuevo} #{label.tipo_material.toLowerCase()}" 
+                                     immediate="true" update=":#{formId}:d_tipoMaterial" process="@this"
+                                     actionListener="#{productoBean.nuevo_tipo_material}" /> 
+                </div>
+            </div>
+            <div class="field col-12">
+                <div class="flex justify-content-end align-items-center gap-2 mb-2">
+                    <p:outputLabel for="smmColorExistente" value="#{label.color}" styleClass="font-bold m-0" />
+                    <p:commandButton id="btnAddColor" icon="pi pi-plus"
+                                     immediate="true" update=":#{formId}:d_color" process="@this pnlTipoMaterialColor"
+                                     actionListener="#{productoBean.nuevo_color}"/>
+                </div>          
+                <div class="w-full">
+                    <p:selectManyMenu id="smmColorExistente" value="#{productoBean.lstColorSeleccionados}"
+                                      filter="true" filterMatchMode="contains" filterNormalize="true"
+                                      showCheckbox="true" required="true" 
+                                      style="width: 100%; box-sizing: border-box;" 
+                                      scrollHeight="200">
+                        <p:ajax event="itemSelect" listener="#{productoBean.ordenar_lista}" update="smmColorExistente" />
+                        <f:selectItems value="#{productoBean.lstColores}" var="color" itemValue="#{color}" itemLabel="#{color.nombre.toUpperCase()}" />
+                    </p:selectManyMenu>
+                </div>
+            </div>
+        </h:panelGroup>
+        <f:facet name="footer">
+            <div class="flex justify-content-end gap-2">
+                <p:commandButton value="#{label.cancelar}" icon="pi pi-times" onclick="PF('popmaterialcolor').hide();" type="button" styleClass="ui-button-secondary ui-button-flat" />
+                <p:commandButton id="btnAddPmc" value="#{label.guardar}" icon="pi pi-save" action="#{productoBean.agregar_material_color}"
+                                 update="pnlTipoMaterialColor, dtColorMaterialCons, @parent"
+                                 process="@this pnlTipoMaterialColor" 
+                                 oncomplete="if (!args.validationFailed) PF('popmaterialcolor').hide();" />
+            </div>
+        </f:facet>
+    </p:dialog>
+
+    <!-- Precio -->
+    <p:dialog id="d_precio" widgetVar="popprecio" dynamic="true" resizable="false" header="#{label.precio}"
+              width="30vw" fitViewport="true" responsive="true" modal="true">
+        <p:ajax event="close" listener="#{productoBean.cargarProductos}" update=":#{formId}" />
+        <b><p:outputLabel value="#{label.clave}: #{productoBean.productoPrecio.idProducto.clave}" /></b>
+        <p:panelGrid id="pnlPrecio" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="lblPrecioCompra" value="#{label.precio_compra}" />
+            <h:outputText id="lblPrecioCompra" value="#{productoBean.obtener_precio_compra()}">
+                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+            </h:outputText>
+            <p:outputLabel for="txtPrecio" value="#{label.precio_regular}" />
+            <p:inputNumber id="txtPrecio" value="#{productoBean.productoPrecio.precioRegular}" symbol="$" decimalPlaces="2"
+                           thousandSeparator="," decimalSeparator="." required="true" />
+            <p:outputLabel for="txtPrecioOferta" value="#{label.precio_oferta}" />
+            <p:inputNumber id="txtPrecioOferta" value="#{productoBean.productoPrecio.precioOferta}" symbol="$" decimalPlaces="2"
+                           minValue="1" thousandSeparator="," decimalSeparator="." required="#{productoBean.productoPrecio.enOferta}" />
+            <p:outputLabel for="tsOferta" value="#{label.oferta}" />
+            <p:toggleSwitch id="tsOferta" value="#{productoBean.productoPrecio.enOferta}" style="vertical-align: bottom;" />
+            <h:outputLabel value="#{label.ultima_actualizacion}:" />
+            <h:outputLabel value="#{productoBean.productoPrecio.fechaModificacion}" >
+                <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+            </h:outputLabel>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right; margin-top: 10px;">
+            <p:commandButton id="btnGuardarPrecio" icon="pi pi-save" title="#{label.guardar}" process="@this pnlPrecio"
+                             actionListener="#{productoBean.guardar_precio}" update="pnlPrecio, :#{formId}:growl_producto"/>
+        </div>
+    </p:dialog>
+
+    <!-- Foto -->
+    <p:dialog id="d_foto" widgetVar="popfoto" header="#{productoBean.titulo}" dynamic="true" resizable="false" modal="true" closeOnEscape="true" responsive="true" fitViewport="true">
+        <div class="dialog-3d-body">
+            <div class="image-frame-3d">
+                <h:graphicImage id="imgTmp" value="#{productoBean.imagenBase64}" title="#{label['imagen']}" alt="#{label['imagen']}" styleClass="styled-3d-image"/>
+            </div>
+        </div>
+    </p:dialog>
+
+    <!-- Diálogos de Catálogos Secundarios -->
+    <p:dialog id="d_tipoAcabado" widgetVar="poptipoacabado" header="#{label['tipo_acabado']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" listener="#{productoBean.cargar_catalogo_tipoacabado}" update="@(.actualizar-acabado)"/>
+        <ui:include src="/controles/catalogos/c_acabado.xhtml" />
+    </p:dialog>
+    
+    <!-- Color -->
+    <p:dialog id="d_color" widgetVar="popcolor" header="#{label['color']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" listener="#{productoBean.cargar_colores}" update=":#{formId}:pnlTipoMaterialColor"/>
+        <ui:include src="/controles/catalogos/c_color.xhtml" />
+    </p:dialog>
+
+    <!-- Tipo Suela -->
+    <p:dialog id="d_tipoSuela" widgetVar="poptiposuela" header="#{label['tipo_suela']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" listener="#{productoBean.cargar_catalogo_suela}" update="@(.actualizar-suela)"/>
+        <ui:include src="/controles/catalogos/c_suela.xhtml" />
+    </p:dialog>
+
+    <!-- Marca -->
+    <p:dialog id="d_marca" widgetVar="popmarca" header="#{label['marca']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" 
+              modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" 
+                rendered="#{empty usaListenerEntrada}" 
+                listener="#{productoBean.cargar_catalogo_marca}" 
+                update="@(.actualizar-marca)"/>
+        <p:ajax event="close" 
+                rendered="#{usaListenerEntrada}" 
+                listener="#{entradaBean.cargar_marcas}" 
+                update="@(.actualizar-marca)"/>
+        <ui:include src="/controles/catalogos/c_marca.xhtml" />
+    </p:dialog>
+
+    <!-- Línea -->
+    <p:dialog id="d_linea" widgetVar="poplinea" header="#{label['linea']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" listener="#{productoBean.cargar_catalogo_linea}" update="@(.actualizar-linea)"/>
+        <ui:include src="/controles/catalogos/c_linea.xhtml" />
+    </p:dialog>
+
+    <!-- Tipo Material -->
+    <p:dialog id="d_tipoMaterial" widgetVar="popmaterial" header="#{label['tipo_material']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
+        <p:ajax event="close" listener="#{productoBean.cargar_catalogo_tipomaterial}" update=":#{formId}:pnlTipoMaterialColor"/>
+        <ui:include src="/controles/catalogos/c_material.xhtml" />
+    </p:dialog>
+
+    <!-- Diálogo Cargar Imagen -->
+    <p:dialog id="d_Imagen" widgetVar="popimagen" header="#{label['imagen']}" resizable="false" width="20vw" fitViewport="true" responsive="true" modal="true">
+        <h:form id="frmUploadFile" enctype="multipart/form-data">
+            <p:fileUpload id="fuImage" listener="#{productoBean.upload_picture}" mode="simple" skinSimple="true" dragDropSupport="true"
+                          label="#{label.cargar} #{label.imagen.toLowerCase()}"
+                          update=":#{formId}:pnlProducto, :#{formId}:growl_producto" auto="true" multiple="false" 
+                          accept=".jpeg, .jpg, .png" fileLimit="1" allowTypes="/(\.|\/)(jpeg|jpg|png)$/" />
+        </h:form>
+    </p:dialog>
+
+    <!-- Subida PDF -->
+    <p:dialog id="dlgUploadPdf" header="Subir Documento PDF" widgetVar="dlgUploadPdf" modal="true" responsive="true" width="500" closeOnEscape="true">
+        <h:form id="frmUploadCat" enctype="multipart/form-data">
+            <div class="ui-fluid p-formgrid p-grid">
+                <div class="p-field p-col-12 p-mb-3">
+                    <p:outputLabel for="tsTipoCat" value="Es catálogo con precios " styleClass="p-d-block p-mb-2" />
+                    <p:toggleSwitch id="tsTipoCat" value="#{productoBean.catalogoExclusivo}">
+                        <p:ajax process="@this" />
+                    </p:toggleSwitch>
+                    <p:outputLabel for="tsTipoCatOf" value="Es catálogo de ofertas" styleClass="p-d-block p-mb-2" />
+                    <p:toggleSwitch id="tsTipoCatOf" value="#{productoBean.catalogoOferta}">
+                        <p:ajax process="@this" />
+                    </p:toggleSwitch>
+                </div>
+                <div class="p-field p-col-12">
+                    <p:fileUpload listener="#{productoBean.handleFileUpload}" mode="advanced" auto="true" accept=".pdf" multiple="false"
+                                  label="#{label.cargar} catálogo"
+                                  update=":#{formId}:growl_producto, :#{formId}:dtProducto" allowTypes="/(\.|\/)(pdf)$/"   
+                                  uploadLabel="Subir" cancelLabel="Cancelar" chooseButtonTitle="Seleccionar catálogo" 
+                                  oncomplete="PF('dlgUploadPdf').hide();" />
+                </div>
+            </div>
+        </h:form>
+    </p:dialog>
+</ui:composition>

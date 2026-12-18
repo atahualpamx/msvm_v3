@@ -1,0 +1,49 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_impresoras" widgetVar="popimpresoras" dynamic="true" position="center" header="#{label['configurar_impresoras']}" 
+              width="40vw" fitViewport="true" responsive="true" modal="true" resizable="false">
+        <p:outputLabel for="cboImpresoras" value="#{label.configuracion}" rendered="#{not empty tiendaBean.lstTiendaDispositivos}" />
+        <p:spacer width="5" />
+        <p:selectOneMenu id="cboImpresoras" value="#{tiendaBean.tiendaDispositivo}" converter="tiendaDispositivoConverter" rendered="#{not empty tiendaBean.lstTiendaDispositivos}">
+            <p:ajax event="change" update="pnlImpresoras" />
+            <f:selectItems value="#{tiendaBean.lstTiendaDispositivos}" var="imp"
+                           itemLabel="#{imp.computadoraNombre}"
+                           itemValue="#{imp}" />
+        </p:selectOneMenu>
+        <p:panelGrid id="pnlImpresoras" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtComputadoraName" value="#{label.nombre_computadora}" />
+            <p:inputText id="txtComputadoraName" value="#{tiendaBean.tiendaDispositivo.computadoraNombre}" required="true" />
+            <p:outputLabel for="txtComputadoraId" value="#{label.id_computadora}" />
+            <p:inputText id="txtComputadoraId" value="#{tiendaBean.tiendaDispositivo.computadoraId}" readonly="true" />
+
+            <p:outputLabel for="txtImpresorEtiquetaNombre" value="#{label.label_printer}" />
+            <p:inputText id="txtImpresorEtiquetaNombre" value="#{tiendaBean.tiendaDispositivo.impresoraEtiquetaNombre}" required="true" />
+            <p:outputLabel for="txtImpresorEtiquetaId" value="#{label.id_label_printer}" />
+            <h:panelGroup>
+                <p:inputText id="txtImpresorEtiquetaId" value="#{tiendaBean.tiendaDispositivo.impresoraEtiquetaId}" readonly="true"  />
+                <p:tooltip for="@next" value="Probar configuración" />
+                <p:commandButton icon="pi pi-print" title="Test" actionListener="#{tiendaBean.test_printer_labels()}" immediate="true"/>
+            </h:panelGroup>
+            <p:outputLabel for="txtImpresoraTicketNombre" value="#{label.ticket_printer}" />
+            <p:inputText id="txtImpresoraTicketNombre" value="#{tiendaBean.tiendaDispositivo.impresoraTicketNombre}" required="true" />
+            <p:outputLabel for="txtImpresoraTicketId" value="#{label.id_ticket_printer}" />
+            <h:panelGroup>
+                <p:inputText id="txtImpresoraTicketId" value="#{tiendaBean.tiendaDispositivo.impresoraTicketId}" readonly="true"  />
+                <p:tooltip for="@next" value="Probar configuración" />
+                <p:commandButton icon="pi pi-print" title="Test" actionListener="#{tiendaBean.test_printer_ticket()}" immediate="true" />
+            </h:panelGroup>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton icon="pi pi-save" title="#{label.guardar}" actionListener="#{tiendaBean.guardar_impresoras}" 
+                             process="@this pnlImpresoras" update="pnlImpresoras,growl_tienda"  />
+            <p:spacer width="2" />
+            <p:tooltip for="@next" value="#{label.nuevo}" />
+            <p:commandButton icon="pi pi-plus" title="#{label.nuevo}" actionListener="#{tiendaBean.nuevas_impresoras}" 
+                             process="@this pnlImpresoras" update="pnlImpresoras,growl_tienda"  />
+        </div>
+    </p:dialog>
+</ui:composition>

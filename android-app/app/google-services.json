@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "331093866501",
+    "project_id": "misistemavendemasapp",
+    "storage_bucket": "misistemavendemasapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331093866501:android:ee1bbd3d3ea9ed8800446c",
+        "android_client_info": {
+          "package_name": "mx.amxshop.movil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzjLcw135naY0jysCpUGOOj8McGz4XGIk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

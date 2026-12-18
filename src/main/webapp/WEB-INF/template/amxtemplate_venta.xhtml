@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:o="http://omnifaces.org/ui"
+      xmlns:p="http://primefaces.org/ui">
+    <f:view locale="#{configuracionBean.locale}">
+        <h:head>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+            <title><h:outputText value="MSVM - #{menuBean.usuario.idEmpresa.razonSocial}" /></title>
+            <link rel="shortcut icon" href="#{resource['favicon.ico']}" />
+            <h:outputStylesheet name="css/amxstyle.css"/>
+            <h:outputStylesheet name="css/responsive.css"/>
+            <h:outputScript name="js/sweetalert2@11.js" />
+        </h:head>    
+        <h:body>
+            <h:outputScript name="js/atahualpamx.js" />
+            <p:ajaxStatus onstart="PF('statusDialog').show()" onsuccess="PF('statusDialog').hide()"/>
+            <p:dialog widgetVar="statusDialog" modal="true" draggable="false" closable="false" resizable="false" showHeader="false" responsive="true" styleClass="transparent-dialog">
+                <div style="display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+                    <i class="pi pi-spin pi-spinner loading-icon" style="font-size: 2.5rem !important;" aria-hidden="true"></i>
+                </div>
+            </p:dialog>
+            <div class="container">
+                <h:form prependId="false">
+                    <p:notificationBar position="top" effect="slide" effectSpeed="slow" styleClass="barra_notificacion" widgetVar="bar" >
+                        <p:panelGrid columns="2" styleClass="modulos">
+                            <h:panelGroup>
+                                <h:outputText id="txtpushmessage" value="" style="font-size:15pt; font-weight: bold; color: #000000;" />
+                            </h:panelGroup>
+                            <h:panelGroup>
+                                <div style="width: 100%; text-align: right;">
+                                    <p:tooltip for="@next" value="#{label.cerrar}" />
+                                    <p:commandButton icon="pi pi-times" title="#{label.cerrar}" onclick="PF('bar').hide();" type="button"/>
+                                </div>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                    </p:notificationBar>
+                    <o:socket channel="mychannel" onmessage="socketListener" scope="session" user="#{pushBean.tienda.idTienda}" />
+                    <p:remoteCommand name="fnMandarMensaje" actionListener="#{pushBean.mandaMensaje()}" />
+                </h:form>
+                <!-- CONTENT -->
+                <section class="content">
+                    <ui:insert name="content"/>
+                </section>
+                <!-- BOTTOM -->
+                <ui:insert name="bottom">
+                    <div class="bottom">
+                        <h:form id="frmBottom">
+                            <p:panelGrid id="bottom-cont" columns="3" styleClass="centered-content">
+                                <h:panelGroup>
+                                    <p:commandLink id="clTransfer" action="TRANSFERENCIA" 
+                                                   value="#{label.tiene} #{transferenciaBean.totTransferenciasRecibidas} #{label.tranfer_recibida.toLowerCase()}" 
+                                                   rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}"
+                                                   immediate="true" />
+                                    <p:poll interval="60" listener="#{transferenciaBean.verificar_transferencias_recibidas()}" ignoreAutoUpdate="true" 
+                                            update="clTransfer" global="false" rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}" />
+                                </h:panelGroup>              
+                                <p:clock pattern="dd/MM/yyyy HH:mm:ss " mode="server" value="#{menuBean.dateTime}" />            
+                                <h:panelGroup>
+                                    <h:outputLabel value="#{menuBean.mostrar_tienda(menuBean.usuario.idEmpleado)}" />
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </h:form>                        
+                    </div>
+                </ui:insert>
+            </div>
+        </h:body>
+    </f:view>    
+</html>

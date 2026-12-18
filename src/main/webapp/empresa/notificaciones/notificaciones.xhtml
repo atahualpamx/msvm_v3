@@ -1,0 +1,114 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmMensajes" style="background: #fff;">
+                <p:growl id="growl_mensaje" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label.mensajes}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                             <p:datePicker  id="calFechaInicio" value="#{mensajeContactoBean.lstRango}" showIcon="true"
+                                            maxdate="#{mensajeContactoBean.fechaActual}" readonlyInput="true"
+                                            monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                            selectionMode="range"
+                                            locale="es" pattern="dd/MM/yyyy" >
+                             </p:datePicker >
+                             <p:spacer width="3" />
+                             <p:commandButton id="btnBuscarMensajes" icon="pi pi-search" title="#{label.buscar} #{label.entrada_prod}" 
+                                                     onkeypress="if (event.keyCode == 13) { return false; }" immediate="false"
+                                                     process="@this calFechaInicio"
+                                                     update="frmMensajes:dtMensajes" actionListener="#{mensajeContactoBean.mostrarMensajes()}" />
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable id="dtMensajes" var="item" value="#{mensajeContactoBean.lstMensajes}"
+                             rowStyleClass="#{(item.leido ? 'notificacion-leida' : 'notificacion-no-leida')}"
+                             paginator="true" rows="10" lazy="true" reflow="true">
+                    <p:column headerText="#{label.fecha_recepcion}">
+                        <h:outputText value="#{item.fechaCreacion}" >
+                            <f:convertDateTime type="date" pattern="dd/MM/yyyy HH:mm:ss" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.asunto}" style="text-align: center;">
+                        <h:outputText value="#{item.asunto}" />
+                    </p:column>
+                    <p:column headerText="#{label.usuario}" style="text-align: center;">
+                        <h:outputText value="#{item.nombre}" />
+                    </p:column>
+                    <p:column headerText="#{label.mensaje}">
+                        <p:tooltip for="otmensaje" value="#{item.mensaje}"/>                            
+                        <p:outputPanel id="otmensaje" style="
+                            display: -webkit-box;
+                            -webkit-box-orient: vertical;
+                            overflow: hidden;
+                            -webkit-line-clamp: 3;">
+                            <h:outputText value="#{item.mensaje}" />
+                        </p:outputPanel>
+                    </p:column>
+                    <p:column headerText="" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.leer} #{label.mensaje.toLowerCase()}" />
+                        <p:commandButton id="btnLeer" icon="pi pi-eye" actionListener="#{mensajeContactoBean.leerMensaje(item)}" immediate="true" update="frmMensajes:d_mensaje" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{(item.leido==true ? label.macar_sin_leer : label.macar_leido)}"  />
+                        <p:commandButton id="btnMarcar" icon="pi #{(item.leido==true ? 'pi-folder-open' : 'pi-folder')}" 
+                                         actionListener="#{mensajeContactoBean.marcarMensaje(item)}" update="frmMensajes:dtMensajes" immediate="true" />
+                    </p:column>
+                </p:dataTable>
+                
+                <p:dialog id="d_mensaje" widgetVar="popmensaje" header="#{label.mensajes}" dynamic="true"
+                          closable="true" width="50vw" fitViewport="true"  modal="true" resizable="false" position="center" responsive="true">
+                    <p:ajax event="close" listener="#{mensajeContactoBean.mostrarMensajes}" update="dtMensajes" />
+                    <h:panelGrid id="pgMsj" columns="2" >
+                        <p:outputLabel for="otUsuario" value="#{label.usuario}: " style="font-weight: bolder;" />
+                        <p:outputLabel id="otUsuario" value="#{mensajeContactoBean.mensajeContacto.nombre}" />
+                        
+                        <p:outputLabel for="otAsunto" value="#{label.asunto}: " style="font-weight: bolder;"/>
+                        <p:outputLabel id="otAsunto" value="#{mensajeContactoBean.mensajeContacto.asunto}"  />
+                        
+                        <p:outputLabel for="otEmail" value="#{label.email}: " style="font-weight: bolder;" />
+                        <p:outputLabel id="otEmail" value="#{mensajeContactoBean.mensajeContacto.email}" />
+                        
+                        <p:outputLabel for="otMensaje" value="#{label.mensaje}: " style="font-weight: bolder;" />
+                        <p:outputLabel id="otMensaje" value="#{mensajeContactoBean.mensajeContacto.mensaje}"  />
+                        
+                        <p:outputLabel for="otRespuesta" value="#{label.responder}" style="font-weight: bolder;" />
+                        <p:textEditor id="otRespuesta" widgetVar="editor2" value="#{mensajeContactoBean.respuesta}" height="300px" placeholder="#{label.responder} #{label.mensaje.toLowerCase()}"                                       
+                                      secure="false" required="true">
+                            <f:facet name="toolbar">
+                             <span class="ql-formats">
+                                <button class="ql-bold"></button>
+                                <button class="ql-italic"></button>
+                                <button class="ql-underline"></button>
+                                <button class="ql-strike"></button>
+                            </span>
+                                <span class="ql-formats">
+                                <select class="ql-font"></select>
+                                <select class="ql-size"></select>
+                            </span>
+                            </f:facet>
+                        </p:textEditor>
+                        <p:spacer />
+                        <h:panelGroup>
+                            <div style="width: 100%; text-align: right;">
+                                <p:tooltip for="btnResponder" value="#{label.enviar_respuesta}" />
+                                <p:commandButton id="btnResponder" actionListener="#{mensajeContactoBean.responderMensaje}" icon="pi pi-reply"
+                                    process="@this frmMensajes:otRespuesta"
+                                    update="@this frmMensajes:pgMsj frmMensajes:growl_mensaje" />
+                            </div>
+                        </h:panelGroup>
+                    </h:panelGrid>
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

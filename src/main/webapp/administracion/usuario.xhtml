@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmUsuario" style="background: #fff;">
+                <p:growl id="growl_usuario" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['usuario']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.usuario.toLowerCase()}"/>
+                            <p:commandButton id="btnAddUsuario" icon="pi pi-plus" title="#{label.agregar} #{label.usuario.toLowerCase()}" 
+                                             immediate="true" update="d_usuario growl_usuario"
+                                             actionListener="#{usuarioBean.nuevo_usuario}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar}"/>
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="dtUsuario" process="@this"
+                                             actionListener="#{usuarioBean.cargarUsuarios}" /> 
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>                
+                <p:dataTable reflow="true" id="dtUsuario" var="item" value="#{usuarioBean.lstUsuario}" paginator="true" rows="10" editMode="cell" editable="true"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:ajax event="cellEdit" listener="#{usuarioBean.onCellEdit}" update="frmUsuario:growl_usuario" />
+                    <p:column headerText="#{label['usuario']}" >
+                        <h:outputText value="#{item.nombreUsuario}" />
+                    </p:column>
+                    <p:column headerText="#{label.empleado}">
+                        <f:facet name="header">
+                            <h:outputText value="#{label.empleado}"/>
+                            <p:spacer width="5" />
+                            <h:graphicImage name="images/Pencil-icon.png" />
+                        </f:facet>
+                        <p:cellEditor >
+                            <f:facet name="output">
+                                <h:outputText value="#{item.idEmpleado.idPersona.primerApellido} 
+                                              #{item.idEmpleado.idPersona.segundoApellido} 
+                                              #{item.idEmpleado.idPersona.nombre}" />
+                            </f:facet>
+                            <f:facet name="input">
+                                <h:selectOneMenu value="#{item.idEmpleado}" converter="empleadoConverter">
+                                    <f:selectItems value="#{usuarioBean.lstEmpleado}" var="emple" 
+                                                   itemLabel="#{emple.idPersona.primerApellido.toUpperCase()} 
+                                                   #{emple.idPersona.segundoApellido.toUpperCase()} 
+                                                   #{emple.idPersona.nombre.toUpperCase()}" 
+                                                   itemValue="#{emple}" />
+                                </h:selectOneMenu>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column headerText="#{label.perfil}" style="text-align: center;">
+                        <f:facet name="header">
+                            <h:outputText value="#{label.perfil}"/>
+                            <p:spacer width="5" />
+                            <h:graphicImage name="images/Pencil-icon.png" />
+                        </f:facet>
+                        <p:cellEditor >
+                            <f:facet name="output">
+                                <h:outputText value="#{item.idPerfil.descripcion}" />
+                            </f:facet>
+                            <f:facet name="input">
+                                <h:selectOneMenu value="#{item.idPerfil}" converter="perfilConverter">
+                                    <f:selectItems value="#{usuarioBean.lstPerfil}" var="prf" 
+                                                   itemLabel="#{prf.descripcion.toUpperCase()}" 
+                                                   itemValue="#{prf}" />
+                                </h:selectOneMenu>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditUsuario" icon="pi pi-file-edit" oncomplete="PF('popusuario').show();" 
+                                         update="frmUsuario:d_usuario" immediate="true" title="#{label.editar}"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{usuarioBean.editar_usuario(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.resetear_pass}" />
+                        <p:commandButton id="btnResetPassword" icon="pi pi-refresh" immediate="true" title="#{label.resetear_pass}"
+                                         styleClass="ui-button-help"
+                                         actionListener="#{usuarioBean.restaurar_password(item)}" update="frmUsuario:growl_usuario" >
+                            <p:confirm header="#{label.password}" message="#{msj.reset_password} #{label.usuario} #{item.nombreUsuario}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.usuario.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarUsuario" icon="pi pi-trash" actionListener="#{usuarioBean.borrar_usuario(item)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.usuario.toLowerCase()}" update="dtUsuario" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.usuario} #{item.nombreUsuario}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="3" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>    
+                <p:dialog id="d_usuario" widgetVar="popusuario" dynamic="true" position="center" header="#{label['usuario']}" resizable="false" 
+                          width="45vw" fitViewport="true" responsive="true">
+                    <p:ajax event="close" update="frmUsuario" listener="#{usuarioBean.cargarUsuarios}" />
+                    <p:panelGrid id="pnlUsuario" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                            <p:outputLabel for="cboEmpleado" value="#{label['empleado']}" />
+                            <p:selectOneMenu id="cboEmpleado" value="#{usuarioBean.usuario.idEmpleado}" converter="empleadoConverter" required="true">
+                                <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />
+                                <f:selectItems value="#{usuarioBean.lstEmpleado}" var="empleado"
+                                               itemLabel="#{empleado.idPersona.primerApellido.toUpperCase()} 
+                                               #{empleado.idPersona.segundoApellido.toUpperCase()} 
+                                               #{empleado.idPersona.nombre.toUpperCase()}"
+                                               itemValue="#{empleado}"/>
+                            </p:selectOneMenu>                            
+                            <p:outputLabel for="txtNombreUsuario" value="#{label['usuario']}" />
+                            <p:inputText id="txtNombreUsuario" value="#{usuarioBean.usuario.nombreUsuario}" required="true"/>
+                            <p:outputLabel for="cboPerfil" value="#{label['perfil']}" />
+                            <p:selectOneMenu id="cboPerfil" value="#{usuarioBean.usuario.idPerfil}" converter="perfilConverter" required="true">
+                                <p:ajax event="change" />
+                                <f:selectItem itemLabel="#{msj['sel_perfil']}" itemValue="" />
+                                <f:selectItems value="#{usuarioBean.lstPerfil}" var="perfil"
+                                               itemLabel="#{perfil.descripcion.toUpperCase()}"
+                                               itemValue="#{perfil}"/>
+                            </p:selectOneMenu>
+                            <p:outputLabel for="txtPassword" value="#{label['password']}" rendered="#{usuarioBean.mostrarPass}" />
+                            <h:panelGroup>
+                                <h:outputText id="txtPassword" value="#{usuarioBean.passTmp}" rendered="#{usuarioBean.mostrarPass}" style="color: red; font-weight: bold;" />
+                                <p:spacer rendered="#{usuarioBean.mostrarPass}" />
+                            </h:panelGroup>
+                        </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:commandButton id="btnGuardarUsuario" icon="pi pi-save" update="pnlUsuario, growl_usuario"
+                                         title="#{label.guardar}" action="#{usuarioBean.guardar}" />
+                        <p:spacer width="3" />
+                        <p:commandButton id="btnNuevoUsuario" icon="pi pi-file-o" update="pnlUsuario" immediate="true"
+                                         process="@this" title="#{label.nuevo}" action="#{usuarioBean.nuevo_usuario}" />    
+                    </div>                                    
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

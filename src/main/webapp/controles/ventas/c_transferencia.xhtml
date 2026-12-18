@@ -1,0 +1,269 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">    
+
+    <!-- DIÁLOGO DE TRANSFERENCIA DE PRODUCTOS -->
+    <p:dialog id="d_transferencia" widgetVar="poptransferencia" position="top" 
+              dynamic="true" closable="true" minimizable="true" blockScroll="true" 
+              showEffect="fade" hideEffect="fade" closeOnEscape="true" resizable="false"
+              width="88vw" fitViewport="true" modal="true" responsive="true"
+              header="#{label.transferir} #{label.producto.toLowerCase()}">
+
+        <p:messages id="msj_transfer" showDetail="false" closable="true" />
+        <p:ajax event="close" listener="#{transferenciaBean.limpiarTablaProductos}" />
+        <!-- Panel de Configuración de la Transferencia -->
+        <h:panelGroup id="pnlTrans" layout="block" styleClass="ui-fluid p-formgrid p-grid p-mb-3">
+            <div class="p-field p-col-12 p-md-4">
+                <p:outputLabel for="cboTiendaDestino" value="#{label.tienda_destino}" />
+                <p:selectOneMenu id="cboTiendaDestino" value="#{transferenciaBean.transferencia.idTiendaDestino}" 
+                                 converter="tiendaConverter" required="true">
+                    <f:selectItem itemLabel="#{msj['sel_tienda']}" itemValue="" noSelectionOption="true" />
+                    <f:selectItems value="#{transferenciaBean.lstTienda}" var="tienda"
+                                   itemLabel="#{tienda.nombre.toUpperCase()}" itemValue="#{tienda}"/>
+                </p:selectOneMenu>
+            </div>
+            <div class="p-field p-col-12 p-md-4">
+                <p:outputLabel for="cboEmpleadoEnvia" value="#{label.empleado}" />
+                <p:selectOneMenu id="cboEmpleadoEnvia" value="#{transferenciaBean.transferencia.idEmpleadoEnvia}" 
+                                 converter="empleadoConverter" required="true">
+                    <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" noSelectionOption="true" />
+                    <f:selectItems value="#{transferenciaBean.lstEmpleadoEnvia}" var="emp_env"
+                                   itemLabel="#{emp_env.idPersona.nombre.toUpperCase()}" itemValue="#{emp_env}"/>
+                </p:selectOneMenu>
+            </div>
+            <div class="p-field p-col-12 p-md-4">
+                <p:outputLabel for="txtBuscarCodigoTransfer" value="#{label.codigo_barras}" />
+                <p:remoteCommand name="findCodigoTransfer" actionListener="#{transferenciaBean.buscar_producto_()}" 
+                                 process="@this pnlTrans" update="pnlTrans, dtProductoTransfer, msj_transfer" />
+                <p:focus id="focusCodigoTransfer" for="txtBuscarCodigoTransfer" />
+                <div class="ui-inputgroup">
+                    <p:inputText id="txtBuscarCodigoTransfer" value="#{transferenciaBean.codigoBarras}" 
+                                 placeholder="#{label.codigo_barras}"
+                                 onkeydown="if (event.keyCode === 13) {
+                                             findCodigoTransfer();
+                                             return false;
+                                         }" />
+                    <p:commandButton id="btnBuscarTransfer" icon="pi pi-search" 
+                                     title="#{label.buscar} #{label.producto.toLowerCase()}"
+                                     process="pnlTrans" update="pnlTrans, pnlBcarProd" 
+                                     actionListener="#{transferenciaBean.buscar_producto_transferencia}" /> 
+                </div>
+            </div>
+        </h:panelGroup>
+        <!-- Lo mismo aplica para pnlBcarProd: usar layout="block" -->
+        <p:panel header="Búsqueda avanzada" toggleable="true" styleClass="p-mb-3">
+            <h:panelGroup id="pnlBcarProd" layout="block" styleClass="ui-fluid p-formgrid p-grid align-items-end">
+                <div class="p-field p-col-12 p-md-3">
+                    <p:outputLabel for="cboBusqMarcaTransfer" value="#{label.marca}" />
+                    <p:selectOneMenu id="cboBusqMarcaTransfer" value="#{transferenciaBean.marca}" converter="marcaConverter"
+                                     filter="true" filterMatchMode="contains">
+                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                        <f:selectItems value="#{transferenciaBean.lstMarca}" var="marca"
+                                       itemLabel="#{marca.nombre.toUpperCase()}" itemValue="#{marca}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="p-field p-col-12 p-md-3">
+                    <p:outputLabel for="txtBusqModeloTransfer" value="#{label.clave}" />
+                    <p:inputText id="txtBusqModeloTransfer" value="#{transferenciaBean.modelo}" 
+                                 onkeydown="if (event.keyCode === 13) {
+                                             return false;
+                                         }" />
+                </div>
+                <div class="p-field p-col-12 p-md-4">
+                    <p:outputLabel for="cboBusqLineaTransfer" value="#{label.linea}" />
+                    <p:selectOneMenu id="cboBusqLineaTransfer" value="#{transferenciaBean.linea}" converter="lineaConverter"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true">
+                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                        <f:selectItems value="#{transferenciaBean.lstLinea}" var="linea"
+                                       itemLabel="#{linea.descripcion.toUpperCase()}" itemValue="#{linea}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="p-field p-col-12 p-md-2">
+                    <p:commandButton id="btnBuscarProductoTransfer" icon="pi pi-search" value="#{label.buscar}"
+                                     process="@this pnlBcarProd" update="pnlBcarProd, dtProductoTransfer, msj_transfer, d_resultado" 
+                                     actionListener="#{transferenciaBean.buscar_producto_almacen}" />
+                </div>
+            </h:panelGroup>
+        </p:panel>
+        <!-- Tabla de Productos Seleccionados para Transferencia -->
+        <p:dataTable id="dtProductoTransfer" var="trans" value="#{transferenciaBean.lstTransferenciaDetalleTmp}" 
+                     paginator="true" widgetVar="wvtrans" scrollable="true" scrollHeight="350" 
+                     selection="#{transferenciaBean.lstProductosSeleccionados}" rows="20"
+                     styleClass="centrar-filas p-mt-2" rowKey="#{trans.idAlmacenProducto}" 
+                     emptyMessage="#{msj.sin_registros}">
+            <p:column headerText="#{label.marca}" style="text-align: center;">
+                <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;">
+                <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;">
+                <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;">
+                <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;">
+                <h:outputText value="#{trans.idAlmacenProducto.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                <h:outputText value="#{trans.cantidad}">
+                    <f:convertNumber minFractionDigits="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" />
+                </h:outputText>
+            </p:column>
+            <f:facet name="footer">
+                <div class="p-d-flex p-jc-end">
+                    <p:commandButton id="btnTransferTmp" icon="pi pi-arrow-right-arrow-left" 
+                                     value="#{label.transferir} (#{transferenciaBean.totalSeleccionadosTmp})" 
+                                     styleClass="ui-button-success" process="@this pnlTrans"
+                                     update="pnlTrans growl_venta growl_transferencia" actionListener="#{transferenciaBean.guardar_seleccionados}" />
+                </div>
+            </f:facet>
+        </p:dataTable>
+    </p:dialog>
+
+    <!-- DIÁLOGO DE RESULTADOS DE BÚSQUEDA -->
+    <p:dialog id="d_resultado" widgetVar="popresultado" closeOnEscape="true" dynamic="true" 
+              fitViewport="true" responsive="true" modal="true" header="#{label.producto}">
+        <p:dataTable id="dtProductoResultado" var="prod_res" value="#{transferenciaBean.lstAlmacenProductoResultadoTrans}" 
+                     paginator="true" widgetVar="wvprod" scrollable="true" scrollHeight="350" 
+                     selection="#{transferenciaBean.lstAlmacenProductoResultadoSeleccionados}" rows="20"
+                     styleClass="centrar-filas" selectionMode="multiple" rowKey="#{prod_res.idAlmacenProducto}" 
+                     emptyMessage="#{msj.sin_registros}">
+
+            <p:column headerText="#{label.tienda}" style="text-align: center;" 
+                      filterBy="#{prod_res.idAlmacen.idTienda.nombre}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idAlmacen.idTienda.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.almacen}" style="text-align: center;" 
+                      filterBy="#{prod_res.idAlmacen.nombre}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idAlmacen.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.marca}" style="text-align: center;" 
+                      filterBy="#{prod_res.idProductoColorTipoMaterial.idProducto.idMarca.nombre}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;"
+                      filterBy="#{prod_res.idProductoColorTipoMaterial.idProducto.clave}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.precio}">
+                <h:outputText value="#{productoBean.mostrarPrecio(prod_res.idProductoColorTipoMaterial.idProducto)}" escape="false" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;">
+                <h:outputText value="#{prod_res.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;"
+                      filterBy="#{prod_res.idProductoColorTipoMaterial.idColor.nombre}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;"
+                      filterBy="#{prod_res.idTalla.mex}" filterMatchMode="contains">
+                <h:outputText value="#{prod_res.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="#{label.existencia_actual}" style="text-align: center; font-weight: bold;">
+                <h:outputText value="#{prod_res.existencia}" style="#{prod_res.existencia le 0 ? 'color:red !important;':'color:blue !important;'}">
+                    <f:convertNumber minFractionDigits="#{prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? 
+                                                          prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? 
+                                                          prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                <p:inputNumber size="6" 
+                               rendered="#{prod_res.existencia le 0 ? false : true}"
+                               minValue="0" 
+                               emptyValue="0"
+                               thousandSeparator="," 
+                               decimalSeparator="."
+                               decimalPlaces="#{prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}">
+                    <f:attribute name="idAlmacenProducto" value="#{prod_res}" />
+                    <p:ajax event="blur" listener="#{transferenciaBean.agregar_seleccionado}" update="@this, msj_transfer, dtProductoResultado" />
+                </p:inputNumber>
+            </p:column>
+            <f:facet name="footer">
+                <div class="p-d-flex p-jc-end">
+                    <p:commandButton id="btnAgregarTmp" icon="pi pi-arrow-down" 
+                                     value="#{label.agregar_seleccion} (#{transferenciaBean.totalSeleccionadosTmp})" 
+                                     process="@this dtProductoResultado" styleClass="ui-button-success" immediate="true"
+                                     update="dtProductoTransfer, pnlBcarProd" actionListener="#{transferenciaBean.agregar_seleccionados}" />
+                </div>
+            </f:facet>
+        </p:dataTable>
+    </p:dialog>
+    <!-- Preview y confirmación de transferencia -->
+    <p:dialog id="d_transferencia_recibida" widgetVar="poptransferenciarecibida" position="top" dynamic="true" closable="true" minimizable="true"
+              blockScroll="true" showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
+              header="#{label.tranfer_recibida}" >
+        <p:ajax event="close" listener="#{transferenciaBean.borrar_campos()}" update="@(.dt-transferencia-recibida)" />
+        <p:panelGrid id="pnlTransRec" columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">                            
+            <h:panelGroup>
+                <p:panelGrid columns="4">
+                    <p:outputLabel for="cboEmpleadoRecibe" value="#{label.empleado_recibe}" />
+                    <p:selectOneMenu id="cboEmpleadoRecibe" value="#{transferenciaBean.transferencia.idEmpleadoRecibe}" converter="empleadoConverter" required="true">
+                        <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />
+                        <f:selectItems value="#{transferenciaBean.lstEmpleadoRecibe}" var="emp_rec"
+                                       itemLabel="#{emp_rec.idPersona.nombre.toUpperCase()}"
+                                       itemValue="#{emp_rec}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="txtObservacionesRec" value="#{label.observaciones}" />
+                    <p:inputTextarea id="txtObservacionesRec" value="#{transferenciaBean.transferencia.observaciones}" maxlength="100" >
+                    </p:inputTextarea>
+                </p:panelGrid>
+            </h:panelGroup>
+            <h:panelGroup>
+                <p:dataTable id="dtProductoRecibido" var="pr" value="#{transferenciaBean.lstTransferenciaDetalleTmp}" paginator="true" widgetVar="wvtrans"
+                             scrollable="true" scrollHeight="350" selection="#{transferenciaBean.lstProductosSeleccionados}" rows="20"
+                             styleClass="gridProducto" rowKey="#{pr.idAlmacenProducto}" emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label.marca}" style="text-align: center;" groupRow="false" >
+                        <h:outputText value="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.clave}" style="text-align: center;">
+                        <h:outputText value="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.tipo_talla}" style="text-align: center;" groupRow="false" rendered="false">
+                        <h:outputText value="#{pr.idAlmacenProducto.idTalla.idTipoTalla.descripcion}" />
+                    </p:column>
+                    <p:column headerText="#{label.tipo_material}" style="text-align: center;" groupRow="false">
+                        <h:outputText value="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.color}" style="text-align: center;" groupRow="false">
+                        <h:outputText value="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;" groupRow="false">
+                        <h:outputText value="#{pr.idAlmacenProducto.idTalla.mex}" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                        <h:outputText value="#{pr.cantidad}" >
+                            <f:convertNumber 
+                                minFractionDigits="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                maxFractionDigits="#{pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? pr.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.almacen}" >
+                        <p:selectOneMenu converter="almacenConverter" required="true" value="#{transferenciaBean.almacenSeleccionado}"
+                                         style="width:120px;"
+                                         requiredMessage="Selección requerida"
+                                         rendered="#{!pr.productoMigrado}">
+                            <f:selectItem itemLabel="#{msj.sel_almacen}" itemValue="" />
+                            <f:selectItems value="#{transferenciaBean.lstAlmacen}" var="alm" 
+                                           itemLabel="#{alm.nombre.toUpperCase()}" 
+                                           itemValue="#{alm}" />
+                        </p:selectOneMenu>
+                        <h:outputText value="#{pr.idAlmacenDestino.nombre}" rendered="#{pr.productoMigrado}"/>
+                    </p:column>
+                    <p:column style="width: 20px;">
+                        <p:tooltip for="@next" value="#{label.enviar_almacen}" />
+                        <p:commandButton icon="pi pi-send" title="#{label.enviar_almacen}" immediate="false" actionListener="#{transferenciaBean.enviar_producto_almacen(pr)}"
+                                         process="@this pnlTransRec,dtProductoRecibido" rendered="#{!pr.productoMigrado}"
+                                         update="growl_transferencia,pnlTransRec,dtProductoRecibido" />
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </p:panelGrid>
+    </p:dialog>
+</ui:composition>

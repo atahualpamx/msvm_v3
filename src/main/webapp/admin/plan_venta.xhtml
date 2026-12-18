@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate_admin.xhtml">
+
+    <ui:define name="metadata">
+    </ui:define>
+
+    <ui:define name="content">
+        <f:view>
+            <style type="text/css">
+                .tree-container {
+                    max-height: 280px;
+                    overflow-y: auto;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 6px;
+                    padding: 10px;
+                    background: #fafafa;
+                }
+            </style>
+
+            <h:form id="frmPlanVenta" style="background: #fff;">
+                <p:growl id="growl_plan" showDetail="false" sticky="false" />
+                
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['plan_venta']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <!-- Enlace hacia la pantalla de Suscripciones y Pagos por Empresa -->
+                            <p:button icon="pi pi-dollar" value="Suscripciones y Pagos" 
+                                      outcome="suscripciones.xhtml" styleClass="ui-button-info" style="margin-right: 8px;" />
+
+                            <p:tooltip for="@next" value="#{label.agregar} plan de venta" />
+                            <p:commandButton id="btnAddPlan" icon="pi pi-plus" title="#{label.agregar} #{label.plan_venta}" 
+                                             immediate="true" update="frmPlanVenta:d_plan"
+                                             actionListener="#{planVentaBean.nuevo_plan}" />
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+
+                <p:dataTable id="dtPlanVenta" var="itemPlan" value="#{planVentaBean.lstPlanVenta}"
+                             paginator="true" rows="10" rowStyleClass="#{(itemPlan.baja eq true ? 'cancelado' : '')}" reflow="true"
+                             sortBy="#{itemPlan.precioMensual}" emptyMessage="#{msj.sin_registros}">
+
+                    <p:column headerText="#{label['nombre']}" sortBy="#{itemPlan.nombre}" filterBy="#{itemPlan.nombre}" filterMatchMode="contains">
+                        <h:outputText value="#{itemPlan.nombre.toUpperCase()}" style="font-weight: bold;" />
+                    </p:column>
+                    <p:column headerText="#{label['descripcion']}">
+                        <h:outputText value="#{itemPlan.descripcion}" />
+                    </p:column>
+                    <p:column headerText="Precio Mensual" style="text-align: center;" sortBy="#{itemPlan.precioMensual}">
+                        <h:outputText value="#{itemPlan.precioMensual}">
+                            <f:convertNumber currencySymbol="$" type="currency" locale="es_MX" maxFractionDigits="2" minFractionDigits="2" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Lím. Usuarios" style="text-align: center;" width="100">
+                        <h:outputText value="#{itemPlan.maxUsuarios eq -1 ? 'Ilimitado' : itemPlan.maxUsuarios}" />
+                    </p:column>
+                    <p:column headerText="Lím. Tiendas" style="text-align: center;" width="100">
+                        <h:outputText value="#{itemPlan.maxTiendas eq -1 ? 'Ilimitado' : itemPlan.maxTiendas}" />
+                    </p:column>
+                    <p:column headerText="Lím. Almacenes" style="text-align: center;" width="100">
+                        <h:outputText value="#{itemPlan.maxAlmacenes eq -1 ? 'Ilimitado' : itemPlan.maxAlmacenes}" />
+                    </p:column>
+                    <p:column headerText="Mult. Cajas" style="text-align: center;" width="90">
+                        <i class="#{itemPlan.permiteMultiplesCajas ? 'pi pi-check-circle' : 'pi pi-times-circle'}" 
+                           style="color: #{itemPlan.permiteMultiplesCajas ? 'green' : 'red'}; font-size: 1.2rem;" />
+                    </p:column>
+                    <p:column headerText="Modif. Precios" style="text-align: center;" width="100">
+                        <i class="#{itemPlan.permiteModificarPrecio ? 'pi pi-check-circle' : 'pi pi-times-circle'}" 
+                           style="color: #{itemPlan.permiteModificarPrecio ? 'green' : 'red'}; font-size: 1.2rem;" />
+                    </p:column>
+                    <p:column headerText="Empresas" style="text-align: center;" width="90">
+                        <p:tag value="#{planVentaBean.empresasDe(itemPlan)}" severity="#{planVentaBean.empresasDe(itemPlan) gt 0 ? 'info' : 'secondary'}" />
+                    </p:column>
+                    <p:column headerText="Módulos" style="text-align: center;" width="90">
+                        <p:tag value="#{planVentaBean.modulosDe(itemPlan)}" severity="#{planVentaBean.modulosDe(itemPlan) gt 0 ? 'success' : 'danger'}" />
+                    </p:column>
+                    <p:column headerText="" width="210" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditPlan" icon="pi pi-file-edit"
+                                         update="frmPlanVenta:d_plan" immediate="true" title="#{label.editar}"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{planVentaBean.editar_plan(itemPlan)}" rendered="#{!(itemPlan.baja)}"/>
+                        <p:spacer width="4" />
+                        <p:tooltip for="@next" value="Duplicar plan" />
+                        <p:commandButton id="btnDuplicarPlan" icon="pi pi-copy" title="Duplicar plan"
+                                         update="frmPlanVenta:d_plan" immediate="true"
+                                         styleClass="ui-button-secondary"
+                                         actionListener="#{planVentaBean.duplicar_plan(itemPlan)}" rendered="#{!(itemPlan.baja)}"/>
+                        <p:spacer width="4" />
+                        <p:tooltip for="@next" value="#{label.borrar} plan" />
+                        <p:commandButton id="btnQuitarPlan" icon="pi pi-trash" actionListener="#{planVentaBean.borrar_plan(itemPlan)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar}" update="dtPlanVenta, frmPlanVenta:growl_plan" rendered="#{!(itemPlan.baja)}">
+                            <p:confirm header="Borrar" message="¿Desea dar de baja este plan de venta? (No se permite si hay empresas que lo usan.)"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+
+                    </p:column>
+                </p:dataTable>
+
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                </p:confirmDialog>
+
+                <!-- DIÁLOGO UNIFICADO PARA CREAR / EDITAR PLAN Y SUS PERMISOS (MÓDULOS) -->
+                <p:dialog id="d_plan" widgetVar="popplan" dynamic="true" header="#{label['plan_venta']}" resizable="false"
+                          width="65vw" fitViewport="true" responsive="true" modal="true">
+                    <p:ajax event="close" update="frmPlanVenta" listener="#{planVentaBean.cargarPlanes}"/>
+                    
+                    <p:messages id="msgPlan" showDetail="false" closable="true" />
+                    <p:tabView id="tvPlan">
+                        <!-- Pestaña 1: Datos Generales del Plan -->
+                        <p:tab title="Información General">
+                            <p:panelGrid id="pnlPlan" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                                
+                                <p:outputLabel for="txtNombrePlan" value="#{label['nombre']}:" />
+                                <p:inputText id="txtNombrePlan" value="#{planVentaBean.planVenta.nombre}" maxlength="100" required="true" />
+
+                                <p:outputLabel for="txtDescPlan" value="#{label['descripcion']}:" />
+                                <p:inputTextarea id="txtDescPlan" value="#{planVentaBean.planVenta.descripcion}" rows="2" maxlength="255" />
+
+                                <p:outputLabel for="txtPrecioPlan" value="Precio Mensual:" />
+                                <p:inputNumber id="txtPrecioPlan" value="#{planVentaBean.planVenta.precioMensual}" symbol="$" minValue="0" 
+                                               thousandSeparator="," decimalSeparator="." decimalPlaces="2" required="true" />
+
+                                <p:outputLabel for="txtMaxUsers" value="Máx. Usuarios (-1 ilimitado):" />
+                                <p:inputNumber id="txtMaxUsers" minValue="-1" maxValue="99999" value="#{planVentaBean.planVenta.maxUsuarios}" decimalPlaces="0" required="true" />
+
+                                <p:outputLabel for="txtMaxTiendas" value="Máx. Tiendas (-1 ilimitado):" />
+                                <p:inputNumber id="txtMaxTiendas" minValue="-1" maxValue="99999" value="#{planVentaBean.planVenta.maxTiendas}" decimalPlaces="0" required="true" />
+
+                                <p:outputLabel for="txtMaxAlmacenes" value="Máx. Almacenes (-1 ilimitado):" />
+                                <p:inputNumber id="txtMaxAlmacenes" minValue="-1" maxValue="99999" value="#{planVentaBean.planVenta.maxAlmacenes}" decimalPlaces="0" required="true" />
+
+                                <p:outputLabel for="chkMultiCajas" value="Permitir Múltiples Cajas:" />
+                                <p:selectBooleanCheckbox id="chkMultiCajas" value="#{planVentaBean.planVenta.permiteMultiplesCajas}" />
+
+                                <p:outputLabel for="chkModPrecio" value="Permitir Modificar Precios:" />
+                                <p:selectBooleanCheckbox id="chkModPrecio" value="#{planVentaBean.planVenta.permiteModificarPrecio}" />
+
+                            </p:panelGrid>
+                        </p:tab>
+
+                        <!-- Pestaña 2: Asignación de Permisos y Módulos -->
+                        <p:tab title="Módulos y Permisos">
+                            <small>Marque los módulos que incluye el plan; al elegir un submódulo se agrega también su menú padre.</small>
+                            <div class="tree-container">
+                                <p:tree id="treeMenus" value="#{planVentaBean.rootNode}" var="menu"
+                                        selectionMode="checkbox" selection="#{planVentaBean.selectedNodes}"
+                                        style="width:100%; border:none;">
+
+                                    <p:treeNode icon="#{menu.icono ne null ? menu.icono : 'pi pi-folder'}">
+                                        <h:outputText value="#{menu.descripcion}" />
+                                    </p:treeNode>
+                                </p:tree>
+                            </div>
+                        </p:tab>
+                    </p:tabView>
+
+                    <div style="width: 100%; text-align: right; margin-top: 15px;">
+                        <p:commandButton id="btnGuardarPlan" icon="pi pi-save" update=":frmPlanVenta:growl_plan, :frmPlanVenta:dtPlanVenta, :frmPlanVenta:msgPlan"
+                                         title="#{label.guardar}" action="#{planVentaBean.guardar}" process="@this d_plan" />
+                        <p:spacer width="3" />
+                        <p:commandButton id="btnNuevoPlan" icon="pi pi-file-o" update="tvPlan" immediate="true"
+                                         title="#{label.nuevo}" action="#{planVentaBean.nuevo_plan}" process="@this"/>
+                    </div>                    
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

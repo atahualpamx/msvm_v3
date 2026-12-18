@@ -1,0 +1,304 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+    <p:panelGrid id="pnlEntradaProducto" columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:tabView id="tvTiposEntrada" style="width: 100%;"  >
+            <p:tab title="#{label.por_busqueda}" >
+                <p:panelGrid id="pgProdBusqueda" columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid" >                    
+                    <p:outputLabel for="cboMarcaB" value="#{label.marca}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboMarcaB" value="#{entradaBean.marca}" converter="marcaConverter" required="true"
+                                         styleClass="actualizar-marca"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <p:ajax event="change" listener="#{entradaBean.cambio_marca}" update="cboProductoB" />
+                            <f:selectItem itemLabel="#{msj['sel_marca']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstMarca}" var="marca"
+                                           itemLabel="#{marca.nombre.toUpperCase()}"
+                                           itemValue="#{marca}"/>
+                        </p:selectOneMenu>
+                        <p:tooltip for="@next" value="#{label.nuevo}" />
+                        <p:commandButton id="btnAddMarcaB" icon="pi pi-plus" title="#{label.nuevo}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         immediate="true" update="d_marca" rendered="#{!entradaBean.entrada.migrado}"
+                                         actionListener="#{entradaBean.nueva_marca}" />
+                    </h:panelGroup>                        
+                    <p:outputLabel for="cboProductoB" value="#{label.clave}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboProductoB" converter="productoConverter" required="true" 
+                                         value="#{entradaBean.producto}"
+                                         styleClass="actualizar-producto"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true" var="pr">
+                            <p:ajax event="change" listener="#{entradaBean.cambio_producto}" update="cboTipoMaterialB" />
+                            <f:selectItem itemLabel="#{msj['sel_producto']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstProducto}" var="pro"
+                                           itemLabel="#{pro.clave.toUpperCase()}"
+                                           itemValue="#{pro}"/>
+                            <p:column>
+                                <h:graphicImage value="#{productoBean.mostrarImagen(pr)}" title="#{label['imagen']}" style="height: 50px;" />
+                            </p:column>
+                            <p:column>
+                                <h:outputText value="#{pr.clave.toUpperCase()}" />
+                            </p:column>
+                        </p:selectOneMenu>
+                        <p:tooltip for="@next" value="#{label.nuevo} #{label.clave.toLowerCase()}" />
+                        <p:commandButton id="btnAddProductoB" icon="pi pi-plus" title="#{label.nuevo} #{label.clave.toLowerCase()}" 
+                                         rendered="#{!entradaBean.entrada.migrado}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         process="@this cboMarcaB" actionListener="#{entradaBean.nuevo_producto}"
+                                         update="d_producto, cboMarcaB" />                    
+                    </h:panelGroup>                    
+                    <p:outputLabel for="cboTipoMaterialB" value="#{label.tipo_material}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboTipoMaterialB" converter="tipoMaterialConverter" required="true" value="#{entradaBean.tipoMaterial}"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true" >
+                            <p:ajax event="change" listener="#{entradaBean.cambio_tipo_material}" update="cboProductoColorB" />
+                            <f:selectItem itemLabel="#{msj['sel_material']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstTipoMaterial}" var="tm"
+                                           itemLabel="#{tm.nombre.toUpperCase()}"
+                                           itemValue="#{tm}"/>
+                        </p:selectOneMenu>                    
+                    </h:panelGroup>                     
+                    <p:outputLabel for="cboProductoColorB" value="#{label.color}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboProductoColorB" converter="productoColorTipoMaterialConverter" required="true" 
+                                         value="#{entradaBean.productoColorTipoMaterial}"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <f:selectItem itemLabel="#{msj['sel_color']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstProdColorTipoMaterial}" var="color"
+                                           itemLabel="#{color.idColor.nombre.toUpperCase()}" 
+                                           itemValue="#{color}"/>
+                        </p:selectOneMenu>                    
+                    </h:panelGroup>                       
+                    <p:outputLabel for="txtPrecioUnitario" value="#{label.precio_compra}" />
+                    <p:inputNumber id="txtPrecioUnitario" value="#{entradaBean.precioCompra}" required="true"
+                                   thousandSeparator="," decimalSeparator="." decimalPlaces="2"
+                                   minValue="0" symbol="$" size="8" >
+                    </p:inputNumber>
+                    <p:outputLabel for="cboTipoTallaB" value="#{label.tipo_talla}" 
+                                   rendered="#{!entradaBean.producto.idUnidadMedida.permiteDecimales}" />
+                    <h:panelGroup layout="block">                       
+                        <h:panelGroup layout="block" rendered="#{!entradaBean.producto.idUnidadMedida.permiteDecimales}">
+                            <p:selectOneMenu id="cboTipoTallaB" value="#{entradaBean.tipoTalla}" converter="tipoTallaConverter" 
+                                             required="#{!entradaBean.producto.idUnidadMedida.permiteDecimales}"
+                                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                                <p:ajax event="change" listener="#{entradaBean.cambio_tipo_talla}" update="pngTalla" />
+                                <f:selectItem itemLabel="#{msj['sel_tipo_talla']}" itemValue="" />
+                                <f:selectItems value="#{entradaBean.lstTipoTallas}" var="tipoTalla"
+                                               itemLabel="#{tipoTalla.descripcion.toUpperCase()}"
+                                               itemValue="#{tipoTalla}"/>
+                            </p:selectOneMenu>
+                            <br/>
+                            <p:outputLabel for="tsOmitirMedios" value="#{label.omitir_medios}" />
+                            <p:spacer width="3" />
+                            <p:toggleSwitch id="tsOmitirMedios" value="#{entradaBean.omitirMediosPuntos}">
+                                <p:ajax listener="#{entradaBean.cambio_tipo_talla}" update="pngTalla"/>
+                            </p:toggleSwitch>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:panel id="pngTalla" header="#{entradaBean.producto.idUnidadMedida.permiteDecimales ? label.cantidad : label.talla}">
+                    <f:facet name="actions">
+                        <p:tooltip for="btnAgregarProducto" value="#{label.agregar}" />
+                        <p:commandButton id="btnAgregarProducto" icon="pi pi-plus" title="#{label['agregar']}"
+                                         actionListener="#{entradaBean.agregar_producto}"
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         rendered="#{!entradaBean.entrada.migrado}"
+                                         process="@this pgProdBusqueda pngTalla"
+                                         update="pngTalla :frmEntradaProducto:tabEntrada:dtProductos :frmEntradaProducto:growl_entradaProducto">
+                        </p:commandButton>
+                    </f:facet>
+                    <!-- CASO A: Producto por Tallas (Calzado) -->
+                    <h:panelGroup rendered="#{!entradaBean.producto.idUnidadMedida.permiteDecimales}">
+                        <ui:repeat id="myRep" value="#{entradaBean.lstTallaCustom}" var="size" varStatus="loop">
+                            <h:panelGroup>
+                                <p:outputLabel value="#{size.talla.mex}" />
+                                <p:spacer width="3" />
+                                <p:tooltip for="@next" value="USA: #{size.talla.usa} | EUR: #{size.talla.eur}" />
+                                <p:inputNumber id="t_name_#{loop.index}" class="inputTalla" decimalPlaces="0" size="3"
+                                               minValue="0" thousandSeparator="" decimalSeparator=""
+                                               value="#{size.cantidad}" oninput="sumarValores()">
+                                    <f:attribute name="talla" value="#{size.talla}" />
+                                    <f:attribute name="idTalla" value="#{size.talla.idTalla}" />
+                                </p:inputNumber>
+                            </h:panelGroup>
+                            <p:spacer width="3" />
+                        </ui:repeat>
+                        <p:outputLabel id="lblTotProd" value="= 0" style="font-size: 2em; font-weight: bolder;"
+                                       rendered="#{!(empty entradaBean.lstTallaCustom)}" />
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{entradaBean.producto.idUnidadMedida.permiteDecimales}">
+                        <div class="p-field p-grid align-items-center">
+                            <p:outputLabel for="txtCantidadGranel" value="#{label.cantidad}: " style="font-weight:bold;" />
+                            <p:spacer width="5" />
+                            <p:inputNumber id="txtCantidadGranel" value="#{entradaBean.cantidadGranel}" size="10" minValue="0"
+                                           thousandSeparator="," decimalSeparator="."
+                                           decimalPlaces="#{entradaBean.producto.idUnidadMedida.decimalesMostrados}" />
+                            <p:spacer width="5" />
+                            <h:outputText value="#{entradaBean.producto.idUnidadMedida.simbolo}" styleClass="p-text-bold" />
+                        </div>
+                    </h:panelGroup>
+                </p:panel>
+                <ui:include src="/WEB-INF/includes/dialogosProducto.xhtml">
+                    <ui:param name="idForm" value="frmEntradaProducto" />
+                    <ui:param name="usaListenerEntrada" value="#{true}" />
+                </ui:include>
+            </p:tab>
+            <p:tab title="#{label.con_codigo_barras}">
+                <p:remoteCommand name="findProducto" actionListener="#{entradaBean.buscar_producto}" 
+                                 process="@this frmEntradaProducto:tabEntrada:tvTiposEntrada:pnlBarCode"
+                                 update="@this frmEntradaProducto:tabEntrada:tvTiposEntrada:pnlBarCode,
+                                 frmEntradaProducto:tabEntrada:tvTiposEntrada:myfocus,
+                                 frmEntradaProducto:tabEntrada:dtProductos, 
+                                 frmEntradaProducto:growl_entradaProducto"/>
+                <p:focus id="myfocus" for="txtCodigoBarras" />
+                <p:panelGrid id="pnlBarCode" columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="txtPrecioUnitario2" value="#{label.precio_compra}" />
+                    <p:inputNumber id="txtPrecioUnitario2" value="#{entradaBean.precioCompra}" required="true"
+                                   thousandSeparator="," decimalSeparator="." decimalPlaces="2" minValue="0"
+                                   symbol="$" size="8" />
+                    <p:outputLabel for="txtCantidad" value="#{label.cantidad}" />
+                    <p:inputNumber id="txtCantidad" value="#{entradaBean.cantidad}" size="5" thousandSeparator="" decimalPlaces="0" decimalSeparator="" />
+                    <p:outputLabel for="txtCodigoBarras" value="#{label.codigo_barras}"/>
+                    <p:inputText id="txtCodigoBarras" value="#{entradaBean.codigoBarras}" 
+                                 onkeypress="if (event.keyCode == 13) {
+                                             if (document.activeElement.type == 'text') {
+                                                 findProducto();
+                                                 return false;
+                                             }
+                                         }"/>
+                </p:panelGrid>
+            </p:tab>
+        </p:tabView>
+        <p:dataTable id="dtProductos" var="itemProd" value="#{entradaBean.lstEntradaProducto}"
+                     selectionMode="single" rowKey="#{itemProd.idEntradaProducto}" 
+                     editMode="cell" editable="true" size="small" stripedRows="true" reflow="true"
+                     scrollable="true" scrollHeight="350" emptyMessage="#{msj.sin_registros}" styleClass="mt-3">
+            <p:ajax event="cellEdit" listener="#{entradaBean.onCellEditEntradaProducto}" update="dtProductos" />
+            <f:facet name="header">
+                <div class="flex justify-content-between align-items-center">
+                    <div style="text-align: right;">
+                        <p:tooltip for="@next" value="#{label.enviar_almacen}" />
+                        <p:commandButton id="bthMigrar" icon="pi pi-send" title="#{label.enviar_almacen}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{entradaBean.lstEntradaProducto.size() > 0 and !entradaBean.entrada.migrado}"
+                                         immediate="true" actionListener="#{entradaBean.enviarAlAlmacen}" update=":frmEntradaProducto:tabEntrada:pnlEntradaProducto :frmEntradaProducto:growl_entradaProducto" />
+                    </div>
+                </div>
+            </f:facet>
+            <p:column headerText="#{label.marca}" style="text-align: center;" groupRow="false" filterMatchMode="contains"
+                      width="auto"
+                      filterBy="#{itemProd.idProductoColorTipoMaterial.idProducto.idMarca.nombre}" >
+                <h:outputText value="#{itemProd.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;" groupRow="false" filterBy="#{itemProd.idProductoColorTipoMaterial.idProducto.clave}"
+                      width="auto"
+                      filterMatchMode="contains">
+                <h:outputText value="#{itemProd.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;" groupRow="false" filterBy="#{itemProd.idProductoColorTipoMaterial.idColor.nombre}"
+                      width="auto"
+                      filterMatchMode="contains">
+                <h:outputText value="#{itemProd.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_talla}" style="text-align: center;" groupRow="false" width="auto">
+                <h:outputText value="#{itemProd.idTalla.idTipoTalla.descripcion.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center;" groupRow="false" width="auto" filterBy="#{itemProd.idTalla.mex}"
+                      filterMatchMode="contains">
+                <h:outputText value="#{itemProd.idTalla.mex}" id="tallaMexOutput"/>
+                <p:tooltip for="tallaMexOutput" value="USA: #{itemProd.idTalla.usa} | EUR: #{itemProd.idTalla.eur}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;" groupRow="false" width="auto">
+                <h:outputText value="#{itemProd.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.cantidad}" styleClass="text-right">
+                <f:facet name="header">
+                    #{label.cantidad} <i class="pi pi-pencil text-xs text-400"></i>
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{itemProd.cantidad}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputNumber value="#{itemProd.cantidad}" size="6" minValue="0"
+                                       decimalPlaces="#{itemProd.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? 
+                                                        itemProd.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                       rendered="#{!itemProd.idEntrada.migrado}">
+                            <p:ajax event="change" update="dtProductos" />
+                        </p:inputNumber>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="#{label.precio_compra}" styleClass="text-right">
+                <f:facet name="header">
+                    #{label.precio_compra} <i class="pi pi-pencil text-xs text-400"></i>
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{itemProd.costoProducto}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                        </h:outputText>
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputNumber value="#{itemProd.costoProducto}" symbol="$ " size="8" rendered="#{!itemProd.idEntrada.migrado}">
+                            <p:ajax event="change" update="dtProductos" />
+                        </p:inputNumber>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="#{label.codigo_barras}" styleClass="text-center" width="160">
+                <f:facet name="header">
+                    #{label.codigo_barras} <i class="pi pi-pencil text-xs text-400"></i>
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{itemProd.codigoBarras}" />
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputText value="#{itemProd.codigoBarras}" styleClass="w-full" />
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column style="text-align: center;" width="20">
+                <p:tooltip for="@next" value="Re#{label.generar_codigo.toLowerCase()}" />
+                <p:commandButton icon="pi pi-refresh" title="Re#{label.generar_codigo.toLowerCase()}" immediate="true" update="dtProductos" 
+                                 actionListener="#{entradaBean.regenerar_codigo(itemProd)}" onkeypress="if (event.keyCode == 13) {
+                                             return false;
+                                         }" rendered="#{!itemProd.idEntrada.migrado}" 
+                                 styleClass="ui-button-warning"/>      
+                <p:tooltip for="@next" value="#{label.borrar}" />
+                <p:commandButton icon="pi pi-trash" title="#{label.borrar}" immediate="true" update="dtProductos" 
+                                 actionListener="#{entradaBean.quitar_entrada_producto(itemProd)}" onkeypress="if (event.keyCode == 13) {
+                                             return false;
+                                         }"
+                                 styleClass="ui-button-danger"
+                                 rendered="#{!itemProd.idEntrada.migrado}" />
+            </p:column>
+            <f:facet name="footer" >
+                <h:outputText value="#{label.cantidad}: "/>
+                <h:outputText value="#{entradaBean.totalProductos}">
+                    <f:convertNumber type="number" />
+                </h:outputText>
+                <h:outputText value=" / " />
+                <h:outputText value="#{label.subtotal}: " styleClass="#{(entradaBean.totalCosto != entradaBean.entrada.montoSubtotal)?'rojo':'verde'}"/>
+                <h:outputText value="#{entradaBean.totalCosto}" styleClass="#{(entradaBean.totalCosto != entradaBean.entrada.montoSubtotal)?'rojo':'verde'}">
+                    <f:convertNumber currencySymbol="$" type="currency" locale="mx" />
+                </h:outputText>
+            </f:facet>
+        </p:dataTable>
+    </p:panelGrid>    
+</ui:composition>

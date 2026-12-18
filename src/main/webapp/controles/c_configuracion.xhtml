@@ -1,0 +1,180 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_configuracion" widgetVar="popconfiguracion" dynamic="true" position="center" header="#{label.configuracion}" resizable="false"
+              width="70vw" fitViewport="true" responsive="true" closeOnEscape="true">
+        <p:panelGrid columns="4" id="pnlConfiguracion" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="calHoraApertura" value="#{label.hora_apertura}" />
+            <p:datePicker id="calHoraApertura" value="#{configuracionBean.configuracion.horaApertura}" pattern="HH:mm" timeOnly="true"  />
+            <p:outputLabel for="calHoraCierre" value="#{label.hora_cierre}" />
+            <p:datePicker id="calHoraCierre" value="#{configuracionBean.configuracion.horaCierre}" pattern="HH:mm" timeOnly="true"  />
+            <p:outputLabel for="itDifHoraria" value="Diferencia de horas" />
+            <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
+                <p:inputNumber id="itDifHoraria" value="#{configuracionBean.configuracion.diferenciahoraria}" size="3" minValue="-23" maxValue="23">
+                    <p:ajax event="change" update="clockCtm" process="@this" listener="#{configuracionBean.actualizarReloj}" />
+                </p:inputNumber>
+                <p:spacer />
+                <p:outputLabel value="Server Time:" />
+                <p:clock  pattern="HH:mm:ss " mode="server" value="#{configuracionBean.currentDateTime}"  />
+                <p:outputLabel value="Application Time:" />
+                <p:clock id="clockCtm" pattern="HH:mm:ss " mode="server" value="#{configuracionBean.previsualizacion}" />
+                
+            </p:panelGrid>            
+            <p:outputLabel for="txtMaxPorcDesc" value="#{label.max_desc_porc}" />
+            <p:inputNumber id="txtMaxPorcDesc" 
+                           value="#{configuracionBean.configuracion.maxDescuentoPorcentaje}" 
+                           thousandSeparator=""
+                           decimalSeparator="."
+                           decimalPlaces="2"
+                           symbol="%" 
+                           symbolPosition="s"
+                           minValue="0"
+                           size="8" required="true">
+            </p:inputNumber>
+            <p:outputLabel for="txtMaxDescMonto" value="#{label.max_desc_monto}" />
+            <p:inputNumber id="txtMaxDescMonto" 
+                           value="#{configuracionBean.configuracion.maxDescuentoMonto}" 
+                           thousandSeparator=","
+                           decimalSeparator="."
+                           decimalPlaces="2"
+                           symbol="$"
+                           minValue="0"
+                           size="8" required="true">
+            </p:inputNumber>
+            <p:outputLabel for="txtMaxDiasCambios" value="#{label.max_dias_cambios}" />
+            <p:inputNumber id="txtMaxDiasCambios" 
+                           value="#{configuracionBean.configuracion.maxDiasCambios}" 
+                           thousandSeparator=""
+                           decimalSeparator=""
+                           decimalPlaces="0"
+                           symbol=""
+                           minValue="0"
+                           size="5" required="true">
+            </p:inputNumber>
+            <p:outputLabel for="chkPreviewTicket" value="#{label.preview_ticket}" />
+            <p:selectBooleanButton id="chkPreviewTicket" value="#{configuracionBean.configuracion.mostrarPdfTicket}" onLabel="#{label.si}" offLabel="#{label.no}" />
+            <p:outputLabel for="chkUsarTipoAcabado" value="#{label.tipo_acabado}" />
+            <p:selectBooleanButton id="chkUsarTipoAcabado" value="#{configuracionBean.configuracion.usarTipoAcabado}" onLabel="#{label.si}" offLabel="#{label.no}" />
+            <p:outputLabel for="chkUsarTipoSuela" value="#{label.tipo_suela}" />
+            <p:selectBooleanButton id="chkUsarTipoSuela" value="#{configuracionBean.configuracion.usarTipoSuela}" onLabel="#{label.si}" offLabel="#{label.no}" />
+            <p:outputLabel for="chkImprimirPrecio" value="#{label.mostrar_precio}" />
+            <p:selectBooleanButton id="chkImprimirPrecio" value="#{configuracionBean.configuracion.mostrarPrecioEtiqueta}" onLabel="#{label.si}" offLabel="#{label.no}" />
+            
+            <p:tooltip for="btnOptimizarImagenes" value="Optimizar imágenes existentes" rendered="false" />
+            <p:commandButton
+                id="btnOptimizarImagenes"
+                            action="#{productoBean.optimizarImagenesExistentes}" 
+                            update="@form" 
+                            immediate="true"
+                            icon="pi pi-images" 
+                            onclick="PF('statusDialog').show();" 
+                            oncomplete="PF('statusDialog').hide();" rendered="false" />
+            
+            <p:tooltip for="btnConvertirImagenes" value="Convertir imágenes existentes" rendered="false" />
+            <p:commandButton
+                id="btnConvertirImagenes"
+                            action="#{productoBean.migrarImagenesBase64ABytes}" 
+                            update="@form" 
+                            immediate="true"
+                            icon="pi pi-images" 
+                            onclick="PF('statusDialog').show();" 
+                            oncomplete="PF('statusDialog').hide();" rendered="false" />
+        </p:panelGrid>
+        <p:panelGrid id="pnlSocial" columns="2">
+            <p:outputLabel for="txtWeb"  >
+                <i class="pi pi-link"></i> #{label.web}
+            </p:outputLabel>
+            <p:inputText id="txtWeb" value="#{configuracionBean.configuracion.urlWeb}" maxlength="100" />
+            
+            <p:outputLabel for="txtFacebook">
+                <i class="pi pi-facebook"></i> #{label.facebook}
+            </p:outputLabel>
+            <p:inputText id="txtFacebook" value="#{configuracionBean.configuracion.urlFb}" maxlength="100" />
+            
+            <p:outputLabel for="txtYoutube"  >
+                <i class="pi pi-youtube"></i> #{label.youtube}
+            </p:outputLabel>
+            <p:inputText id="txtYoutube" value="#{configuracionBean.configuracion.urlYoutube}" maxlength="100"/>
+            
+            <p:outputLabel for="txtInstagram"  >
+                <i class="pi pi-instagram"></i> #{label.instagram}
+            </p:outputLabel>
+            <p:inputText id="txtInstagram" value="#{configuracionBean.configuracion.urlInsta}" maxlength="100" />
+            
+            <p:outputLabel for="txtX"  >
+                <i class="pi pi-twitter"></i> #{label.twitter}
+            </p:outputLabel>
+            <p:inputText id="txtX" value="#{configuracionBean.configuracion.urlX}" maxlength="100"/>
+                        
+            <p:outputLabel for="txtTiktok"  >
+                <i class="pi pi-tiktok"></i> TikTok
+            </p:outputLabel>
+            <p:inputText id="txtTiktok" value="#{configuracionBean.configuracion.urlTiktok}" maxlength="100" />
+            
+            <p:outputLabel for="txtWhats"  >
+                <i class="pi pi-whatsapp"></i> #{label.whats}
+            </p:outputLabel>            
+            <pe:inputPhone id="txtWhats" value="#{configuracionBean.configuracion.numWhats}" initialCountry="mx" lang="es" formatOnDisplay="true" dir="ltr" maxlength="12" />
+        </p:panelGrid>
+        <p:fieldset >
+            <f:facet name="legend">
+                <h:panelGroup>
+                    <i class="pi pi-exclamation-triangle" style="margin-right: .5rem; color: #f0ad4e;"/>
+                    <h:outputText value="#{msj.advertencia_configuracion}"/>
+                    <i class="pi pi-exclamation-triangle" style="margin-right: .5rem; color: #f0ad4e;"/>
+                </h:panelGroup>
+            </f:facet>
+            <p:panelGrid id="pnlEmail" columns="2">
+                <p:outputLabel for="txtEmail" value="#{label.email}" rendered="#{menuBean.usuario.admin}"/>
+                <p:inputText id="txtEmail" value="#{configuracionBean.configuracion.defaultMail}" maxlength="50" size="30" rendered="#{menuBean.usuario.admin}">
+                    <f:validateRegex pattern="^$|^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$"/>
+                </p:inputText>
+
+                <p:outputLabel for="txtMailHost" value="Mail host" rendered="#{menuBean.usuario.admin}"/>
+                <p:inputText id="txtMailHost" value="#{configuracionBean.configuracion.mailHost}" maxlength="50" size="30" rendered="#{menuBean.usuario.admin}"/>
+
+                <p:outputLabel for="txtMailPort" value="Port" rendered="#{menuBean.usuario.admin}"/>
+                <p:inputNumber id="txtMailPort" value="#{configuracionBean.configuracion.puerto}" thousandSeparator="" 
+                               decimalPlaces="0" decimalSeparator="" size="6" rendered="#{menuBean.usuario.admin}"/>
+
+                <p:outputLabel for="txtMailUsuario" value="#{label.usuario}" rendered="#{menuBean.usuario.admin}" />
+                <p:inputText id="txtMailUsuario" value="#{configuracionBean.configuracion.usuario}" size="30" rendered="#{menuBean.usuario.admin == true}"/>
+
+                <p:outputLabel for="txtMailPassword" value="#{label.password}" rendered="#{menuBean.usuario.admin}" />
+                <p:password id="txtMailPassword" redisplay="true" autocomplete="off" value="#{configuracionBean.configuracion.password}" size="30" rendered="#{menuBean.usuario.admin == true}" />
+            </p:panelGrid>
+        </p:fieldset>        
+        <p:outputLabel value="Contenido del correo que se envía a los clientes" for="tabContenido" />
+        <p:tabView id="tabContenido" style="margin-bottom:10px; width:100%;">
+            <p:tab title="Visual">
+                <p:textEditor id="txtContenidoEditor" widgetVar="contEditor"
+                              value="#{configuracionBean.configuracion.contenido}"
+                              height="200" secure="false" />
+            </p:tab>
+            <p:tab title="HTML">
+                <p:inputTextarea id="txtContenidoHtml"
+                                 value="#{configuracionBean.configuracion.contenido}"
+                                 rows="12" style="width:100%" />
+            </p:tab>
+        </p:tabView>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton icon="pi pi-save" title="#{label.guardar}"
+                 process="@this pnlSocial pnlConfiguracion txtContenidoEditor txtContenidoHtml"
+                 update="pnlConfiguracion pnlSocial tabContenido growl_empresa"
+                 actionListener="#{configuracionBean.guardar_configuracion}" />
+        </div>
+        <p:outputLabel for="txtEmailTest" value="#{label.email} test" />
+        <p:inputText id="txtEmailTest" value="#{configuracionBean.email}" maxlength="50" size="30" required="true">
+            <f:validateRegex pattern="^$|^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$"/>
+        </p:inputText>
+        <p:spacer width="5" />
+         <p:tooltip for="@next" value="Test configuration mail" />
+        <p:commandButton value="Test configuration mail" process="@this txtEmailTest" 
+                         update="txtEmailTest,growl_empresa"
+                         actionListener="#{configuracionBean.enviar_correo_prueba}" />
+    </p:dialog>
+</ui:composition>

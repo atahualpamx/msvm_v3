@@ -1,0 +1,79 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmPuesto" style="background: #fff;">
+                <p:growl id="growl_puesto" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['puesto']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.nuevo} #{label.puesto.toLowerCase()}" />
+                            <p:commandButton id="btnAddPuesto" icon="pi pi-plus" title="#{label.nuevo} #{label.puesto.toLowerCase()}" 
+                                             immediate="true" update="frmPuesto:d_puesto"
+                                             actionListener="#{puestoBean.nuevo_puesto}" />
+                            <p:spacer width="2" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="frmPuesto:dtPuesto" process="@this"
+                                             actionListener="#{puestoBean.cargarPuestos}" /> 
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtPuesto" var="item" value="#{puestoBean.lstPuesto}"
+                             paginator="true" rows="10" 
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['nombre_puesto']}" >
+                        <h:outputText value="#{item.descripcion}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditPuesto" icon="pi pi-file-edit" oncomplete="PF('poppuesto').show();" 
+                                         styleClass="ui-button-warning"
+                                         update="frmPuesto:d_puesto" immediate="true" title="#{label.editar}"
+                                         actionListener="#{puestoBean.editar_puesto(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.puesto.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarPuesto" icon="pi pi-trash" actionListener="#{puestoBean.borrar_puesto(item)}"
+                                         immediate="true" title="#{label.borrar} #{label.puesto.toLowerCase()}" update="dtPuesto" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.puesto} #{item.descripcion}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="2" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>  
+                <p:dialog id="d_puesto" widgetVar="poppuesto" dynamic="true" position="center" header="#{label['puesto']}" resizable="false"
+                          width="30vw" fitViewport="true" modal="true" responsive="true">
+                    <p:ajax event="close" update="frmPuesto" />
+                    <p:panelGrid id="pnlPuesto" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtNombrePuesto" value="#{label['nombre_puesto']}" />
+                        <p:inputText id="txtNombrePuesto" value="#{puestoBean.puesto.descripcion}" required="true" 
+                                     oninput="this.value = this.value.toUpperCase()" >                            
+                        </p:inputText>
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton id="btnGuardarPuesto" icon="pi pi-save" update="pnlPuesto growl_puesto" 
+                                         process="@this pnlPuesto"
+                                         title="#{label.guardar}" action="#{puestoBean.guardar}" />
+                        <p:spacer width="2" rendered="false" />
+                        <p:commandButton id="btnNuevoPuesto" icon="pi pi-file-o" update="pnlPuesto" immediate="true" rendered="false"
+                                         title="#{label.nuevo}" action="#{puestoBean.nuevo_puesto}" />    
+                    </div>                                    
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

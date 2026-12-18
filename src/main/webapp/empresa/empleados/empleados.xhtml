@@ -1,0 +1,144 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmEmpleado" style="background: #fff;">
+                <p:growl id="growl_empleado" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['empleado']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.empleado.toLowerCase()}" />
+                            <p:commandButton id="btnAddEmpleado" icon="pi pi-plus" title="#{label.agregar} #{label.empleado}" 
+                                             immediate="true" update="frmEmpleado:d_empleado"
+                                             actionListener="#{empleadoBean.nuevo_empleado}" />
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable id="dtEmpleado" var="itemEmp" value="#{empleadoBean.lstEmpleado}"
+                             paginator="true" rows="10" rowStyleClass="#{(itemEmp.baja eq true ? 'cancelado' : '')}"  reflow="true"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['empleado']}" >
+                        <h:outputText value="#{itemEmp.idPersona.nombre.toUpperCase()} #{itemEmp.idPersona.primerApellido.toUpperCase()} #{itemEmp.idPersona.segundoApellido.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['num_empleado']}" style="text-align: center;">
+                        <h:outputText value="#{itemEmp.numeroEmpleado}" />
+                    </p:column>
+                    <p:column headerText="#{label['puesto']}" style="text-align: center;">
+                        <h:outputText value="#{itemEmp.idPuesto.descripcion}" />
+                    </p:column>
+                    <p:column headerText="#{label['tienda']}" style="text-align: center;">
+                        <h:outputText value="#{empleadoTiendaBean.mostrarTienda(itemEmp)}" />
+                    </p:column>
+                    <p:column headerText="#{label['fecha_ing']}">
+                        <h:outputText value="#{itemEmp.fechaIngreso}" >
+                            <f:convertDateTime type="date" pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label['fecha_egr']}">
+                        <h:outputText value="#{itemEmp.fechaEgreso}" >
+                            <f:convertDateTime type="date" pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label['mot_salida']}">
+                        <h:outputText value="#{itemEmp.motivoSalida}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.activar} #{label.empleado.toLowerCase()}" />
+                        <p:commandButton id="btnActivarEmpleado" icon="pi pi-replay" actionListener="#{empleadoBean.activar_empleado(itemEmp)}"
+                                         styleClass="ui-button-info"
+                                         immediate="true" title="#{label.activar} #{label.empleado.toLowerCase()}" update="dtEmpleado" rendered="#{itemEmp.baja}" >
+                            <p:confirm header="#{label.activar}" message="#{msj.activar}"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:spacer width="2" rendered="#{itemEmp.baja}"/>
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditEmpleado" icon="pi pi-file-edit"
+                                         update="frmEmpleado:d_empleado" immediate="true" title="#{label.editar}"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{empleadoBean.editar_empleado(itemEmp)}" rendered="#{!(itemEmp.baja)}"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.empleado.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarEmpleado" icon="pi pi-trash" actionListener="#{empleadoBean.borrar_empleado(itemEmp)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.empleado.toLowerCase()}" update="frmEmpleado:d_baja_empleado" rendered="#{!(itemEmp.baja)}" >
+                            <p:confirm header="Borrar" message="#{msj.borrar} #{label.empleado}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>                      
+                    </p:column>
+                </p:dataTable>
+                <p:dialog id="d_baja_empleado" widgetVar="popbajaempleado" header="Motivo de baja" resizable="false" dynamic="true"
+                          width="30vw" fitViewport="true" responsive="true" >
+                    <p:ajax event="close" update="frmEmpleado" />
+                    <p:panelGrid columns="2" id="pnlEmpleadoBaja" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtMotivoBaja" value="Motivo de la baja: " />
+                        <p:inputText id="txtMotivoBaja" value="#{empleadoBean.empleado.motivoSalida}" maxlength="100" required="true" />
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:commandButton id="btnBajaEmpleado" icon="pi pi-save" update="pnlEmpleadoBaja,growl_empleado"
+                                         title="Dar de baja" action="#{empleadoBean.baja_empleado}" process="@this pnlEmpleadoBaja" />
+                    </div>
+                </p:dialog>
+                <p:dialog id="d_empleado" widgetVar="popempleado" dynamic="true" header="#{label['empleado']}" resizable="false"
+                          width="60vw" fitViewport="true" responsive="true">
+                    <p:ajax event="close" update="frmEmpleado" listener="#{empleadoBean.cargarEmpleados}"/>
+                    <p:panelGrid id="pnlEmpleado" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtPersona" value="#{label['empleado']}" />
+                        <h:panelGroup>
+                            <p:outputLabel id="txtPersona" value="#{empleadoBean.empleado.idPersona.nombre} #{empleadoBean.empleado.idPersona.primerApellido} #{empleadoBean.empleado.idPersona.segundoApellido} " />
+                            <p:spacer width="3" />
+                            <p:commandButton id="btnAddPersona" icon="pi pi-plus" actionListener="#{empleadoBean.agregar_persona}" 
+                                             update="d_Persona"
+                                             title="#{label.agregar_editar} #{label.persona}" process="@this" />
+                        </h:panelGroup>                            
+                        <p:outputLabel for="cboPuesto" value="#{label['puesto']}" />
+                        <p:selectOneMenu id="cboPuesto" value="#{empleadoBean.empleado.idPuesto}" converter="puestoConverter" required="true"
+                                         style="width: 200px;">
+                            <f:selectItem itemLabel="#{msj['sel_puesto']}" itemValue="" />
+                            <f:selectItems value="#{empleadoBean.lstPuesto}" var="puesto"
+                                           itemLabel="#{puesto.descripcion.toUpperCase()}"
+                                           itemValue="#{puesto}"/>
+                        </p:selectOneMenu>
+                        <p:outputLabel for="txtNoEmpleado" value="#{label['num_empleado']}" />
+                        <p:inputNumber id="txtNoEmpleado" value="#{empleadoBean.empleado.numeroEmpleado}" maxlength="7" required="true"
+                                       decimalPlaces="0" decimalSeparator="" thousandSeparator=""/>
+                        <p:outputLabel for="cboTienda" value="#{label['tienda']}" />
+                        <p:selectOneMenu id="cboTienda" value="#{empleadoBean.empleadoTienda.idTienda}" converter="tiendaConverter" required="true"
+                                         style="width: 200px;">
+                            <f:selectItem itemLabel="#{msj['sel_tienda']}" itemValue="" />
+                            <f:selectItems value="#{empleadoBean.lstTienda}" var="tienda"
+                                           itemLabel="#{tienda.nombre.toUpperCase()}"
+                                           itemValue="#{tienda}"/>
+                        </p:selectOneMenu>
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:commandButton id="btnGuardarEmpleado" icon="pi pi-save" update="pnlEmpleado,growl_empleado"
+                                         title="#{label.guardar}" action="#{empleadoBean.guardar}" process="@this pnlEmpleado" />
+                        <p:spacer width="3" />
+                        <p:commandButton id="btnNuevoEmpleado" icon="pi pi-file-o" update="pnlEmpleado" immediate="true"
+                                         title="#{label.nuevo}" action="#{empleadoBean.nuevo_empleado}" process="@this"/>
+                    </div>                    
+                </p:dialog>
+                <p:dialog id="d_Persona" widgetVar="poppersona" header="#{label['persona']}" dynamic="true" appendTo="@(body)"
+                          modal="true" resizable="false" position="center" width="75vw" fitViewport="true" responsive="true" >
+                    <p:ajax event="close" listener="#{empleadoBean.asignar_persona_empleado}" update="frmEmpleado:d_empleado"
+                            oncomplete="PF('popempleado').show();" />
+                    <ui:include src="/controles/c_persona.xhtml" />
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

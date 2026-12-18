@@ -1,0 +1,312 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_cobro" widgetVar="popcobro" header="#{label.ventana_cobro}" dynamic="true" closable="true" closeOnEscape="true"
+              width="70vw" fitViewport="true" responsive="true" modal="true"
+              showEffect="fade" hideEffect="fade" position="center" resizable="false">
+        <p:ajax event="close" listener="#{ventaBean.limpiar_campos_cobro}" update=":frmVenta:d_cobro, :frmVenta:myFocus"/>
+        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <h:panelGroup id="pnlCobro">
+                <p:panel header="#{label.efectivo}">
+                    <p:inputNumber id="txtMontoEfectivo" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                   onkeypress="if (event.keyCode == 13) {
+                                               return false;
+                                           }" onfocus="this.select();"
+                                   styleClass="monto-efectivo"
+                                   minValue="0" modifyValueOnWheel="false"
+                                   value="#{ventaBean.venta.montoEfectivo}">
+                        <p:ajax event="change" process="@this" listener="#{ventaBean.restar_montos}" update="pnlResumenPago, btnCobrar2, btnCupon, :frmVenta:growl_venta" />
+                    </p:inputNumber>
+                    <div style="margin-top: 10px;">
+                        <p:commandButton id="btnMontoAMp" value="Cobrar con terminal" 
+                                         icon="pi pi-credit-card"
+                                         styleClass="ui-button-info"
+                                         process="@this"
+                                         immediate="true"
+                                         actionListener="#{ventaBean.copiarMontoAMercadoPago}"
+                                         update=":frmVenta:pnlOtroPago, pnlOtroPago:tabOtro, :frmVenta:pnlResumenPago, :frmVenta:btnCobrar2, :frmVenta:btnCupon, :frmVenta:pnlBotonesMP"
+                                         oncomplete="PF('accOtroPago').select(1);" 
+                                         rendered="#{ventaBean.ctp != null and (ventaBean.modoTerminal eq 'PDV' or ventaBean.ctp.esSandbox)}" />
+                    </div>
+                </p:panel>
+                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <h:panelGroup>
+                        <p:panel id="pnlTicket" styleClass="ui-fluid">
+                            <h:panelGrid columns="2" columnClasses="ui-grid-col-8, ui-grid-col-4" style="width: 100%; align-items: center;">        
+                                <p:outputLabel for="chkImprimirTicket" value="#{label.imprimir_ticket}" />
+                                <p:toggleSwitch id="chkImprimirTicket" value="#{ventaBean.imprimirTicket}" />
+                                <p:outputLabel for="chkEnviarCorreo" value="#{label.enviar_ticket_correo}" />
+                                <p:toggleSwitch id="chkEnviarCorreo" value="#{ventaBean.enviarTicketPorCorreo}">
+                                    <p:ajax event="change" 
+                                            listener="#{ventaBean.verificar_correo_cliente}" 
+                                            update="d_cliente pnlEmailContainer" />
+                                </p:toggleSwitch>        
+                            </h:panelGrid>
+                            <h:panelGroup id="pnlEmailContainer" layout="block" style="margin-top: 10px;">
+                                <h:panelGrid columns="2" 
+                                             columnClasses="ui-grid-col-4, ui-grid-col-8" 
+                                             style="width: 100%;"
+                                             rendered="#{ventaBean.enviarTicketPorCorreo and (ventaBean.venta.idCliente.idCliente eq 1)}">
+                                    <p:outputLabel for="txtEmailCliente" value="#{label.email}" />
+                                    <p:inputText id="txtEmailCliente" 
+                                                 value="#{ventaBean.email}" 
+                                                 maxlength="50" 
+                                                 placeholder="#{label.email}" 
+                                                 required="true">
+                                        <f:validateRegex pattern="^\s*[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\s*$"/>
+                                    </p:inputText>            
+                                </h:panelGrid>
+                            </h:panelGroup>
+                        </p:panel>
+                    </h:panelGroup>
+                    <p:panel id="pnlResumenPago" style="text-align: right;">
+                        <div style="text-align: right;">                
+                            <p:outputLabel for="txtTotalPagar" value="#{label.total}: " styleClass="resumen-total" />
+                            <p:spacer width="5" />
+                            <p:outputLabel id="txtTotalPagar" value="#{ventaBean.venta.total}" styleClass="resumen-total" style="color: blue; ">
+                                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                            </p:outputLabel><br />
+                            <h:panelGroup rendered="#{ventaBean.venta.marcarComoApartado}">
+                                <p:outputLabel for="lblMontoTotalApartado" styleClass="resumen-total" value="#{label.monto_abonado} (#{label.apartado.toLowerCase()}): "/>
+                                <p:outputLabel id="lblMontoTotalApartado" value="#{ventaBean.venta.montoAbonado}" 
+                                               styleClass="resumen-cobro" style="color: blue;">
+                                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                </p:outputLabel>
+                                <br/>
+                            </h:panelGroup>
+                            <p:outputLabel for="txtMontoRestante" value="#{label.monto_restante}: " styleClass="resumen-cobro" style="color: red;" />
+                            <p:spacer width="5" />
+                            <p:outputLabel id="txtMontoRestante" value="#{ventaBean.montoRestante}" styleClass="resumen-cobro" style="color: red;">
+                                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                            </p:outputLabel><br />
+                            <p:outputLabel for="txtCambio" value="#{label.cambio}: " styleClass="resumen-cobro" style="color: green;" />
+                            <p:spacer width="5" />
+                            <p:outputLabel id="txtCambio" value="#{ventaBean.cambio}" styleClass="resumen-cobro" style="color: green;">
+                                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                            </p:outputLabel>
+                        </div>                                    
+                    </p:panel>
+                </p:panelGrid>
+            </h:panelGroup>
+            <p:accordionPanel id="pnlOtroPago" widgetVar="accOtroPago" cache="false" activeIndex="1">
+                <p:tab id="tabCupon" title="#{label.cupon}">
+                    <h:panelGrid columns="1" id="pnlCupon" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:selectBooleanCheckbox id="chkcupondev" value="#{ventaBean.venta.cuponDevolucion}" itemLabel="#{label['usar_cupon_devolucion']}">
+                            <p:ajax event="change" update="pnlCupon, focusCodigoDev, :frmVenta:pnlResumenPago" 
+                                    listener="#{ventaBean.restar_montos()}" />
+                        </p:selectBooleanCheckbox>                        
+                        <h:panelGroup>
+                            <p:remoteCommand name="findCodigoDev" actionListener="#{ventaBean.buscar_codigo_descuento}" 
+                                             process="@this pnlCupon"
+                                             update="@this :frmVenta:growl_venta, pnlCupon, :frmVenta:pnlResumenPago, 
+                                             :frmVenta:btnCobrar2, :frmVenta:btnCupon" />
+                            <p:focus id="focusCodigoDev" for="txtBuscarCodigoDev" />
+                            <p:inputText id="txtBuscarCodigoDev" value="#{ventaBean.codigoDevolucion}" 
+                                         required="#{ventaBean.venta.cuponDevolucion}"
+                                         placeholder="#{label.buscar_cupon}"
+                                         disabled="#{!ventaBean.venta.cuponDevolucion}"
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     if (document.activeElement.type == 'text') {
+                                                         findCodigoDev();
+                                                         return false;
+                                                     }
+                                                 }">
+                            </p:inputText>
+                        </h:panelGroup>
+                        <p:outputLabel for="lblMontoCupon" value="#{label.monto}: " />
+                        <p:outputLabel id="lblMontoCupon" value="#{ventaBean.venta.montoDevolucion}" style="font-size: 20px !important; font-weight: bold; color: blue; ">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </p:outputLabel>
+                    </h:panelGrid>
+                </p:tab>
+                <p:tab id="tabOtro" title="#{label.otro_pago}">
+                    <p:remoteCommand name="fnEstadoTerminalMP" 
+                                     actionListener="#{ventaBean.consultarEstadoPagoTerminal}" 
+                                     global="false" 
+                                     update="pnlStatusMP, pnlBotonesMP, :frmVenta:pnlResumenPago, :frmVenta:growl_venta" />
+                    <p:poll widgetVar="pollTerminal"
+                            process="@this"
+                            interval="5" 
+                            global="false"
+                            listener="#{ventaBean.consultarEstadoPagoTerminal}" 
+                            update="pnlBotonesMP, pnlStatusMP, :frmVenta:growl_venta" 
+                            autoStart="false" stop="#{!ventaBean.esperandoPagoTerminal}"/>
+                    <div class="ui-fluid p-formgrid p-grid" id="pnlTarjeta">
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                            <p:outputLabel for="cboFormaPago" value="#{label.forma_pago}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <p:selectOneMenu id="cboFormaPago" value="#{ventaBean.venta.idFormaPago}" converter="formaPagoConverter" required="false"
+                                             filter="true" filterMatchMode="contains" filterNormalize="true" style="width: 100%;">
+                                <p:ajax event="change" update="tabOtro" />
+                                <f:selectItem itemLabel="#{msj['sel_formaPago']}" itemValue="" />
+                                <f:selectItems value="#{ventaBean.lstFormaPago}" var="formaPago"
+                                               itemLabel="#{formaPago.descripcion.toUpperCase()}"
+                                               itemValue="#{formaPago}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                            <p:outputLabel for="cboBanco" value="#{label.banco}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <p:selectOneMenu id="cboBanco" value="#{ventaBean.venta.idBanco}" converter="bancoConverter"
+                                             filter="true" filterMatchMode="contains" filterNormalize="true" style="width: 100%;"
+                                             required="#{ventaBean.venta.idFormaPago.obligatorioBanco}">
+                                <f:selectItem itemLabel="#{msj['sel_banco']}" itemValue="" />
+                                <f:selectItems value="#{ventaBean.lstBanco}" var="banco"
+                                               itemLabel="#{banco.nombre.toUpperCase()}"
+                                               itemValue="#{banco}"/>
+                            </p:selectOneMenu> 
+                        </div>
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                            <p:outputLabel for="txtOtroMonto" value="#{label.monto}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <h:panelGroup id="pnlOtroMontoMp" layout="block">
+                                <p:inputNumber id="txtOtroMonto" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                               onkeypress="if (event.keyCode == 13) {
+                                                           return false; }" onfocus="this.select();" minValue="0"
+                                               styleClass="otro-monto" value="#{ventaBean.venta.otroMonto}"
+                                               style="width: 100%;"
+                                               validator="#{ventaBean.validarOtroMonto}"
+                                               placeholder="#{label.monto}"
+                                               required="#{ventaBean.venta.idFormaPago.obligatorioBanco}">
+                                    <p:ajax event="change" process="@this cboBanco" listener="#{ventaBean.restar_montos()}" 
+                                            update=":frmVenta:pnlResumenPago, :frmVenta:btnCobrar2, :frmVenta:btnCupon, lblComision, :frmVenta:growl_venta" />
+                                </p:inputNumber>
+                            </h:panelGroup>
+                        </div>
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 8px;">
+                            <p:outputLabel for="txtComision" value="#{label.comision} (%)" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <p:inputNumber id="txtComision" thousandSeparator="" decimalSeparator="." decimalPlaces="1" onfocus="this.select();"
+                                               style="flex: 1;" value="#{ventaBean.comision}" minValue="0" symbol="%" symbolPosition="s"
+                                               modifyValueOnWheel="false"
+                                               onkeypress="if (event.keyCode == 13) {
+                                                           return false;
+                                                       }">
+                                    <p:ajax process="@this" update="lblComision" listener="#{ventaBean.calcular_comision}" />
+                                </p:inputNumber>
+                                <p:outputLabel id="lblComision" value="#{ventaBean.valorComision}" style="font-size: 16px; font-weight: bold; color: blue; white-space: nowrap;">
+                                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                </p:outputLabel>
+                            </div>
+                        </div>
+                        <h:panelGroup id="pnlStatusMP" layout="block" style="text-align: center; margin-bottom: 12px;">
+                            <h:panelGroup layout="block" 
+                                          rendered="#{not empty ventaBean.estadoPagoTerminal}" 
+                                          style="padding: 8px 12px; border-radius: 6px; background-color: #f8f9fa; border: 1px solid #dee2e6; display: block; width: 100%;">
+
+                                <h:outputText value="Estado de la Terminal" 
+                                              style="font-size: 11px; font-weight: bold; color: #6c757d; display: block; margin-bottom: 6px; text-transform: uppercase;" />
+
+                                <!-- 1. PAGO APROBADO -->
+                                <h:panelGroup rendered="#{ventaBean.estadoPagoTerminal eq 'PAGO APROBADO'}">
+                                    <span class="ui-tag ui-tag-success" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #28a745; color: #fff;">
+                                        <i class="pi pi-check-circle" style="margin-right: 5px;"></i> Pago Aprobado
+                                    </span>
+                                </h:panelGroup>
+
+                                <!-- 2. CANCELADO -->
+                                <h:panelGroup rendered="#{ventaBean.estadoPagoTerminal eq 'CANCELADO'}">
+                                    <span class="ui-tag ui-tag-danger" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #dc3545; color: #fff;">
+                                        <i class="pi pi-times-circle" style="margin-right: 5px;"></i> Pago Cancelado
+                                    </span>
+                                </h:panelGroup>
+
+                                <!-- 3. EXPIRADO -->
+                                <h:panelGroup rendered="#{ventaBean.estadoPagoTerminal eq 'EXPIRADO'}">
+                                    <span class="ui-tag ui-tag-warning" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #ffc107; color: #212529;">
+                                        <i class="pi pi-clock" style="margin-right: 5px;"></i> Tiempo Expirado
+                                    </span>
+                                </h:panelGroup>
+
+                                <!-- 4. FALLIDO -->
+                                <h:panelGroup rendered="#{ventaBean.estadoPagoTerminal eq 'FALLIDO'}">
+                                    <span class="ui-tag ui-tag-danger" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #dc3545; color: #fff;">
+                                        <i class="pi pi-exclamation-triangle" style="margin-right: 5px;"></i> Pago Fallido
+                                    </span>
+                                </h:panelGroup>
+
+                                <!-- 5. REEMBOLSADO -->
+                                <h:panelGroup rendered="#{ventaBean.estadoPagoTerminal eq 'REEMBOLSADO'}">
+                                    <span class="ui-tag ui-tag-info" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #17a2b8; color: #fff;">
+                                        <i class="pi pi-refresh" style="margin-right: 5px;"></i> Reembolsado
+                                    </span>
+                                </h:panelGroup>
+
+                                <!-- 6. ESPERANDO TERMINAL -->
+                                <h:panelGroup rendered="#{ventaBean.esperandoPagoTerminal or ventaBean.estadoPagoTerminal eq 'ACCIÓN REQUERIDA'}">
+                                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                        <i class="pi pi-spin pi-spinner" style="font-size: 16px; color: #007bff;"></i>
+                                        <span class="ui-tag" style="font-size: 13px; padding: 4px 10px; border-radius: 4px; background-color: #007bff; color: #fff;">
+                                            Esperando acción en la terminal...
+                                        </span>
+                                    </div>
+                                </h:panelGroup>
+                            </h:panelGroup>
+                            <h:panelGroup id="pnlBotonesMP" layout="block" style="margin-top: 8px;" rendered="#{ventaBean.ctp != null and (ventaBean.modoTerminal eq 'PDV' or ventaBean.ctp.esSandbox)}">
+                                <p:commandButton id="btnPagoMp" widgetVar="wBtnPagoMp" onstart="PF('wBtnPagoMp').disable();" onerror="PF('wBtnPagoMp').enable();" icon="pi pi-credit-card" process="@this :frmVenta:pnlCobro :frmVenta:pnlOtroPago :frmVenta:pnlTicket"
+                                                 value="Procesar pago con Terminal" actionListener="#{ventaBean.enviarCobroTerminal}"
+                                                 rendered="#{!ventaBean.esperandoPagoTerminal}"
+                                                 disabled="#{!ventaBean.permitirGuardarVenta}"
+                                                 styleClass="ui-button-success" style="width: 100%;"
+                                                 onkeypress="if (event.keyCode == 13) {
+                                                         return false;
+                                                     }"
+                                                 update=":frmVenta:pnlVenta, :frmVenta:tbVentas, :frmVenta:growl_venta, :frmVenta:d_preview, btnPagoMp, :frmVenta:btnCobrar2, 
+                                                 :frmVenta:btnCupon, :frmVenta:pnlDescuento, :frmVenta:pnlTicket, pnlStatusMP, pnlBotonesMP" />
+                                <p:commandButton value="Cancelar / Reintentar" 
+                                                 icon="pi pi-times" 
+                                                 actionListener="#{ventaBean.cancelarCobroTerminal}"
+                                                 rendered="#{ventaBean.esperandoPagoTerminal}"
+                                                 immediate="true"
+                                                 global="false"
+                                                 style="width: 100%;"
+                                                 update="pnlStatusMP, pnlBotonesMP, :frmVenta:growl_venta" 
+                                                 styleClass="ui-button-danger" />
+                            </h:panelGroup>
+                        </h:panelGroup>
+                        <div class="p-field p-col-12" style="margin-bottom: 8px;">
+                            <p:outputLabel for="txtNumReferencia" value="#{label.nummero_referencia}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <p:inputText id="txtNumReferencia" value="#{ventaBean.venta.numReferencia}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false; }"
+                                         style="width: 100%;" required="false" maxlength="30" onfocus="this.select();" />
+                        </div>
+                        <div class="p-field p-col-12" style="margin-bottom: 8px;">
+                            <p:outputLabel for="txtObservaciones" value="#{label.observaciones}" style="font-weight: bold; margin-bottom: 3px; display: block;" />
+                            <p:inputTextarea id="txtObservaciones" rows="3" counter="display" maxlength="100" value="#{ventaBean.venta.observaciones}"
+                                             counterTemplate="{0} #{label.car_restantes}" autoResize="false" style="width: 100%;" /><br/>
+                            <h:outputText id="display" style="font-size: 11px; color: #6c757d;" />
+                        </div>
+                    </div>                   
+                </p:tab>
+            </p:accordionPanel>
+        </p:panelGrid>        
+        <f:facet name="footer">
+            <div style="width: 100%; text-align: right;">
+                <p:tooltip for="@next" value="#{label.cobrar_compra}" />
+                <p:commandButton id="btnCobrar2" widgetVar="wBtnCobrar" onstart="PF('wBtnCobrar').disable();" onerror="PF('wBtnCobrar').enable();" icon="pi pi-money-bill" title="#{label.guardar}" process="@this pnlCobro pnlOtroPago pnlTicket"
+                                 value="#{label.cobrar_compra}" disabled="#{!ventaBean.permitirGuardarVenta}" 
+                                 styleClass="venta-boton-cobrar" onkeypress="if (event.keyCode == 13) {
+                                             return false; }"
+                                 update=":frmVenta:pnlVenta, :frmVenta:tbVentas, :frmVenta:growl_venta, :frmVenta:d_preview,
+                                 :frmVenta:btnCobrar2, :frmVenta:btnCupon, :frmVenta:pnlDescuento, :frmVenta:pnlTicket" 
+                                 actionListener="#{ventaBean.guardar_cobro}" />
+                <p:spacer width="3" />
+                <p:tooltip for="@next" value="#{label.generar_cupon} / #{label.cobrar_compra}" />
+                <p:commandButton id="btnCupon" widgetVar="wBtnCupon" onstart="PF('wBtnCupon').disable();" onerror="PF('wBtnCupon').enable();" icon="pi pi-ticket" value="#{label.generar_cupon}" title="#{label.generar_cupon} / #{label.cobrar_compra}" 
+                                 process="@this :frmVenta:pnlCobro, :frmVenta:pnlTicket"
+                                 disabled="#{!ventaBean.permitirGenerarCupon}"
+                                 styleClass="venta-boton" update=":frmVenta:pnlVenta, :frmVenta:tbVentas, 
+                                 :frmVenta:growl_venta, :frmVenta:d_preview, :frmVenta:btnCupon, :frmVenta:btnCobrar2, 
+                                 :frmVenta:pnlDescuento, :frmVenta:pnlTicket, pnlOtroPago:tabOtro, tabCupon" 
+                                 actionListener="#{ventaBean.enviar_cambio_cupon()}">
+                    <p:confirm header="#{label.cupon}" message="#{msj.imprimir_cupon}" icon="pi pi-exclamation-triangle"/>
+                </p:commandButton>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                    <p:spacer width="3" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                </p:confirmDialog>
+            </div>
+        </f:facet>
+    </p:dialog>
+</ui:composition>

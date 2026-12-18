@@ -1,0 +1,67 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_gasto" widgetVar="popgasto" position="center" closeOnEscape="true" dynamic="true" resizable="false"              
+              header="#{label.gasto}" showEffect="blind" hideEffect="explode"
+              width="50vw" fitViewport="true" responsive="true" modal="true">
+        <p:panelGrid id="pnlGasto" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="cboTipoGasto" value="#{label.tipo_gasto}" />
+            <h:panelGroup>
+                <p:selectOneMenu id="cboTipoGasto" required="true" converter="tipoGastoConverter" value="#{gastoBean.gasto.idTipoGasto}" 
+                                 filter="true" filterMatchMode="contains" filterNormalize="true">
+                    <f:selectItem itemLabel="#{msj['sel_tipo_gasto']}" itemValue="" />
+                    <f:selectItems value="#{gastoBean.lstTipoGasto}" var="tipog"
+                                   itemLabel="#{tipog.descripcion.toUpperCase()}"
+                                   itemValue="#{tipog}"/>
+                </p:selectOneMenu>
+                <p:tooltip for="@next" value="#{label.nuevo} #{label.tipo_gasto.toLowerCase()}" />
+                <p:commandButton id="btnAddTipoGasto" icon="pi pi-plus" title="#{label.nuevo} #{label.tipo_gasto.toLowerCase()}" actionListener="#{gastoBean.nuevo_tipo_gasto}"
+                                 onkeypress="if (event.keyCode == 13) {
+                                             return false;
+                                         }"
+                                 update="d_tipoGasto" immediate="true"/>
+            </h:panelGroup>
+            <p:outputLabel for="cboTipoCaja" value="#{label.tipo_caja}" />
+            <p:selectOneMenu id="cboTipoCaja" required="true" converter="tipoCajaConverter"  value="#{gastoBean.tipoCaja}">
+                <p:ajax event="change" listener="#{gastoBean.cambio_tipo_caja}" update="cboCajaGasto" />
+                <f:selectItem itemLabel="#{msj['sel_tipo_caja']}" itemValue="" />
+                <f:selectItems value="#{gastoBean.lstTipoCaja}" var="tc"
+                               itemLabel="#{tc.nombre.toUpperCase()}"
+                               itemValue="#{tc}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="cboCajaGasto" value="#{label.caja}" />
+            <p:selectOneMenu id="cboCajaGasto" required="true" converter="cajaConverter"  value="#{gastoBean.gasto.idCaja}">
+                <p:ajax update="txtMontoGasto" listener="#{gastoBean.abrir_cajon_dinero()}" />
+                <f:selectItem itemLabel="#{msj['sel_caja']}" itemValue="" />
+                <f:selectItems value="#{gastoBean.lstCajas}" var="cajag"
+                               itemLabel="#{cajag.numeroCaja}"
+                               itemValue="#{cajag}"/>
+            </p:selectOneMenu>                
+            <p:outputLabel for="cboEmpleadoGasto" value="#{label.empleado}" />
+            <p:selectOneMenu id="cboEmpleadoGasto" required="true" converter="empleadoTiendaConverter"  value="#{gastoBean.gasto.idEmpleadoTienda}">
+                <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />
+                <f:selectItems value="#{ventaBean.lstEmpleadoTienda}" var="emptg"
+                               itemLabel="#{emptg.idEmpleado.idPersona.primerApellido.toUpperCase()} 
+                               #{emptg.idEmpleado.idPersona.segundoApellido.toUpperCase()} 
+                               #{emptg.idEmpleado.idPersona.nombre.toUpperCase()}"
+                               itemValue="#{emptg}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="txtMontoGasto" value="#{label.monto}" />
+            <p:inputNumber id="txtMontoGasto" thousandSeparator="," decimalSeparator="." decimalPlaces="2" symbol="$" 
+                           minValue="0" maxValue="#{(gastoBean.gasto.idCaja == null ? 0 : gastoBean.gasto.idCaja.saldo)}" onfocus="this.select();"
+                           value="#{gastoBean.gasto.monto}" required="true"/>
+            <p:outputLabel for="txtObservacionesGasto" value="#{label.observaciones}" />
+            <p:inputTextarea id="txtObservacionesGasto" value="#{gastoBean.gasto.observaciones}" maxlength="50" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarGasto" icon="pi pi-save" title="#{label.guardar}" process="@this pnlGasto" 
+                             onkeypress="if (event.keyCode == 13) {
+                                         return false;
+                                     }" actionListener="#{gastoBean.guardar_gasto}"
+                             update="pnlGasto, frmVenta:growl_venta" />
+        </div>
+    </p:dialog>
+</ui:composition>

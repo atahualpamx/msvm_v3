@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmCliente" style="background: #fff;">
+                <p:growl id="growl_cliente" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['cliente']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.cliente.toLowerCase()}" />
+                            <p:commandButton id="btnAddCliente" icon="pi pi-plus" title="#{label.agregar} #{label.cliente.toLowerCase()}" 
+                                             immediate="true" update="d_cliente"
+                                             actionListener="#{clienteBean.nuevo_cliente}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar} #{label.cliente.toLowerCase()}" />
+                            <p:commandButton id="btnBuscarCliente" icon="pi pi-search" title="#{label.buscar} #{label.cliente.toLowerCase()}" 
+                                             update="dtCliente"
+                                             immediate="true" actionListener="#{clienteBean.cargar_clientes}" />
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>               
+                
+                <p:dataTable reflow="true" id="dtCliente" var="itemEmp" value="#{clienteBean.lstCliente}"
+                             paginator="true" rows="10" rowStyleClass="#{(itemEmp.baja eq true) ? 'cancelado' : 'reflow'}"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['cliente']}" >
+                        <h:outputText value="#{itemEmp.idPersona.primerApellido.toUpperCase()} 
+                                      #{itemEmp.idPersona.segundoApellido.toUpperCase()} 
+                                      #{itemEmp.idPersona.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="R.F.C.">
+                        <h:outputText value="#{itemEmp.idPersona.rfc.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditCliente" icon="pi pi-file-edit"
+                                         update="frmCliente:d_cliente" immediate="true" title="#{label.editar}"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{clienteBean.editar_cliente(itemEmp)}" rendered="#{!(itemEmp.baja)}"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.cliente.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarCliente" icon="pi pi-trash" actionListener="#{clienteBean.borrar_cliente(itemEmp)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.cliente.toLowerCase()}" update="dtCliente" rendered="#{!(itemEmp.baja)}" >
+                            <p:confirm header="Borrar" message="#{msj.borrar} #{label.cliente.toLowerCase()}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="2" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>                      
+                    </p:column>
+                </p:dataTable>
+                <!-- Cliente -->
+                    <p:dialog id="d_cliente" widgetVar="popcliente" header="#{label['cliente']}" dynamic="true" responsive="true" 
+                              width="40vw" fitViewport="true" modal="true"
+                              showEffect="blind" hideEffect="explode"
+                              resizable="false" closable="true" closeOnEscape="true" >
+                        <p:ajax event="close" update="d_cliente" listener="#{clienteBean.cargar_clientes()}" />
+                        <ui:include src="../../controles/c_cliente.xhtml" />
+                    </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

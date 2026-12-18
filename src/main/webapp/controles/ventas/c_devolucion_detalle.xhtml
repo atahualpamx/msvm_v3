@@ -1,0 +1,138 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+
+    <p:dialog id="d_devolucion_detalle" widgetVar="popdevoluciondetalle" header="#{label['devolucion']}" dynamic="true"
+              closable="true" closeOnEscape="true" width="92vw" fitViewport="true" responsive="true" modal="true"
+              showEffect="fade" hideEffect="fade" resizable="false" position="top">
+
+        <!-- Estilos para destacar celdas editables y evitar saltos de altura -->
+        <style type="text/css">
+            /* Indicar visualmente que la celda es editable */
+            .col-editable {
+                background-color: #fcf8e3 !important;
+                border: 1px dashed #f0ad4e !important;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            .col-editable:hover {
+                background-color: #f7ecb5 !important;
+            }
+            /* Evitar desbordamiento de inputs dentro de la tabla */
+            .ui-cell-editor-input input, 
+            .ui-cell-editor-input .ui-selectonemenu {
+                width: 100% !important;
+                box-sizing: border-box;
+            }
+            /* Placeholder para campos sin valor */
+            .text-placeholder {
+                color: #999;
+                font-style: italic;
+                font-size: 0.9em;
+            }
+        </style>
+
+        <p:dataTable id="dtDevolucionDetalle" var="itemDetalle" value="#{ventaBean.lstSeleccionDevolucion}" scrollable="true" 
+                     editMode="cell" editable="true" rowKey="#{itemDetalle.idDevolucionDetalle}" styleClass="centrar-filas"
+                     scrollHeight="320px" paginator="false" emptyMessage="#{msj.sin_registros}">
+
+            <p:ajax event="cellEdit" listener="#{ventaBean.onDetalleDevolucionCellEdit}" update="dtDevolucionDetalle" />
+
+            <p:column headerText="#{label.cantidad}" style="text-align: center; width: 60px;">
+                <h:outputText value="#{itemDetalle.cantidad}" />
+            </p:column>
+
+            <p:column headerText="#{label.marca}" style="text-align: center; width: 100px;">
+                <h:outputText value="#{itemDetalle.idVentaProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre}" />
+            </p:column>
+
+            <p:column headerText="#{label.clave}" style="text-align: center; width: 90px;">
+                <h:outputText value="#{itemDetalle.idVentaProducto.idProductoColorTipoMaterial.idProducto.clave}" />
+            </p:column>
+
+            <p:column headerText="#{label.color}" style="text-align: center; width: 80px;">
+                <h:outputText value="#{itemDetalle.idVentaProducto.idProductoColorTipoMaterial.idColor.nombre}" />
+            </p:column>
+
+            <p:column headerText="#{label.talla}" style="text-align: center; width: 60px;">
+                <h:outputText value="#{itemDetalle.idVentaProducto.idTalla.mex}" />
+            </p:column>
+
+            <p:column headerText="#{label['imagen']}" style="text-align: center; width: 70px;">
+                <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(itemDetalle.idVentaProducto.idProductoColorTipoMaterial.idProducto)}" 
+                                title="#{label['imagen']}" style="height: 45px; width: auto; border-radius: 4px;" />
+            </p:column>
+
+            <p:column headerText="#{label.precio}" style="text-align: center; width: 85px;">
+                <h:outputText value="#{itemDetalle.costoProducto}" style="#{itemDetalle.idVentaProducto.oferta?'color:red;':'color:green;'} font-weight: bold;">
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+            </p:column>
+
+            <!-- COLUMNA EDITABLE 1: MOTIVO DEVOLUCIÓN -->
+            <p:column style="text-align: center; width: 200px;">
+                <f:facet name="header">
+                    <h:outputText value="#{label.motivo_devolucion}"/>
+                    <i class="pi pi-pencil" style="margin-left: 5px; color: #d9534f; font-size: 0.9em;"></i>
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{itemDetalle.idTipoDevolucion.nombre.toUpperCase()}" rendered="#{not empty itemDetalle.idTipoDevolucion}" style="font-weight: 500;" />
+                        <h:outputText value="✏️ #{msj['sel_tipo_devolucion']}" rendered="#{empty itemDetalle.idTipoDevolucion}" styleClass="text-placeholder" />
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:selectOneMenu converter="motivoDevolucionConverter" value="#{itemDetalle.idTipoDevolucion}" style="width: 100%" required="true">
+                            <f:selectItem itemLabel="#{msj['sel_tipo_devolucion']}" itemValue="" />
+                            <f:selectItems value="#{ventaBean.lstTipoDevolucion}" var="td"
+                                           itemLabel="#{td.nombre.toUpperCase()}"
+                                           itemValue="#{td}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <!-- COLUMNA EDITABLE 2: OBSERVACIONES -->
+            <p:column style="text-align: center; width: 200px;" >
+                <f:facet name="header">
+                    <h:outputText value="#{label.observaciones}"/>
+                    <i class="pi pi-pencil" style="margin-left: 5px; color: #d9534f; font-size: 0.9em;"></i>
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{itemDetalle.observaciones}" rendered="#{not empty itemDetalle.observaciones}" />
+                        <h:outputText value="✏️ Escribir..." rendered="#{empty itemDetalle.observaciones}" styleClass="text-placeholder" />
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputText value="#{itemDetalle.observaciones}" style="width: 100%; font-size: 0.9em;" maxlength="100" />
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <!-- COLUMNA EDITABLE 3: POR DEFECTO -->
+            <p:column headerText="#{label.por_defecto}" style="text-align: center; width: 100px;" >
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{label.si}" rendered="#{itemDetalle.defecto}" style="color: #d9534f; font-weight: bold;" />
+                        <h:outputText value="#{label.no}" rendered="#{!itemDetalle.defecto}" style="color: #5cb85c;" />
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:selectOneMenu value="#{itemDetalle.defecto}" style="width: 100%">
+                            <f:selectItem itemLabel="#{label.si}" itemValue="true" />
+                            <f:selectItem itemLabel="#{label.no}" itemValue="false" />
+                        </p:selectOneMenu>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+
+            <f:facet name="footer">
+                <div style="text-align: right; padding: 4px;">
+                    <p:tooltip for="@next" value="#{label.generar_cupon}" />
+                    <p:commandButton value="#{label['generar_cupon']}" icon="pi pi-ticket" styleClass="ui-button-success"
+                                     actionListener="#{ventaBean.generar_cupon_devolucion}" 
+                                     onkeypress="if (event.keyCode == 13) return false;"
+                                     process="@this, dtDevolucionDetalle" update="d_preview, growl_venta" />
+                </div>
+            </f:facet>
+        </p:dataTable>
+    </p:dialog>
+</ui:composition>

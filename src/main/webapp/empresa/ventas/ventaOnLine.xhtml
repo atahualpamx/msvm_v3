@@ -1,0 +1,220 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmPedido" style="background: #fff;">
+                <p:growl id="growl_pedido" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label.tienda_online}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:datePicker  id="calFechaInicio" value="#{pedidosEnLineaBean.lstRango}" showIcon="true"
+                                            maxdate="#{pedidosEnLineaBean.fechaActual}" readonlyInput="true"
+                                            monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                            selectionMode="range"
+                                            locale="es" pattern="dd/MM/yyyy" >
+                             </p:datePicker >
+                             <p:spacer width="3" />
+                             <p:commandButton id="btnBuscarPedido" icon="pi pi-search" title="#{label.buscar}" 
+                                                     onkeypress="if (event.keyCode == 13) { return false; }" immediate="false"
+                                                     process="@this calFechaInicio"
+                                                     update="frmPedido:dtPedido" actionListener="#{pedidosEnLineaBean.buscarPedidos}" />
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable id="dtPedido" var="item" value="#{pedidosEnLineaBean.lstPel}"
+                             paginator="true" rows="10" lazy="true" reflow="true" styleClass="centrar-filas"
+                             rowStyleClass="#{item.idEstatusPedido.nombre == 'RECIBIDO' ? 'estatus-recibido' : 
+                                                item.idEstatusPedido.nombre == 'PENDIENTE DE PAGO' ? 'estatus-pendiente' :
+                                                item.idEstatusPedido.nombre == 'PROCESANDO' ? 'estatus-procesando' :
+                                                item.idEstatusPedido.nombre == 'ENVIADO' ? 'estatus-enviado' :
+                                                item.idEstatusPedido.nombre == 'ENTREGADO' ? 'estatus-entregado' :
+                                                item.idEstatusPedido.nombre == 'CANCELADO' ? 'estatus-cancelado' : ''}">
+                    <p:column headerText="#">
+                        <h:outputText value="#{item.consecutivo}" />
+                    </p:column>
+                    <p:column headerText="#{label.fecha_recepcion}">
+                        <h:outputText value="#{item.fechaPedido}" >
+                            <f:convertDateTime type="date" pattern="dd/MM/yyyy HH:mm:ss" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.estado}">
+                        <h:outputText value="#{item.idEstatusPedido.nombre}" />
+                    </p:column>
+                    <p:column headerText="#{label.cliente}">
+                        <h:outputText value="#{item.idCliente.idPersona.nombre} #{item.idCliente.idPersona.primerApellido}"  />
+                    </p:column>
+                    <p:column headerText="#{label.monto}">
+                        <h:outputText value="#{item.montoTotal}" >
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.forma_pago}">
+                        <h:outputText value="#{item.idFormaPago.descripcion}"  />
+                    </p:column>
+                    <p:column headerText="#{label.nummero_referencia}">
+                        <h:outputText value="#{item.referenciaPago}" />
+                    </p:column>
+                    <p:column headerText="#{label.fecha} #{label.pagado.toLowerCase()}">
+                        <h:outputText value="#{item.fechaPago}" >
+                            <f:convertDateTime type="date" pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column>
+                        <p:tooltip for="@next" value="#{label.atender}" />
+                        <p:commandButton id="btnAtender" icon="pi pi-check" actionListener="#{pedidosEnLineaBean.atenderPedido(item)}" immediate="true" 
+                                         update="frmPedido:d_pedido frmPedido:c_cotizador" rendered="#{item.idEstatusPedido.idEstatusPedido le 5}" />
+                        <p:spacer width="3" />
+                                                
+                        <p:tooltip for="@next" value="#{label.generar_recibo}" />
+                        <p:commandButton icon="pi pi-file-pdf" actionListener="#{pedidosEnLineaBean.generarRecibo(item)}" rendered="#{item.idEstatusPedido.nombre eq 'PROCESANDO'}" immediate="true" />
+                        <p:spacer width="3" />
+                        <p:tooltip for="@next" value="#{label.cancelar_venta}" />
+                        <p:commandButton id="btnCancelar" icon="pi pi-times" actionListener="#{pedidosEnLineaBean.cancelarPedido(item)}" immediate="true" update="dtPedido" rendered="#{item.idEstatusPedido.idEstatusPedido le 5}">
+                            <p:confirm header="#{label.cancelar_venta}" message="#{msj.cancelar} #{label.venta.toLowerCase()} (#{item.consecutivo}/#{item.anio})?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog> 
+                    </p:column>
+                </p:dataTable>
+                <p:dialog id="d_pedido" widgetVar="poppedido" header="#{label.pedidos_on_line} #{pedidosEnLineaBean.pel.consecutivo}/#{pedidosEnLineaBean.pel.anio}"
+                          responsive="true" dynamic="true" resizable="false" width="80vw" modal="true" position="center" fitViewport="true"
+                          showEffect="blind" hideEffect="explode" closable="true" closeOnEscape="true">
+                    <p:panelGrid columns="4" layout="grid" style="width: 100%;">
+                        <p:outputLabel for="cboEstatusPedido" value="#{label.estado}:" styleClass="form-label" />
+                        <p:selectOneMenu id="cboEstatusPedido" value="#{pedidosEnLineaBean.pel.idEstatusPedido}" converter="estatusPedidoConverter">
+                            <f:selectItems value="#{pedidosEnLineaBean.lstEstatusPedido}" var="ep" itemLabel="#{ep.nombre}" itemValue="#{ep}"/>
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="olMonto" value="#{label.monto}:" styleClass="form-label" />
+                        <p:outputLabel id="olMonto" value="#{pedidosEnLineaBean.pel.montoTotal}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </p:outputLabel>
+                    </p:panelGrid>
+                    <p:panel header="Información del Cliente y Envío" style="margin-top: 20px;">
+                        <p:panelGrid columns="4" layout="grid" style="width: 100%;">
+                            <p:outputLabel for="olCliente" value="#{label.cliente}:" styleClass="form-label" />
+                            <p:outputLabel id="olCliente" value="#{pedidosEnLineaBean.pel.idCliente.idPersona.nombre} #{pedidosEnLineaBean.pel.idCliente.idPersona.primerApellido} #{pedidosEnLineaBean.pel.idCliente.idPersona.segundoApellido}" />
+
+                            <p:outputLabel for="plTelefono" value="#{label.tel_mov}:" styleClass="form-label"/>
+                            <p:outputLabel id="plTelefono" value="#{pedidosEnLineaBean.pel.idContacto.telefonoMovil}" />
+                            
+                            <p:outputLabel for="plMail" value="#{label.email}:" styleClass="form-label"/>
+                            <p:outputLabel id="plMail" value="#{pedidosEnLineaBean.pel.idContacto.correoElectronico}" />
+
+                            <p:outputLabel for="olFechaRec" value="#{label.fecha_recepcion}:" styleClass="form-label" />
+                            <p:outputLabel id="olFechaRec" value="#{pedidosEnLineaBean.pel.fechaPedido}">
+                                <f:convertDateTime type="date" pattern="dd/MM/yyyy HH:mm:ss" />
+                            </p:outputLabel>
+
+                            <p:outputLabel for="olCalle" value="#{label.calle}:" styleClass="form-label"/>
+                            <p:outputLabel id="olCalle" value="#{pedidosEnLineaBean.pel.idContacto.calle} ##{pedidosEnLineaBean.pel.idContacto.numeroExterior}; #{pedidosEnLineaBean.pel.idContacto.colonia}; #{pedidosEnLineaBean.pel.idContacto.codigoPostal}" />
+                            
+                            <p:outputLabel for="olMunicipio" value="#{label.ciudad}" styleClass="form-label" />
+                            <p:outputLabel id="olMunicipio" value="#{pedidosEnLineaBean.pel.idContacto.idCiudad.nombre }" />
+                            
+                            <p:outputLabel for="olEstado" value="#{label.estado}" styleClass="form-label" />
+                            <p:outputLabel id="olEstado" value="#{pedidosEnLineaBean.pel.idContacto.idCiudad.idEstado.nombre}" />
+                        </p:panelGrid>
+                        <div style="margin-top: 10px;">
+                            <p:panelGrid columns="4" layout="grid" style="width: 100%;">
+                                <p:outputLabel for="itMontoEnvio" value="#{label.costo_envio}" styleClass="form-label" />
+                                <h:panelGroup>
+                                    <p:inputNumber id="itMontoEnvio" value="#{pedidosEnLineaBean.pel.costoEnvio}" minValue="0.0" decimalPlaces="2" decimalSeparator="." 
+                                               thousandSeparator="," symbol="$" />
+                                    <p:spacer width="2" />
+                                    <p:tooltip for="@next" value="#{label.cotizar_envio}" />
+                                    <p:commandButton id="btnCotizador" icon="pi pi-truck" actionListener="#{pedidosEnLineaBean.cotizador}" update="d_cotizador" immediate="true" />
+                                </h:panelGroup>                                
+                                <p:outputLabel for="itReferencia" value="#{label.nummero_referencia}" styleClass="form-label"/>
+                                <h:panelGroup>
+                                    <p:inputText id="itReferencia" value="#{pedidosEnLineaBean.pel.referenciaPago}" maxlength="50" placeholder="#{label.nummero_referencia}"  />
+                                    <p:spacer width="2" />
+                                    <p:tooltip for="@next" value="#{label.enviar_respuesta} #{label.nummero_referencia}" />
+                                    <p:commandButton id="btnReferencia" icon="pi pi-credit-card" actionListener="#{pedidosEnLineaBean.enviarReferenciaBancaria}" process="@this itMontoEnvio itReferencia" update="growl_pedido" />
+                                </h:panelGroup>
+                                
+                                <p:outputLabel for="calFechaLimite" value="#{label.fecha_limite_pago}" styleClass="form-label"/>
+                                <p:datePicker id="calFechaLimite" value="#{pedidosEnLineaBean.pel.fechaLimite}" mindate="#{pedidosEnLineaBean.fechaActual}" pattern="dd/MM/yyyy" />
+                                
+                                <p:outputLabel for="chkPagado" value="#{label.pagado}" styleClass="form-label"/>
+                                <p:toggleSwitch id="chkPagado" value="#{pedidosEnLineaBean.pel.pagado}" onIcon="pi pi-check" offIcon="pi pi-times" label="#{label.pagado}" />
+                                                                
+                                <p:outputLabel for="calFechaPago" value="#{label.fecha_pago}" styleClass="form-label"/>
+                                <p:datePicker id="calFechaPago" value="#{pedidosEnLineaBean.pel.fechaPago}" mindate="#{pedidosEnLineaBean.fechaActual}" pattern="dd/MM/yyyy" >
+                                    <p:ajax event="change" update="itRastreo" />
+                                </p:datePicker>
+                                
+                                <p:outputLabel for="itRastreo" value="#{label.codigo_rastreo}:" styleClass="form-label"/>
+                                <p:inputText id="itRastreo" value="#{pedidosEnLineaBean.pel.numRastreo}" maxlength="30" placeholder="#{label.codigo_rastreo}" readonly="#{(pedidosEnLineaBean.pel.fechaPago eq null)}" />
+                            </p:panelGrid>
+                        </div>
+                    </p:panel>                    
+                    <p:panel header="Detalle del Pedido" style="margin-top: 20px;">
+                        <p:dataTable reflow="true" id="dtDetalle" value="#{pedidosEnLineaBean.lstDetalle}" var="det" styleClass="centrar-filas">
+                            <p:column headerText="#{label.cantidad}" style="width: 60px; text-align: center;">
+                                <h:outputText value="#{det.cantidad}" />
+                                <f:facet name="footer">
+                                    <h:outputText value="#{pedidosEnLineaBean.totalProductos}" style="font-weight: bold; font-size: 12pt;" />
+                                </f:facet>
+                            </p:column>
+                            <p:column headerText="" style="width: 60px; text-align: center;">
+                                <h:graphicImage value="#{productoBean.mostrarImagen(det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto)}" title="#{label['imagen']}" style="height: 50px;"  />
+                            </p:column>
+                            <p:column headerText="#{label.marca}">
+                                <h:outputText value="#{det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre}" />
+                            </p:column>
+                            <p:column headerText="#{label.clave}">
+                                <h:outputText value="#{det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave}" />
+                            </p:column>
+                            <p:column headerText="#{label.color}">
+                                <h:outputText value="#{det.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre}" />
+                            </p:column>
+                            <p:column headerText="#{label.talla}">
+                                <p:tooltip for="@next" value="USA: #{det.idAlmacenProducto.idTalla.usa} | EUR: #{det.idAlmacenProducto.idTalla.eur}" />
+                                <h:outputText id="tall-#{det.idDetallePedido}" value="#{det.idAlmacenProducto.idTalla.mex}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:panel>
+                    <f:facet name="footer">
+                        <div style="text-align: right; padding-top: 10px;">
+                            <p:commandButton value="#{label.guardar}" icon="pi pi-save" actionListener="#{pedidosEnLineaBean.guardarCambiosPedido}"
+                                             immediate="false" process="@this cboEstatusPedido itRastreo calFechaLimite calFechaPago chkPagado" update="d_pedido dtPedido" />
+                        </div>
+                    </f:facet>                    
+                </p:dialog>
+                <p:dialog id="d_preview" widgetVar="poppreview" position="center" closeOnEscape="true" dynamic="true" modal="true"
+                        fitViewport="true" appendTo="@(body)" resizable="true"  responsive="true">
+                    <p:ajax event="close" listener="#{pedidosEnLineaBean.borrar_archivo_temporal}" />
+                    <div style="width:100%; text-align: right;">
+                        <p:commandButton id="btnPrintTicket" onkeypress="if (event.keyCode == 13) {
+                                    return false; }"
+                                         actionListener="#{pedidosEnLineaBean.reImprimeTicket}" icon="pi pi-print" title="#{label.imprimir_ticket}" 
+                                         rendered="#{!(pedidosEnLineaBean.tiendaDispositivo == null)}"
+                                         immediate="true" />
+                    </div>
+                    <p:media height="500" value="#{pedidosEnLineaBean.tmpFile}" player="pdf" cache="false" />
+                </p:dialog>   
+                <p:dialog id="d_cotizador" widgetVar="popcotizador" header="#{label.cotizador}" dynamic="true" resizable="false" 
+                          closable="true" showEffect="fade" hideEffect="explode"
+                          width="80vw" fitViewport="true" modal="true" responsive="true" position="center">
+                    <p:ajax event="close" update="itMontoEnvio" listener="#{pedidosEnLineaBean.obtenerCostoEnvio}" />
+                    <ui:include id="c_cotizador" src="/controles/c_cotizadorenvio.xhtml" >
+                    </ui:include>
+                </p:dialog>                
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmTipoGasto" style="background: #fff;">
+                <p:growl id="growl_tipoGasto" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['tipo_gasto']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.nuevo} #{label.tipo_gasto.toLowerCase()}" />
+                            <p:commandButton id="btnAddTipoGasto" icon="pi pi-plus" title="#{label.nuevo} #{label.tipo_gasto.toLowerCase()}" 
+                                             immediate="true" update="frmTipoGasto:d_tipoGasto"
+                                             actionListener="#{tipoGastoBean.nuevo_tipoGasto}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="frmTipoGasto:dtTipoGasto" process="@this"
+                                             actionListener="#{tipoGastoBean.cargarTipoGastos}" /> 
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtTipoGasto" var="item" value="#{tipoGastoBean.lstTipoGasto}"
+                             paginator="true" rows="10" 
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label.tipo_gasto}" >
+                        <h:outputText value="#{item.descripcion}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditTipoGasto" icon="pi pi-file-edit" oncomplete="PF('poptipoGasto').show();" 
+                                         update="frmTipoGasto:d_tipoGasto" immediate="true" title="#{label.editar}"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{tipoGastoBean.editar_tipoGasto(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.tipo_gasto.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarTipoGasto" icon="pi pi-trash" actionListener="#{tipoGastoBean.borrar_tipoGasto(item)}"
+                                         immediate="true" title="#{label.borrar} #{label.tipo_gasto}" update="dtTipoGasto growl_tipoGasto" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.tipo_gasto} #{item.descripcion}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="2" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>  
+                <p:dialog id="d_tipoGasto" widgetVar="poptipoGasto" dynamic="true" position="center" header="#{label['tipo_gasto']}" resizable="false"
+                          closeOnEscape="true"
+                          width="30vw" fitViewport="true" modal="true" responsive="true">
+                    <p:ajax event="close" update="frmTipoGasto" listener="#{tipoGastoBean.cargarTipoGastos()}" />
+                    <p:panelGrid id="pnlTipoGasto" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtNombreTipoGasto" value="#{label.descripcion}" />
+                        <p:inputText id="txtNombreTipoGasto" value="#{tipoGastoBean.tipoGasto.descripcion}" required="true" oninput="this.value = this.value.toUpperCase()" >                            
+                        </p:inputText>
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton id="btnGuardarTipoGasto" icon="pi pi-save" update="pnlTipoGasto growl_tipoGasto" 
+                                         process="@this pnlTipoGasto"
+                                         title="#{label.guardar}" action="#{tipoGastoBean.guardar}" />
+                    </div>    
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

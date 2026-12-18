@@ -1,0 +1,134 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_producto" widgetVar="popproducto" header="#{label.producto}" dynamic="true" closable="true" minimizable="true"
+              width="99vw" fitViewport="true" responsive="true" modal="false"
+              blockScroll="true" showEffect="blind" closeOnEscape="true" position="top" resizable="false" >
+        <p:messages id="msj_prod" showDetail="true" closable="true" />
+        <p:ajax event="close" update="myFocus, dtProducto" listener="#{ventaBean.limpiarTablaProductos}" />
+        <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:panelGrid id="pnlBusqueda" columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <p:selectOneMenu id="cboBusqMarca" value="#{ventaBean.marca}" converter="marcaConverter" required="false"
+                                 filter="true" filterNormalize="true" filterMatchMode="contains" >
+                    <f:selectItem itemLabel="#{label.marca}" itemValue="" />
+                    <f:selectItems value="#{ventaBean.lstMarca}" var="marca"
+                                   itemLabel="#{marca.nombre.toUpperCase()}"
+                                   itemValue="#{marca}"/>
+                </p:selectOneMenu>
+                <p:inputText id="txtBusqModelo" value="#{ventaBean.modelo}" onkeypress="if (event.keyCode == 13) {
+                            return false;
+                        }"
+                             placeholder="#{label.clave}">
+                </p:inputText>
+                <p:selectOneMenu id="cboBusqLinea" value="#{ventaBean.linea}" converter="lineaConverter" required="false"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true" >
+                    <f:selectItem itemLabel="#{label.linea}" itemValue="" />
+                    <f:selectItems value="#{ventaBean.lstLinea}" var="linea"
+                                   itemLabel="#{linea.descripcion.toUpperCase()}"
+                                   itemValue="#{linea}"/>
+                </p:selectOneMenu>
+                <p:inputText id="txtBusqColor" value="#{ventaBean.colorDescr}" onkeypress="if (event.keyCode == 13) {
+                            return false;
+                        }"
+                        placeholder="#{label.color}">
+                </p:inputText>
+                <p:inputText id="txtBusqTalla" value="#{ventaBean.talla}" onkeypress="if (event.keyCode == 13) {
+                            return false;
+                        }"
+                        placeholder="#{label.talla}">
+                </p:inputText>
+                <p:chips id="txtBusqTags" value="#{ventaBean.tags}" placeholder="#{label.desc_producto}" size="50" >
+                </p:chips>
+                <p:selectBooleanCheckbox id="chkOtrasTiendas" value="#{ventaBean.verOtrasTiendas}" itemLabel="#{label.ver_otras_tiendas}" />
+                <p:spacer />
+                <p:spacer />
+                <p:spacer />
+                <p:spacer />
+                <h:panelGroup>
+                    <div style="width: 100%; text-align: right !important;">
+                        <p:tooltip for="@next" value="#{label.buscar}" />
+                        <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                         onkeypress="if (event.keyCode == 13) { return false; }"
+                                         update="dtProducto, frmVenta:growl_venta" process="@this pnlBusqueda"
+                                         actionListener="#{ventaBean.cargar_producto_almacen}" />
+                    </div>
+                </h:panelGroup>
+            </p:panelGrid>
+            <p:dataTable id="dtProducto" var="prod" value="#{ventaBean.lazyModelProducto}" widgetVar="wvprod"
+                         lazy="true" scrollable="true" style="height: calc(100vh - 150px);"
+                         styleClass="gridProducto centrar-filas" emptyMessage="#{msj.sin_registros}"
+                         paginator="true" paginatorPosition="both"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         filterDelay="300"
+                         rowsPerPageTemplate="10,30,50"                          
+                         currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} registros"
+                         rows="10">
+                <p:column headerText="#{label.tienda}" style="text-align: center;" groupRow="false" >
+                    <h:outputText value="#{prod.idAlmacen.idTienda.nombre.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.almacen}" style="text-align: center;" groupRow="false" >
+                    <h:outputText value="#{prod.idAlmacen.nombre.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.marca}" style="text-align: center;" groupRow="false" >
+                    <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.clave}" style="text-align: center;" >
+                    <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.precio}">
+                    <h:outputText value="#{productoBean.mostrarPrecio(prod.idProductoColorTipoMaterial.idProducto)}" escape="false" />
+                </p:column>
+                <p:column headerText="#{label.tipo_material}" style="text-align: center;" groupRow="false">
+                    <h:outputText value="#{prod.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.color}" style="text-align: center;" groupRow="false" >
+                    <h:outputText value="#{prod.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                </p:column>
+                <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;" groupRow="false" >
+                    <h:outputText value="#{prod.idTalla.mex}" />
+                </p:column>
+                <p:column headerText="" style="text-align: center;" >
+                    <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(prod.idProductoColorTipoMaterial.idProducto)}" 
+                                    title="#{label['imagen']}" style="height: 50px;" />
+                </p:column>
+                <p:column headerText="#{label.existencia_actual}" 
+                          style="text-align: center; font-weight: bold;" groupRow="false">
+                    <h:outputText value="#{prod.existencia}" style="#{prod.existencia le 0 ? 'color:red;' : 'color:blue;'}">
+                        <f:convertNumber 
+                            minFractionDigits="#{prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                            maxFractionDigits="#{prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales  ? prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                            locale="en_US" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                    <p:inputNumber id="inputCantidad_#{prod.idAlmacenProducto}" 
+                                   value="#{ventaBean.cantidadesSeleccionadasParaVenta[prod.idAlmacenProducto]}" 
+                                   decimalPlaces="0" size="4" thousandSeparator="" decimalSeparator=""
+                                   minValue="0" maxValue="#{prod.existencia}"
+                                   onkeypress="if (event.keyCode == 13) {
+                                               return false;
+                                           }"
+                                    modifyValueOnWheel="false"
+                                   rendered="#{!(prod.existencia le 0)}">
+                        <f:attribute name="currentAlmacenProducto" value="#{prod}" /> 
+                        <p:ajax event="change" listener="#{ventaBean.agregar_seleccionado}" process="@this" />
+                    </p:inputNumber>
+                </p:column>
+                <f:facet id="footer" name="footer">
+                    <div style="width:100%; text-align: right;">
+                        <p:commandButton id="btnCarritoTmp" icon="pi pi-shopping-cart" title="#{label.agregar_seleccion}" 
+                                         process="dtProducto"
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }" 
+                                         value="#{label.agregar_seleccion}"
+                                         style="background: green; color: white; font-size: 12pt;" immediate="true"
+                                         update="pnlVenta" actionListener="#{ventaBean.guardar_seleccionados}" />
+                    </div>
+                </f:facet>
+            </p:dataTable>
+        </p:panelGrid>
+    </p:dialog>
+</ui:composition>

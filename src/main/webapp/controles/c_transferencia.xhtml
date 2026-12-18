@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmTrans">
+        <p:panelGrid id="pnlTransfer" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid" layout="grid">
+            <p:spacer />
+            <h:panelGroup>
+                <h3>
+                    <h:outputText value="#{label.de}" />
+                </h3>
+            </h:panelGroup>                            
+            <p:spacer />
+            <h:panelGroup>
+                <h3>
+                    <h:outputText value="#{label.para}" />
+                </h3>
+            </h:panelGroup>                                               
+            <p:outputLabel for="cboTipoCajaA" value="#{label.tipo_caja}" />
+            <p:selectOneMenu id="cboTipoCajaA" required="true" converter="tipoCajaConverter" value="#{cajaBean.tipoCajaA}">
+                <p:ajax event="change" listener="#{cajaBean.cambio_tipo_caja}" update="cboCajaA"  process="@this" />
+                <f:selectItem itemLabel="#{msj['sel_tipo_caja']}" itemValue="" />
+                <f:selectItems value="#{cajaBean.lstTipoCaja}" var="tca"
+                               itemLabel="#{tca.nombre.toUpperCase()}"
+                               itemValue="#{tca}"/>
+            </p:selectOneMenu>                        
+            <p:outputLabel for="cboTipoCajaB" value="#{label.tipo_caja}" />
+            <p:selectOneMenu id="cboTipoCajaB" required="true" converter="tipoCajaConverter" 
+                             value="#{cajaBean.tipoCajaB}">
+                <p:ajax event="change" listener="#{cajaBean.cambio_tipo_caja}" update="cboCajaB" />
+                <f:selectItem itemLabel="#{msj['sel_tipo_caja']}" itemValue="" />
+                <f:selectItems value="#{cajaBean.lstTipoCaja}" var="tcb"
+                               itemLabel="#{tcb.nombre.toUpperCase()}"
+                               itemValue="#{tcb}"/>
+            </p:selectOneMenu>
+
+            <p:outputLabel for="cboCajaA" value="#{label.caja}" />
+            <p:selectOneMenu id="cboCajaA" required="true" converter="cajaConverter" 
+                             value="#{cajaBean.cajaA}">
+                <p:ajax event="change" update="txtMontoA,txtMontoB" listener="#{cajaBean.cambio_caja}"  process="@this" />
+                <f:selectItem itemLabel="#{msj['sel_caja']}" itemValue="" />
+                <f:selectItems value="#{cajaBean.lstCajaA}" var="ca"
+                               itemLabel="#{ca.numeroCaja}"
+                               itemValue="#{ca}"/>
+            </p:selectOneMenu>                        
+            <p:outputLabel for="cboCajaB" value="#{label.caja}" />
+            <p:selectOneMenu id="cboCajaB" required="true" converter="cajaConverter" value="#{cajaBean.cajaB}">
+                <p:ajax event="change" process="@this" />
+                <f:selectItem itemLabel="#{msj['sel_caja']}" itemValue="" />
+                <f:selectItems value="#{cajaBean.lstCajaB}" var="cb"
+                               itemLabel="#{cb.numeroCaja}"
+                               itemValue="#{cb}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="txtMontoA" value="#{label.monto}" />
+            <p:inputNumber id="txtMontoA" value="#{cajaBean.cajaA.saldo}" size="10" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                           readonly="true" required="true"/>
+            <p:outputLabel for="txtMontoB" value="#{label.monto}" />
+            <p:inputNumber id="txtMontoB" value="#{cajaBean.cajaB.saldo}" size="10" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                           minValue="0.0" maxValue="#{cajaBean.cajaA.saldo}" required="true">
+                <p:ajax />
+            </p:inputNumber>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right">
+            <p:commandButton icon="pi pi-save" title="#{label.guardar}" actionListener="#{cajaBean.guardar_transferencia}" 
+                             process="@form" update="pnlTransfer,growl_tienda"  />
+        </div> 
+    </h:form> 
+</ui:composition>

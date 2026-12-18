@@ -1,0 +1,182 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmProducto" style="background: #fff;">
+                <p:growl id="growl_producto" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['producto']}" /></h2>
+                    </h:panelGroup>
+                </p:panelGrid>                
+                <p:panelGrid id="pnlBusqueda" columns="3" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <h:panelGroup>
+                        <p:outputLabel for="cboBusqMarca" value="#{label.marca}:" />
+                        <p:spacer width="3" />
+                        <p:selectOneMenu id="cboBusqMarca" value="#{productoBean.marca}" converter="marcaConverter" required="false"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                            <f:selectItems value="#{productoBean.lstMarca}" var="marca"
+                                           itemLabel="#{marca.nombre.toUpperCase()}"
+                                           itemValue="#{marca}"/>
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:outputLabel for="cboBusqLinea" value="#{label.linea}:" />
+                        <p:spacer width="3" />
+                        <p:selectOneMenu id="cboBusqLinea" value="#{productoBean.linea}" converter="lineaConverter" required="false"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <p:ajax event="change" />
+                            <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                            <f:selectItems value="#{productoBean.lstLinea}" var="linea"
+                                           itemLabel="#{linea.descripcion.toUpperCase()}"
+                                           itemValue="#{linea}"/>
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:outputLabel for="txtBusqModelo" value="#{label.clave}:" />
+                        <p:spacer width="2" />
+                        <p:inputText id="txtBusqModelo" value="#{productoBean.modelo}" >
+                        </p:inputText>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:outputLabel for="txtBusqTags" value="#{label.desc_producto}:" />
+                        <p:spacer width="3" />
+                        <p:chips id="txtBusqTags" value="#{productoBean.tags}" >
+                            <p:ajax event="itemSelect" />
+                            <p:ajax event="itemUnselect" />
+                        </p:chips>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:outputLabel for="chkProdSinPrecio" value="#{label.producto_sin_precio}: " />
+                        <p:spacer width="3" />
+                        <p:selectBooleanCheckbox id="chkProdSinPrecio" value="#{productoBean.soloSinPrecio}" >
+                        </p:selectBooleanCheckbox>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             update="frmProducto:dtProducto" process="@this frmProducto:pnlBusqueda"
+                                             actionListener="#{productoBean.cargarProductos()}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="Subir catálogo" />
+                            <p:commandButton id="btnUploadPdf" icon="pi pi-upload" title="Subir catálogo" 
+                                             oncomplete="PF('dlgUploadPdf').show();" 
+                                             immediate="true" update="frmProducto:dlgUploadPdf" 
+                                             styleClass="ui-button-help" />
+                            <p:spacer width="2" />                            
+                            <p:tooltip for="btnCatPublico" value="Mostrar enlace del catálogo sin precios" />
+                            <p:button id="btnCatPublico" href="#{productoBean.linkCatalogo}" icon="pi pi-link" styleClass="ui-button-success" target="_blank" />
+                            <p:spacer width="2" />                            
+                            <p:tooltip for="btnCatExclusivo" value="Mostrar enlace del catálogo con precios" />
+                            <p:button id="btnCatExclusivo" href="#{productoBean.linkCatalogoPrivado}" icon="pi pi-link" styleClass="ui-button-warning" target="_blank" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="btnCatOferta" value="Mostrar enlace del catálogo de ofertas" />
+                            <p:button id="btnCatOferta" href="#{productoBean.linkCatalogoOferta}" icon="pi pi-link" styleClass="ui-button-help" target="_blank" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.producto.toLowerCase()}" />
+                            <p:commandButton id="btnAddProducto" icon="pi pi-plus" oncomplete="PF('popproducto').show();" 
+                                             title="#{label.agregar} #{label.producto.toLowerCase()}" 
+                                             immediate="true" update="frmProducto:d_producto" 
+                                             actionListener="#{productoBean.nuevo_producto}" />
+                            
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable id="dtProducto" var="item" value="#{productoBean.lazyModelProducto}" styleClass="centrar-filas"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} registros"
+                             rowsPerPageTemplate="10,30,50"
+                             paginator="true" rows="10" widgetVar="wvproducto" lazy="true"
+                             stickyHeader="false" reflow="true"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['clave']}" style="text-align: center; width: 100px;">
+                        <h:outputText value="#{item.clave.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['marca']}" style="text-align: center;">
+                        <h:outputText value="#{item.idMarca.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['linea']}" style="text-align: center;">
+                        <h:outputText value="#{item.idLinea.descripcion.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['desc_producto']}">
+                        <h:outputText value="#{item.descripcion.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['tipo_acabado']}" style="text-align: center;">
+                        <h:outputText value="#{item.idTipoAcabado.descripcion.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.precio}" style="text-align: right; width: 120px;">
+                        <h:outputText value="#{productoBean.mostrarPrecio(item)}" escape="false" />
+                    </p:column>
+                    <p:column ariaHeaderText="Características" style="text-align: center; width: 220px">
+                        <p:dataTable id="dtColorMaterial" value="#{productoBean.cargaProductoColorTipoMaterial(item)}" var="pcm" clientCache="false"
+                                     reflow="true" styleClass="ui-datatable-sm centrar-filas"
+                                     emptyMessage="#{msj.sin_registros}">
+                            <p:column headerText="#{label['tipo_material']}" groupRow="true">
+                                <h:outputText id="subtipomat" value="#{pcm.idTipoMaterial.nombre.toUpperCase()}" />
+                                <p:tooltip for="subtipomat" value="#{pcm.idTipoMaterial.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label['color']}">
+                                <h:outputText id="subcolor" value="#{pcm.idColor.nombre.toUpperCase()}" />
+                                <p:tooltip for="subcolor" value="#{pcm.idColor.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.existencia} #{label.tienda.toLowerCase()}">
+                                <h:outputText value="#{productoBean.existencia_tienda(pcm)}" style="#{(productoBean.existencia_tienda(pcm) le 0?'color:red;':'color:blue;')}">
+                                    <f:convertNumber 
+                                        minFractionDigits="#{pcm.idProducto.idUnidadMedida.permiteDecimales ? pcm.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                        maxFractionDigits="#{pcm.idProducto.idUnidadMedida.permiteDecimales ? pcm.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                        locale="es_MX" />
+                                </h:outputText>
+                            </p:column>
+                        </p:dataTable>
+                    </p:column>
+                    <p:column headerText="#{label['imagen']}" style="text-align: center; width: 80px;">                            
+                        <p:commandLink actionListener="#{productoBean.mostrarImagenDiag(item)}" update="frmProducto:d_foto" immediate="true">
+                            <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(item)}" title="#{label['imagen']}" style="height: 45px; width: auto; border-radius: 4px;" />
+                        </p:commandLink>
+                    </p:column>
+                    <p:column ariaHeaderText="Controles" style="text-align: center; width: 140px;">
+                        <div class="p-d-flex p-jc-center" style="gap: 0.25rem;">
+                            <p:tooltip for="@next" value="#{label.editar}" />
+                            <p:commandButton id="btnEditProducto" icon="pi pi-file-edit" oncomplete="PF('popproducto').show();" 
+                                             update="frmProducto:d_producto" immediate="true" title="#{label.editar}"
+                                             actionListener="#{productoBean.editar_producto(item)}" 
+                                             styleClass="ui-button-info" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.agregar_editar_precio}" />
+                            <p:commandButton id="btnPrecioProducto" icon="pi pi-dollar"
+                                             update="frmProducto:d_precio" immediate="true" title="#{label.agregar_editar_precio}"
+                                             actionListener="#{productoBean.agregar_editar_precio(item)}" 
+                                             styleClass="ui-button-warning" /> 
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.borrar} #{label.producto.toLowerCase()}" />
+                            <p:commandButton id="btnQuitarProducto" icon="pi pi-trash" actionListener="#{productoBean.borrar_producto(item)}"
+                                             immediate="true" title="#{label.borrar} #{label.producto.toLowerCase()}" 
+                                             update="frmProducto:d_producto, frmProducto:growl_producto" 
+                                             styleClass="ui-button-danger">
+                                <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.producto} #{item.clave}?"
+                                           icon="pi pi-exclamation-triangle" />
+                            </p:commandButton>
+                        </div>
+                    </p:column>
+                </p:dataTable>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-danger" icon="pi pi-check" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-secondary" icon="pi pi-times" />
+                </p:confirmDialog>
+                <!-- Se importa únicamente el componente de diálogos al final de la vista emisora -->
+                <ui:include src="/WEB-INF/includes/dialogosProducto.xhtml">
+                    <ui:param name="idForm" value="frmProducto" />
+                </ui:include>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

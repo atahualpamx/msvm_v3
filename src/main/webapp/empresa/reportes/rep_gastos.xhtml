@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panelGrid id="pnlParametrosGasto" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <h:panelGroup>
+            <p:outputLabel for="calFechaDeGasto" value="#{label.fecha}: " />
+            <p:spacer width="3" />
+            <p:datePicker id="calFechaDeGasto" value="#{reporteVentaBean.lstRango}" maxdate="#{reporteVentaBean.fechaActual}" showIcon="true"
+                          monthNavigator="true" yearNavigator="true" selectionMode="range" rangeSeparator="-"
+                          readonlyInput="true" locale="es" pattern="dd/MM/yyyy" >
+            </p:datePicker>  
+        </h:panelGroup>      
+        <h:panelGroup>
+            <p:outputLabel for="cboTiendasGasto" value="#{label.tienda}: " />
+            <p:spacer width="3" />
+            <p:selectOneMenu id="cboTiendasGasto" value="#{reporteVentaBean.tienda}" converter="tiendaConverter">
+                <f:selectItems var="item" value="#{reporteVentaBean.lstTiendas}"
+                               itemLabel="#{item.nombre.toUpperCase()}"
+                               itemValue="#{item}" />
+            </p:selectOneMenu>
+        </h:panelGroup>  
+        <p:spacer />  
+        <p:commandButton id="btnBuscarGasto" icon="pi pi-search" title="#{label.buscar}" 
+                         update="reporte_gasto,pnlResultadoGasto" 
+                         process="pnlParametrosGasto" 
+                         actionListener="#{reporteVentaBean.consultar_gastos}" />
+    </p:panelGrid>
+    <p:panel id="pnlResultadoGasto">
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton icon="pi pi-file-excel" title="XLSX" ajax="false" rendered="#{!reporteVentaBean.lstReporteGasto.isEmpty()}">
+                <p:dataExporter type="xlsxstream" target="reporte_gasto" fileName="gastos_#{reporteVentaBean.tienda.nombre}" options="#{reporteVentaBean.excelOptions}" />
+            </p:commandButton>
+        </div>
+        <p:remoteCommand name="updateFooterGasto" actionListener="#{reporteVentaBean.reporteCalcularTotalesGasto}" 
+                         update="reporte_gasto:txtTotalEfectivoGasto" />
+        <p:dataTable id="reporte_gasto" var="itemGasto" value="#{reporteVentaBean.lstReporteGasto}" emptyMessage="#{msj.sin_registros}" style="font-size: 10px;"
+                     filteredValue="#{reporteVentaBean.lstFiltroReporteGasto}" styleClass="mitabla centrar-filas"
+                     scrollable="true" scrollHeight="300" widgetVar="reporteGastoTable">
+            <p:ajax event="filter" oncomplete="updateFooterGasto()" />
+            <p:column headerText="#{label.caja}" filterBy="#{itemGasto.idCaja.numeroCaja}">
+                <h:outputText value="#{itemGasto.idCaja.numeroCaja}" />
+            </p:column>
+            <p:column headerText="#{label.fecha}">
+                <h:outputText value="#{itemGasto.fechaMovimiento}">
+                    <f:convertDateTime pattern="dd/MM/YYYY HH:mm" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="#{label.tipo_gasto}" filterBy="#{itemGasto.idTipoGasto.descripcion.toUpperCase()}">
+                <h:outputText value="#{itemGasto.idTipoGasto.descripcion.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.monto}" >
+                <h:outputText value="#{itemGasto.monto}" >
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+                <f:facet name="footer">
+                    <h:outputText id="txtTotalEfectivoGasto" value="#{reporteVentaBean.repSumTotalGasto}" style="font-weight: bolder;">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </f:facet>
+            </p:column>
+            <p:column headerText="#{label.empleado}" >
+                <h:outputText value="#{itemGasto.idEmpleadoTienda.idEmpleado.idPersona.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.observaciones}" >
+                <h:outputText value="#{itemGasto.observaciones}" />
+            </p:column>
+        </p:dataTable>
+    </p:panel>
+</ui:composition>

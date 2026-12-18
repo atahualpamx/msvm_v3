@@ -1,0 +1,22 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmLinea">
+        <p:growl id="growl_Linea" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlLinea" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtNombreLinea" value="#{label['linea']}" />
+            <p:inputText id="txtNombreLinea" value="#{lineaBean.linea.descripcion}" maxlength="30" required="true" oninput="this.value = this.value.toUpperCase()" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarLinea" icon="pi pi-save" update="frmLinea,'growl_Linea "
+                             process="@form"
+                             title="#{label.guardar}" action="#{lineaBean.guardar}" />
+            <p:spacer width="3" />
+            <p:commandButton id="btnNuevoLinea" icon="pi pi-file-o" update="frmLinea" immediate="true" rendered="false"
+                             title="#{label.nuevo}" process="@this" action="#{lineaBean.nuevo_linea}" />           
+        </div>
+
+    </h:form>
+</ui:composition>

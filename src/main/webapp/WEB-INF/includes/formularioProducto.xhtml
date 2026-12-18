@@ -1,0 +1,132 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+
+    <ui:param name="formId" value="#{empty idForm ? 'frmProducto' : idForm}" />
+    <ui:param name="esDialogo" value="#{empty esDialogo ? false : esDialogo}" />
+    <p:panelGrid id="pnlProducto" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid"
+                 columnClasses="ui-grid-col-2,ui-grid-col-4,ui-grid-col-2,ui-grid-col-4">
+        <p:outputLabel for="cboMarca" value="#{label['marca']}" />
+        <h:panelGroup styleClass="ui-inputgroup">
+            <p:selectOneMenu id="cboMarca" value="#{productoBean.producto.idMarca}" converter="marcaConverter" required="true"
+                             styleClass="actualizar-marca"
+                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                <f:selectItem itemLabel="#{msj['sel_marca']}" itemValue="" />
+                <f:selectItems value="#{productoBean.lstMarca}" var="marca"
+                               itemLabel="#{marca.nombre.toUpperCase()}" itemValue="#{marca}"/>
+            </p:selectOneMenu>
+            <p:tooltip for="@next" value="#{label.nuevo} #{label.marca.toLowerCase()}" />
+            <p:commandButton id="btnAddMarca" icon="pi pi-plus" title="#{label.nuevo}" 
+                             process="@form" immediate="true" update=":#{formId}:d_marca"
+                             actionListener="#{productoBean.nueva_marca}" />
+        </h:panelGroup>
+        <p:outputLabel for="txtNombreProducto" value="#{label['clave']}" />
+        <p:inputText id="txtNombreProducto" value="#{productoBean.producto.clave}" 
+                     oninput="this.value = this.value.toUpperCase()" maxlength="20" required="true" />
+        <p:outputLabel for="txtDescProducto" value="#{label['desc_producto']}" />
+        <p:inputText id="txtDescProducto" value="#{productoBean.producto.descripcion}" 
+                     required="true" maxlength="100" oninput="this.value = this.value.toUpperCase()" />
+        <p:outputLabel for="cboUnidadMedida" value="Unidad de venta" />
+        <h:panelGroup>
+            <p:selectOneMenu id="cboUnidadMedida" value="#{productoBean.producto.idUnidadMedida}" converter="unidadMedidaConverter" required="true"
+                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                <f:selectItem itemLabel="-Unidad Medida-" itemValue="" />
+                <f:selectItems value="#{productoBean.lstUnidadMedida}" />
+            </p:selectOneMenu>
+        </h:panelGroup>
+        <p:outputLabel for="cboTipoAcabado" value="#{label['tipo_acabado']}" rendered="#{configuracionBean.configuracion.usarTipoAcabado}" />
+        <h:panelGroup rendered="#{configuracionBean.configuracion.usarTipoAcabado}" styleClass="ui-inputgroup">
+            <p:selectOneMenu id="cboTipoAcabado" value="#{productoBean.producto.idTipoAcabado}" converter="tipoAcabadoConverter" required="true"
+                             filter="true" filterMatchMode="contains" filterNormalize="true"
+                             styleClass="actualizar-acabado"
+                             >
+                <f:selectItem itemLabel="#{msj['sel_acabado']}" itemValue="" />
+                <f:selectItems value="#{productoBean.lstTipoAcabado}" var="tipoAcabado"
+                               itemLabel="#{tipoAcabado.descripcion.toUpperCase()}" itemValue="#{tipoAcabado}"/>
+            </p:selectOneMenu>
+            <p:tooltip for="@next" value="#{label.nuevo} #{label.tipo_acabado.toLowerCase()}" />
+            <p:commandButton id="btnAddTipoAcabado" icon="pi pi-plus" title="#{label.nuevo}" 
+                             process="@form" immediate="true" update=":#{formId}:d_tipoAcabado"
+                             actionListener="#{productoBean.nuevo_tipo_acabado}" />
+        </h:panelGroup>
+        <p:outputLabel for="cboTipoSuela" value="#{label['tipo_suela']}" rendered="#{configuracionBean.configuracion.usarTipoSuela}" />
+        <h:panelGroup rendered="#{configuracionBean.configuracion.usarTipoSuela}" styleClass="ui-inputgroup">
+            <p:selectOneMenu id="cboTipoSuela" value="#{productoBean.producto.idTipoSuela}" converter="tipoSuelaConverter" required="true"
+                             styleClass="actualizar-suela"
+                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                <f:selectItem itemLabel="#{msj['sel_suela']}" itemValue="" />
+                <f:selectItems value="#{productoBean.lstTipoSuela}" var="tipoSuela"
+                               itemLabel="#{tipoSuela.descripcion.toUpperCase()}" itemValue="#{tipoSuela}"/>
+            </p:selectOneMenu>
+            <p:tooltip for="@next" value="#{label.nuevo} #{label.tipo_suela.toLowerCase()}" />
+            <p:commandButton id="btnAddTipoSuela" icon="pi pi-plus" title="#{label.nuevo}"
+                             process="@form" immediate="true" update=":#{formId}:d_tipoSuela"
+                             actionListener="#{productoBean.nueva_suela}" />
+        </h:panelGroup> 
+        <p:outputLabel for="cboLinea" value="#{label['linea']}" />
+        <h:panelGroup styleClass="ui-inputgroup">
+            <p:selectOneMenu id="cboLinea" value="#{productoBean.producto.idLinea}" converter="lineaConverter" required="true"
+                             styleClass="actualizar-linea"
+                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                <f:selectItem itemLabel="#{msj['sel_linea']}" itemValue="" />
+                <f:selectItems value="#{productoBean.lstLinea}" var="linea"
+                               itemLabel="#{linea.descripcion.toUpperCase()}" itemValue="#{linea}"/>
+            </p:selectOneMenu>
+            <p:tooltip for="@next" value="#{label.nuevo} #{label.linea.toLowerCase()}" />
+            <p:commandButton id="btnAddLinea" icon="pi pi-plus" title="#{label.nuevo}" 
+                             process="@form" immediate="true" update=":#{formId}:d_linea"
+                             actionListener="#{productoBean.nueva_linea}" />
+        </h:panelGroup>
+        <h:panelGroup rendered="#{esDialogo}">
+            <p:outputLabel value="#{label['imagen']}" for="giImagen" />
+            <h:panelGroup styleClass="ui-inputgroup" style="align-items: center; gap: 8px;">
+                <h:graphicImage id="giImagen" value="#{productoBean.imageString}" title="#{label['imagen']}" style="height: 50px;" />
+                <p:commandButton id="btnAddImagen" icon="pi pi-image" update=":#{formId}:d_Imagen" oncomplete="PF('popimagen').show();" 
+                                 immediate="true" title="#{label['agregar_editar']}"/>
+            </h:panelGroup>
+        </h:panelGroup>
+    </p:panelGrid>
+    <!-- Acciones Principales -->
+    <div style="width: 100%; text-align: right; margin-top: 10px;">
+        <p:tooltip for="btnGuardarProducto" value="#{label.guardar}" />
+        <p:commandButton id="btnGuardarProducto" icon="pi pi-save" 
+                         update="pnlProducto, :#{formId}:growl_producto"
+                         process="@this pnlProducto" title="#{label.guardar}" action="#{productoBean.guardar}" />
+        <p:spacer width="2" />
+        <p:tooltip for="btnNuevoProducto" value="#{label.nuevo}" />
+        <p:commandButton id="btnNuevoProducto" icon="pi pi-file-o" update=":#{formId}:d_producto" immediate="true"
+                         styleClass="ui-button-help"
+                         title="#{label.nuevo}" action="#{productoBean.nuevo_producto}" 
+                         rendered="#{esDialogo}" />
+    </div>
+    <!-- Gestión Material/Color -->
+    <div style="width: 100%; text-align: left; margin-top: 10px;">
+        <p:tooltip for="btnAddMaterialColor" value="#{label.agregar} #{label.tipo_material.toLowerCase()}/#{label.color.toLowerCase()}" />
+        <p:commandButton id="btnAddMaterialColor" icon="pi pi-plus" title="#{label.agregar} #{label.tipo_material}/#{label.color}"
+                         immediate="true" actionListener="#{productoBean.nuevo_material_color}" oncomplete="PF('popmaterialcolor').show();"
+                         disabled="#{(productoBean.producto.idProducto == null)}"
+                         update=":#{formId}:d_materialColor" />
+        <p:spacer width="3" />
+        <h:outputText value="#{label.agregar_color_tipo_mat_mensaje}" style="font-weight: bold; color: red;"
+                          rendered="#{(productoBean.producto.idProducto != null)}" />
+    </div>
+    <!-- Tabla Materiales y Colores -->
+    <p:dataTable reflow="true" id="dtColorMaterialCons" value="#{productoBean.lstProductoColorTipoMaterial}" var="pcm"
+                 styleClass="subtabla" style="margin-top: 10px;" emptyMessage="#{msj.sin_registros}">
+        <p:column headerText="#{label.color}">
+            <h:outputText value="#{pcm.idColor.nombre.toUpperCase()}" />
+        </p:column>
+        <p:column headerText="#{label.tipo_material}" groupRow="true">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h:outputText value="#{pcm.idTipoMaterial.nombre.toUpperCase()}" />
+                <p:tooltip for="@next" value="#{label.editar}" />
+                <p:commandButton icon="pi pi-file-edit" title="#{label.editar}" actionListener="#{productoBean.editar_material_color(pcm)}"
+                                 styleClass="ui-button-warning" oncomplete="PF('popmaterialcolor').show();" 
+                                 immediate="true" 
+                                 update=":#{formId}:d_materialColor"/>
+            </div>
+        </p:column>
+    </p:dataTable>
+</ui:composition>

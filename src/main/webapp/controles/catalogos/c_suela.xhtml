@@ -1,0 +1,24 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmTipoSuela">
+        <p:growl id="growl_tipoSuela" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlTipoSuela" columns="2">
+            <p:outputLabel for="txtNombreTipoSuela" value="#{label['tipo_suela']}" />
+            <p:inputText id="txtNombreTipoSuela" value="#{tipoSuelaBean.tipoSuela.descripcion}" maxlength="30" required="true" oninput="this.value = this.value.toUpperCase()" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarTipoSuela" icon="pi pi-save" update="frmTipoSuela,growl_tipoSuela "
+                             process="@form"
+                             title="#{label.guardar}" action="#{tipoSuelaBean.guardar}" />
+            <p:spacer width="2" />
+            <p:tooltip for="@next" value="#{label.nuevo}" />
+            <p:commandButton id="btnNuevoTipoSuela" icon="pi pi-file-o" update="frmTipoSuela" immediate="true" rendered="false"
+                             title="#{label.nuevo}" process="@this" action="#{tipoSuelaBean.nuevo_tipoSuela}" /> 
+        </div>
+
+    </h:form>
+</ui:composition>

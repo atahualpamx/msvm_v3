@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <h:head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cliente WebSocket</title>
+    </h:head>
+    <h:body>
+        <h1>Conexión WebSocket</h1>
+        <div id="messages"></div>
+        <input type="text" id="messageInput" placeholder="Escribe un mensaje" />
+        <button onclick="sendMessage()">Enviar Mensaje</button>
+
+        <script>
+            const socket = new WebSocket('ws://localhost:8081/amxsocketprint');
+
+            socket.onopen = function(event) {
+                console.log('Conexión WebSocket establecida');
+                document.getElementById('messages').innerHTML = "Conexión establecida";
+            };
+
+            socket.onmessage = function(event) {
+                const message = event.data;
+                console.log('Mensaje recibido:', message);
+                document.getElementById('messages').innerHTML += "<br/>" + message;
+            };
+
+            socket.onclose = function(event) {
+                console.log('Conexión cerrada');
+            };
+
+            socket.onerror = function(event) {
+                console.error('Error en WebSocket:', event);
+            };
+
+            function sendMessage() {
+                const message = document.getElementById('messageInput').value;
+                socket.send(message);
+                console.log('Mensaje enviado:', message);
+            }
+        </script>
+    </h:body>
+</html>

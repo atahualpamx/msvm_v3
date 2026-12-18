@@ -1,0 +1,197 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <!-- DIÁLOGO PRINCIPAL: LISTADO DE TERMINALES DE PAGO -->
+    <p:dialog id="d_terminales" widgetVar="popterminales" dynamic="true" 
+              position="center" header="Terminales Punto de Venta (#{tiendaBean.tienda.nombre})" 
+              resizable="false" width="80vw" fitViewport="true" modal="true" responsive="true">
+        <p:toolbar style="margin-bottom: 10px;">
+            <p:toolbarGroup>
+                <p:tooltip for="@next" value="#{label.nuevo} terminal" />
+                <p:commandButton id="btnNuevoTermModal" icon="pi pi-plus" 
+                                 actionListener="#{tiendaBean.nueva_terminal}" 
+                                 process="@this"
+                                 update="frmTienda:pnlFormTerminal"
+                                 oncomplete="PF('popFormTerminal').show();"
+                                 styleClass="ui-button-primary" immediate="true" />
+            </p:toolbarGroup>
+        </p:toolbar>
+        <p:dataTable id="dtTerminales" value="#{tiendaBean.lstTerminalesPago}" var="term" 
+                     emptyMessage="#{msj.sin_registros}" reflow="true" styleClass="ui-datatable-striped">
+
+            <p:column headerText="Caja" style="text-align: center;" width="90">
+                <h:outputText value="Caja #{term.idCaja.numeroCaja}" style="font-weight: bold;" />
+            </p:column>
+            <p:column headerText="Proveedor" width="130">
+                <span class="ui-tag ui-tag-info" style="padding: 4px 8px; font-size: 12px;">
+                    <h:outputText value="#{term.proveedor}" />
+                </span>
+            </p:column>
+            <p:column headerText="Terminal">
+                <h:outputText value="#{term.nombreTerminal}" style="font-weight: bold; font-size: 14px;" />
+                <br/>
+                <small style="color: #6c757d;">S/N: <h:outputText value="#{term.deviceId}" /></small>
+            </p:column>
+            <p:column headerText="Modo Operación" style="text-align: center;" width="160">
+                <h:panelGroup id="pnlModoOp">
+                    <h:outputText value="#{not empty term.operatingMode ? term.operatingMode : 'SIN CONSULTAR'}" 
+                                  style="font-weight: bold; color: #{term.operatingMode eq 'PDV' ? '#007bff' : (term.operatingMode eq 'STANDALONE' ? '#28a745' : '#6c757d')}; display: block; margin-bottom: 6px;" />
+
+                    <div style="display: flex; justify-content: center; gap: 4px;">
+                        <p:tooltip for="@next" value="Consultar modo de terminal" />
+                        <p:commandButton icon="pi pi-refresh" title="Consultar Estado MP"
+                                         actionListener="#{tiendaBean.consultarModoTerminal(term)}"
+                                         update="pnlModoOp, frmTienda:growl_tienda"
+                                         immediate="true" process="@this"
+                                         styleClass="ui-button-secondary"
+                                         rendered="#{term.proveedor eq 'MERCADO_PAGO'}" />
+                        <p:tooltip for="@next" value="Cambiar a PDV" />
+                        <p:commandButton icon="pi pi-desktop" title="Cambiar a PDV"
+                                         actionListener="#{tiendaBean.cambiarModoTerminal(term, 'PDV')}"
+                                         update="pnlModoOp, frmTienda:growl_tienda"
+                                         immediate="true" process="@this"
+                                         styleClass="ui-button-info"
+                                         rendered="#{term.proveedor eq 'MERCADO_PAGO' and term.operatingMode ne 'PDV'}" />
+                        <p:tooltip for="@next" value="Cambiar a STANDALONE" />
+                        <p:commandButton icon="pi pi-mobile" title="Cambiar a STANDALONE"
+                                         actionListener="#{tiendaBean.cambiarModoTerminal(term, 'STANDALONE')}"
+                                         update="pnlModoOp, frmTienda:growl_tienda"
+                                         immediate="true" process="@this"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{term.proveedor eq 'MERCADO_PAGO' and term.operatingMode ne 'STANDALONE'}" />
+                    </div>
+                </h:panelGroup>
+            </p:column>
+            <p:column headerText="Entorno" style="text-align: center;" width="100">
+                <h:outputText value="#{term.esSandbox ? 'Sandbox' : 'Producción'}" 
+                              style="font-weight: bold; color: #{term.esSandbox ? '#fd7e14' : '#198754'};" />
+            </p:column>
+            <p:column headerText="Acciones" style="text-align: center;" width="100">
+                <p:tooltip for="@next" value="#{label.editar}" />
+                <p:commandButton icon="pi pi-pencil" title="#{label.editar}" immediate="true" 
+                                 actionListener="#{tiendaBean.editar_terminal(term)}" 
+                                 process="@this"
+                                 update="frmTienda:pnlFormTerminal"
+                                 oncomplete="PF('popFormTerminal').show();"
+                                 styleClass="ui-button-warning" />
+                <p:spacer width="2" />
+                <p:tooltip for="@next" value="#{label.borrar}" />
+                <p:commandButton icon="pi pi-trash" title="#{label.borrar}" immediate="true" 
+                                 actionListener="#{tiendaBean.borrar_terminal(term)}" 
+                                 update="dtTerminales, frmTienda:growl_tienda"
+                                 styleClass="ui-button-danger">
+                    <p:confirm header="Confirmar" message="¿Desea eliminar esta terminal?" icon="pi pi-exclamation-triangle" />
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+    </p:dialog>
+
+    <!-- DIÁLOGO SECUNDARIO: FORMULARIO CREAR / EDITAR TERMINAL -->
+    <p:dialog id="d_form_terminal" widgetVar="popFormTerminal" header="Configuración de Terminal" 
+              modal="true" responsive="true" width="55vw" resizable="false" position="center" fitViewport="true"
+              closeOnEscape="true">                    
+        <h:panelGroup id="pnlFormTerminal" layout="block">
+            <div class="ui-fluid p-formgrid p-grid" id="pnlTerminal">    
+                <!-- Access Token -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="txtAccessToken" value="Access Token" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <div class="ui-inputgroup">
+                        <p:password id="txtAccessToken" value="#{tiendaBean.configuracionTerminalPago.accessToken}" 
+                                    toggleMask="true" maxlength="255" required="true" redisplay="true" />
+                        <p:spacer width="2" />
+                        <p:commandButton icon="pi pi-sync" title="Obtener Store ID y Dispositivos de MP"
+                                         actionListener="#{tiendaBean.obtenerDatosMercadoPago}"
+                                         update="txtStoreId, txtDeviceId, frmTienda:growl_tienda"
+                                         process="@this txtAccessToken" styleClass="ui-button-info" />
+                    </div>
+                </div>
+                <!-- Public Key -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="txtPublicKey" value="Public Key (Opcional)" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:inputText id="txtPublicKey" value="#{tiendaBean.configuracionTerminalPago.publicKey}" maxlength="255" />
+                </div>
+                <!-- Store Id -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="txtStoreId" value="Store Id" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:inputText id="txtStoreId" value="#{tiendaBean.configuracionTerminalPago.storeId}" maxlength="100" />
+                </div>
+                <!-- Caja -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="cmbCajaTerminal" value="#{label['caja']}" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:selectOneMenu id="cmbCajaTerminal" value="#{tiendaBean.configuracionTerminalPago.idCaja}" 
+                                     required="true" converter="cajaConverter" style="width: 100%;">
+                        <f:selectItem itemLabel="#{label.seleccionar}" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{cajaBean.lstCaja}" var="c" 
+                                       itemLabel="Caja #{c.numeroCaja} (#{c.idTipoCaja.nombre})" itemValue="#{c}" />
+                    </p:selectOneMenu>
+                </div>
+                <!-- Proveedor -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="cmbProveedor" value="Proveedor" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:selectOneMenu id="cmbProveedor" value="#{tiendaBean.configuracionTerminalPago.proveedor}" required="true" style="width: 100%;">
+                        <f:selectItem itemLabel="Mercado Pago Point" itemValue="MERCADO_PAGO" />
+                        <f:selectItem itemLabel="Clip" itemValue="CLIP" />
+                        <f:selectItem itemLabel="Stripe Terminal" itemValue="STRIPE" />
+                        <f:selectItem itemLabel="PayPal Zettle" itemValue="ZETTLE" />
+                    </p:selectOneMenu>
+                </div>
+                <!-- Nombre Terminal -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="txtNombreTerminal" value="Nombre Terminal" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:inputText id="txtNombreTerminal" value="#{tiendaBean.configuracionTerminalPago.nombreTerminal}" 
+                                 maxlength="100" required="true" placeholder="Ej: Point Smart Caja 1" />
+                </div>
+                <!-- Device ID -->
+                <div class="p-field p-col-12 p-md-6" style="margin-bottom: 10px;">
+                    <p:outputLabel for="txtDeviceId" value="Device ID (S/N)" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                    <p:inputText id="txtDeviceId" value="#{tiendaBean.configuracionTerminalPago.deviceId}" 
+                                 maxlength="100" required="true" placeholder="PAX_A920_SN_12345" />
+                </div>
+                <!-- Contenedor en fila única con Flexbox -->
+                <div class="p-col-12" style="display: flex; gap: 15px; margin-bottom: 10px;">
+                    <!-- Modo Sandbox -->
+                    <div style="flex: 1;">
+                        <p:outputLabel for="chkSandbox" value="Modo Sandbox" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                        <p:selectBooleanButton id="chkSandbox" value="#{tiendaBean.configuracionTerminalPago.esSandbox}" 
+                                               onLabel="#{label.si}" offLabel="#{label.no}" style="width: 100%;" />
+                    </div>
+                    <!-- Imprimir Voucher -->
+                    <div style="flex: 1;">
+                        <p:outputLabel for="chkImprimeV" value="Imprimir voucher" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                        <p:selectBooleanButton id="chkImprimeV" value="#{tiendaBean.configuracionTerminalPago.imprimeVoucher}" 
+                                               onLabel="#{label.si}" offLabel="#{label.no}" style="width: 100%;" />
+                    </div>
+                    <!-- Estatus -->
+                    <div style="flex: 1;">
+                        <p:outputLabel for="chkActivoTerm" value="Estatus" style="font-weight: bold; display: block; margin-bottom: 4px;" />
+                        <p:selectBooleanButton id="chkActivoTerm" value="#{tiendaBean.configuracionTerminalPago.activo}" 
+                                               onLabel="Activa" offLabel="Inactiva" style="width: 100%;" />
+                    </div>
+                </div>
+            </div>
+        </h:panelGroup>
+        <f:facet name="footer">
+            <div class="p-d-flex p-jc-end p-ai-center" style="gap: 0.5rem;">
+                <p:tooltip for="btnGuardarTerm" value="#{label.guardar}" />
+                <p:commandButton id="btnGuardarTerm" 
+                                 icon="pi pi-save" 
+                                 actionListener="#{tiendaBean.guardar_terminal}" 
+                                 update="pnlFormTerminal, frmTienda:dtTerminales, frmTienda:growl_tienda" 
+                                 process="@this pnlFormTerminal" 
+                                 value="#{label.guardar}"
+                                 oncomplete="if (!args.validationFailed) PF('popFormTerminal').hide();"
+                                 styleClass="ui-button-primary" />
+
+                <p:tooltip for="btnCancelarTerm" value="#{label.cancelar}" />
+                <p:commandButton id="btnCancelarTerm"
+                                 icon="pi pi-times" 
+                                 value="#{label.cancelar}"
+                                 onclick="PF('popFormTerminal').hide();" 
+                                 type="button" 
+                                 styleClass="ui-button-secondary" />
+            </div>
+        </f:facet>
+    </p:dialog>
+</ui:composition>

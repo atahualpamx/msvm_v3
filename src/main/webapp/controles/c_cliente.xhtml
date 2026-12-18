@@ -1,0 +1,72 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmPersona">
+        <p:growl id="growl" showDetail="false" sticky="false" />
+        <h:outputText value="#{label.generales_empresa}" />
+        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtRfc" value="R.F.C." />
+            <p:inputText id="txtRfc" value="#{personaBean.persona.rfc}"  required="false" maxlength="15" converter="toUpperCaseConverter" oninput="this.value = this.value.toUpperCase()" >
+            </p:inputText>
+            <p:outputLabel for="txtNombre" value="#{label['nombre']}" />
+            <p:inputText id="txtNombre" value="#{personaBean.persona.nombre}"  required="true" converter="toUpperCaseConverter" oninput="this.value = this.value.toUpperCase()" >
+            </p:inputText>
+            <p:outputLabel for="txtPrimerApellido" value="#{label['p_ap']}" />
+            <p:inputText id="txtPrimerApellido" value="#{personaBean.persona.primerApellido}" required="true" converter="toUpperCaseConverter" oninput="this.value = this.value.toUpperCase()" >
+
+            </p:inputText>
+            <p:outputLabel for="txtSegundoApellido" value="#{label['s_ap']}" />
+            <p:inputText id="txtSegundoApellido" value="#{personaBean.persona.segundoApellido}" required="false" converter="toUpperCaseConverter" oninput="this.value = this.value.toUpperCase()" >
+
+            </p:inputText>
+            <p:outputLabel for="cboPais" value="#{label['pais']}" />
+            <p:selectOneMenu id="cboPais" value="#{personaBean.pais}" converter="paisConverter"
+                             filter="true" filterMatchMode="contains" filterNormalize="true"
+                             style="width: 200px;" required="true"> 
+                <p:ajax event="change" listener="#{personaBean.cambioPais}" update="cboEstado" />
+                <f:selectItem itemLabel="#{msj['sel_pais']}" itemValue="" />
+                <f:selectItems value="#{personaBean.lstPais}" var="pais"
+                               itemLabel="#{pais.nombre.toUpperCase()}"
+                               itemValue="#{pais}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="cboEstado" value="#{label['estado']}" />
+            <p:selectOneMenu id="cboEstado" value="#{personaBean.estado}" converter="estadoConverter" 
+                             filter="true" filterMatchMode="contains" filterNormalize="true"
+                             style="width: 200px;" required="true">
+                <p:ajax event="change" listener="#{personaBean.cambioEstado}" update="cboCiudad" />
+                <f:selectItem itemLabel="#{msj['sel_estado']}" itemValue="" />
+                <f:selectItems value="#{personaBean.lstEstado}" var="estado"
+                               itemLabel="#{estado.nombre.toUpperCase()}"
+                               itemValue="#{estado}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="cboCiudad" value="#{label['ciudad']}" />
+            <p:selectOneMenu id="cboCiudad" value="#{personaBean.persona.idCiudadNacimiento}" converter="ciudadConverter" required="true"
+                             filter="true" filterMatchMode="contains" filterNormalize="true"
+                             style="width: 200px;">
+                <f:selectItem itemLabel="#{msj['sel_ciudad']}" itemValue="" />
+                <f:selectItems value="#{personaBean.lstCiudad}" var="ciudad"
+                               itemLabel="#{ciudad.nombre.toUpperCase()}"
+                               itemValue="#{ciudad}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="txtFechaNacimiento" value="#{label['f_nac']}" />
+            <p:datePicker id="txtFechaNacimiento" value="#{personaBean.persona.fechaNacimiento}" showIcon="true"
+                          locale="es" pattern="dd/MM/yyyy" required="false"/>
+            <p:message for="txtFechaNacimiento" showDetail="false"/>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnAddContacto" title="#{label['agregar_editar']} #{label['contacto']}" icon="pi pi-id-card" process="@form" 
+                             update="frmPersona" action="#{personaBean.agregarContacto}" rendered="#{personaBean.persona.idPersona != null}" />
+            <p:spacer width="3" />
+            <p:commandButton id="btnGuardarPersona" title="#{label.guardar}" icon="pi pi-save" process="@form" update="frmPersona" action="#{personaBean.guardar_cliente}" />
+        </div>
+        <p:dialog id="d_contacto_" widgetVar="popcontacto" dynamic="true" position="center" header="#{label['contacto']}" resizable="false">
+            <p:ajax event="close" update="frmPersona" />
+            <f:facet name="head">
+                <h:outputText value="#{label['contacto']}" />
+            </f:facet>
+            <ui:include src="/controles/c_contacto.xhtml" />
+        </p:dialog>
+    </h:form>
+</ui:composition>

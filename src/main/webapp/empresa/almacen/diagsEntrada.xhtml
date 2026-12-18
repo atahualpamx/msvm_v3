@@ -1,0 +1,296 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_Entrada" widgetVar="popentrada" dynamic="true" resizable="false" header="#{label.entrada_prod} #{entradaBean.codigoEntrada}" closeOnEscape="true"
+              position="top" width="95vw" height="95vh" fitViewport="true" responsive="true" modal="true" 
+              showEffect="blind" hideEffect="blind" onShow="PF('popentrada').initPosition()" >
+        <p:ajax event="close" update="dtEntradaProducto" listener="#{entradaBean.cargar_entradas}" />
+        <p:tabView id="tabEntrada" dynamic="true" activeIndex="#{entradaBean.tabIndex}" >
+            <p:tab id="tFactura" title="#{label.factura}" >
+                <ui:include src="factura.xhtml" />
+            </p:tab>
+            <p:tab id="tProductos" title="#{label.entrada_prod}" disabled="#{entradaBean.entrada.idEntrada == null}" >
+                <ui:include src="producto_almacen.xhtml" />
+            </p:tab>
+        </p:tabView>
+    </p:dialog>
+    <p:dialog id="d_preview" widgetVar="poppreview" position="center" closeOnEscape="true" dynamic="true" appendTo="@(body)" 
+               width="50vw" height="50vh" fitViewport="true" responsive="true" modal="true"
+              showEffect="blind" hideEffect="explode" resizable="true">
+        <p:ajax event="close" listener="#{entradaBean.borrar_archivo_temporal}" />
+        <p:media width="900" height="500" value="tmp/#{entradaBean.tmpFile}" rendered="#{entradaBean.tmpFile.contains('.pdf')}"  />
+        <p:graphicImage width="600" value="tmp/#{entradaBean.tmpFile}" cache="false" rendered="#{!entradaBean.tmpFile.contains('.pdf')}"/>
+    </p:dialog>
+    <p:dialog id="d_barcode" widgetVar="poppbarcode" position="center" dynamic="true" resizable="false"
+              width="25vw" height="50px" fitViewport="true" responsive="true" modal="true"
+              header="#{label.descargar_imprimir} #{label.codigo_barras}" showEffect="blind" hideEffect="explode">
+        <p:ajax event="close" listener="#{codigoBarrasBean.borrar_archivo_temporal}" />
+        <div style="width:100%; text-align: center;">
+            <p:tooltip for="@next" value="#{label.descargar}" />
+            <p:commandButton ajax="false" icon="pi pi-download" update="@form" immediate="true"         
+                             onclick="PF('poppbarcode').hide();"
+                             onkeypress="if (event.keyCode == 13) {return false;}" title="#{label.descargar}">
+                <p:fileDownload value="#{codigoBarrasBean.fileTxt}"  />
+            </p:commandButton>
+            <p:spacer width="3" />
+            <p:tooltip for="@next" value="#{label.imprimir_codigo}" />
+            <p:commandButton id="btnPrintCodes" actionListener="#{codigoBarrasBean.imprimir_etiquetas}"
+                             icon="pi pi-print" title="#{label.imprimir_codigo}" immediate="true" onkeypress="if (event.keyCode == 13) {
+                                                     return false; }"/>
+        </div>
+        <p:media id="medBarCode" cache="false" width="900" height="500" value="#{codigoBarrasBean.archivoPdf}" player="pdf" rendered="false"/>
+    </p:dialog>    
+    <p:dialog id="d_producto_b" widgetVar="popproductob" header="#{label.generar_codigo}" dynamic="true" closable="true"
+              width="99vw" fitViewport="true" responsive="true" modal="true" 
+              blockScroll="true" showEffect="blind" closeOnEscape="true" position="top" resizable="false" >
+        <p:messages id="msj_prod" showDetail="true" closable="true" />
+        <p:ajax event="close" update="dtProducto" listener="#{codigoBarrasBean.limpiarTablaProductos}" />
+        <p:panel style="width: 100%; vertical-align: middle;">
+            <p:panelGrid id="pnlBusqueda" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <h:panelGroup>
+                    <p:outputLabel for="cboBusqMarca" value="#{label.marca}: " />
+                    <br/>
+                    <p:selectOneMenu id="cboBusqMarca" value="#{codigoBarrasBean.marca}" converter="marcaConverter" required="false"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true">
+                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                        <f:selectItems value="#{codigoBarrasBean.lstMarca}" var="marca"
+                                       itemLabel="#{marca.nombre.toUpperCase()}"
+                                       itemValue="#{marca}"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel for="txtBusqModelo" value="#{label.clave}: " />
+                    <br/>
+                    <p:inputText id="txtBusqModelo" value="#{codigoBarrasBean.modelo}" onkeypress="if (event.keyCode == 13) {return false;}">
+                    </p:inputText>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel for="cboBusqLinea" value="#{label.linea}: " />
+                    <br/>
+                    <p:selectOneMenu id="cboBusqLinea" value="#{codigoBarrasBean.linea}" converter="lineaConverter" required="false"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true">
+                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                        <f:selectItems value="#{codigoBarrasBean.lstLinea}" var="linea"
+                                       itemLabel="#{linea.descripcion.toUpperCase()}"
+                                       itemValue="#{linea}"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>                    
+                <h:panelGroup>
+                    <br/>
+                    <p:selectBooleanCheckbox id="chkOtrasTiendas" itemLabel="#{label.ver_otras_tiendas}" value="#{codigoBarrasBean.verOtrasTiendas}" />
+                    <p:spacer width="3" />
+                    <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" onkeypress="if (event.keyCode == 13) {
+                                            return false; }"
+                                 immediate="false" update="dtProducto,msj_prod" 
+                                 process="@this pnlBusqueda"
+                                 actionListener="#{codigoBarrasBean.cargar_producto_almacen}" />          
+                </h:panelGroup>                               
+            </p:panelGrid>
+        </p:panel>
+        <p:dataTable id="dtProducto" var="prod" value="#{codigoBarrasBean.lazyModelProducto}" paginator="true" widgetVar="wvprod"
+                     scrollable="true" scrollHeight="300" rows="10" rowsPerPageTemplate="10,30,50" lazy="true"
+                     rowIndexVar="rowIndex" rowKey="#{prod.idAlmacenProducto}" emptyMessage="#{msj.sin_registros}">
+            <p:column headerText="#{label.tienda}" style="text-align: center;" >
+                <h:outputText value="#{prod.idAlmacen.idTienda.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.marca}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.precio}">
+                <h:outputText value="#{productoBean.mostrarPrecio(prod.idProductoColorTipoMaterial.idProducto)}" escape="false" />
+            </p:column>
+            <p:column headerText="#{label.tipo_talla}" style="text-align: center;" rendered="false">
+                <h:outputText value="#{prod.idTalla.idTipoTalla.descripcion}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;">
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;" >
+                <h:outputText value="#{prod.idTalla.mex}" id="tallaMexOutput"/>
+                <p:tooltip for="tallaMexOutput" value="USA: #{prod.idTalla.usa} | EUR: #{prod.idTalla.eur}" />
+            </p:column>
+            <p:column headerText="#{label.existencia_actual}" rendered="false"
+                      style="text-align: center; font-weight: bold;">
+                <h:outputText value="#{prod.existencia}" style="#{(prod.existencia le 0?'color:red;':'color:blue;')}"/>
+            </p:column>
+            <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                <p:inputNumber id="inputCantidad_#{prod.idAlmacenProducto}" 
+                               value="#{codigoBarrasBean.cantidadesSeleccionadasParaImprimir[prod.idAlmacenProducto]}" 
+                               decimalPlaces="0" size="4" thousandSeparator="" decimalSeparator="" minValue="0"
+                               onkeypress="if (event.keyCode == 13) { return false; }" >
+                    <f:attribute name="currentAlmacenProducto" value="#{prod}" /> 
+                    <p:ajax event="change" listener="#{codigoBarrasBean.agregar_seleccionado}" process="@this" />
+                </p:inputNumber>
+            </p:column>
+            <f:facet name="footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 5px;">
+                    <h:panelGroup>
+                        <p:commandButton ajax="false" icon="pi pi-download" value="#{label.descargar}" rendered="false"
+                                         actionListener="#{codigoBarrasBean.generarPdfParaProductos}" >
+                            <p:fileDownload value="#{codigoBarrasBean.fileTxt}" />
+                        </p:commandButton>
+                        <p:spacer width="10" />
+                        <p:commandButton icon="pi pi-print" value="#{label.imprimir_codigo}"
+                                         process="@this" immediate="true"
+                                         actionListener="#{codigoBarrasBean.imprimir_etiquetas}" 
+                                         styleClass="ui-button-success" />
+                    </h:panelGroup>
+                </div>
+            </f:facet>
+        </p:dataTable>
+
+    </p:dialog>   
+    <!-- Almacén -->    
+    <p:dialog id="d_almacen" widgetVar="popalmacen" dynamic="true" position="center" header="#{label['almacen']}" resizable="false"
+              width="70vw" fitViewport="true" modal="true" responsive="true">
+        <p:ajax event="close" listener="#{entradaBean.cargar_almacenes}" />
+        <p:panelGrid id="pnlAlmacen" columns="3">
+            <p:outputLabel for="txtNombreAlmacen" value="#{label['almacen']}" />
+            <p:inputText id="txtNombreAlmacen" value="#{almacenBean.almacen.nombre}" 
+                         maxlength="50" required="true"/>
+            <p:message for="txtNombreAlmacen" display="icon" />
+            <p:outputLabel for="txtUbicacion" value="#{label['ub_almacen']}" />
+            <p:inputText id="txtUbicacion" value="#{almacenBean.almacen.ubicacion}" required="true" />
+            <p:message for="txtUbicacion" display="icon" />
+            <p:outputLabel for="cboTiendaAlm" value="#{label['tienda']}" />
+            <p:selectOneMenu id="cboTiendaAlm" value="#{almacenBean.almacen.idTienda}" converter="tiendaConverter" required="true"
+                             style="width: 200px;">
+                <p:ajax event="change" listener="#{almacenBean.cambioTienda}" update="cboEmpleado" />
+                <f:selectItem itemLabel="#{msj['sel_tienda']}" itemValue="" />
+                <f:selectItems value="#{almacenBean.lstTienda}" var="tienda"
+                               itemLabel="#{tienda.nombre.toUpperCase()}"
+                               itemValue="#{tienda}"/>
+            </p:selectOneMenu>
+            <p:message for="cboTiendaAlm" display="icon" />
+            <p:outputLabel for="cboEmpleado" value="#{label['emp_encargado']}" />
+            <p:selectOneMenu id="cboEmpleado" value="#{almacenBean.almacen.idEmpleado}" converter="empleadoConverter" required="false"
+                             style="width: 200px;">
+                <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />
+                <f:selectItems value="#{almacenBean.lstEmpleado}" var="empleado"
+                               itemLabel="#{empleado.idPersona.primerApellido.toUpperCase()} 
+                               #{empleado.idPersona.segundoApellido.toUpperCase()} 
+                               #{empleado.idPersona.nombre.toUpperCase()}"
+                               itemValue="#{empleado}"/>
+            </p:selectOneMenu>
+            <p:message for="cboEmpleado" display="icon" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarAlmacen" icon="pi pi-save" update="pnlAlmacen,frmEntradaProducto:growl_entradaProducto"
+                             process="@this pnlAlmacen" onkeypress="if (event.keyCode == 13) {
+                                             return false; }"
+                             title="#{label.guardar}" action="#{almacenBean.guardar}" />
+        </div>
+    </p:dialog>
+    <!-- tienda -->    
+    <p:dialog id="d_tienda" widgetVar="poptienda" dynamic="true" position="center" header="#{label['tienda']}" resizable="false"
+              width="28vw" fitViewport="true" modal="true" responsive="true">
+        <p:ajax event="close" listener="#{entradaBean.cargar_tiendas}"/>
+        <p:panelGrid id="pnlTienda" columns="3">
+            <p:outputLabel for="txtNombreTienda" value="#{label['nombre_tienda']}" />
+            <p:inputText id="txtNombreTienda" value="#{tiendaBean.tienda.nombre}" 
+                         maxlength="50" required="true"/>
+            <p:message for="txtNombreTienda" display="icon" />
+            <p:outputLabel for="txtNumeroTienda" value="#{label['numero_tienda']}" />
+            <p:inputNumber id="txtNumeroTienda" value="#{tiendaBean.tienda.numeroTienda}" required="true" decimalPlaces="0" thousandSeparator=""/>
+            <p:message for="txtNumeroTienda" display="icon" />
+
+            <h:outputLabel for="txtContacto" value="#{label.contacto}" />
+            <h:outputText id="txtContacto" value="#{contactoBean.obtenerContacto(tiendaBean.tienda)}" escape="false" />
+            <p:commandButton id="btnAddContacto" title="#{label['agregar_editar']} #{label['contacto']}" icon="pi pi-id-card" process="pnlTienda" 
+                             onkeypress="if (event.keyCode == 13) {
+                                                 return false; }"
+                             update="d_contacto_" action="#{tiendaBean.agregarContacto}" rendered="#{tiendaBean.tienda.idTienda != null}" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarTienda" icon="pi pi-save" update="pnlTienda,frmEntradaProducto:growl_entradaProducto"
+                             onkeypress="if (event.keyCode == 13) {
+                                             return false; }"
+                             process="@this pnlTienda" title="#{label.guardar}" action="#{tiendaBean.guardar}" />
+        </div>                                      
+    </p:dialog>
+    <!-- Contacto -->    
+    <p:dialog id="d_contacto_" widgetVar="popcontacto" appendTo="@(body)" dynamic="true" position="center" header="#{label['contacto']}" resizable="false"
+              width="28vw" fitViewport="true" modal="true" responsive="true">
+        <p:ajax event="close" update="d_tienda" oncomplete="PF('poptienda').show();"/>
+        <f:facet name="head">
+            <h:outputText value="#{label['contacto']}" />
+        </f:facet>
+        <ui:include src="/controles/c_contacto.xhtml" />
+    </p:dialog>
+    <!-- Proveedor -->
+    <p:dialog id="d_proveedor" widgetVar="popproveedor" dynamic="true" position="center" header="#{label['proveedor']}"
+              width="40vw" fitViewport="true" modal="true" responsive="true"
+              resizable="false">
+        <p:ajax event="close" listener="#{entradaBean.cargar_proveedor_post_cerrar}" 
+                update="frmEntradaProducto:tabEntrada:tvEntrada:cboProveedor" />
+        <p:panelGrid id="pnlProveedor" columns="2">
+            <p:outputLabel for="txtNombreProveedor" value="#{label['proveedor']}" />
+            <p:inputText id="txtNombreProveedor" value="#{proveedorBean.proveedor.nombre}" 
+                         maxlength="50" required="true">
+            </p:inputText>
+
+            <p:outputLabel for="txtRfcProveedor" value="#{label['rfc']}" />
+            <p:inputText id="txtRfcProveedor" value="#{proveedorBean.proveedor.rfc}" 
+                         maxlength="15" required="false">
+            </p:inputText>
+
+            <p:outputLabel for="txtRazonSocial" value="#{label['razon_social']}" />
+            <p:inputText id="txtRazonSocial" value="#{proveedorBean.proveedor.razonSocial}" 
+                         maxlength="100" required="false">
+            </p:inputText>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarProveedor" icon="pi pi-save" update="pnlProveedor,frmEntradaProducto:growl_entradaProducto"
+                             onkeypress="if (event.keyCode == 13) {
+                                           return false; }"
+                             process="@this pnlProveedor" title="#{label.guardar}" actionListener="#{proveedorBean.guardar}" />
+        </div>                                       
+    </p:dialog>
+    
+    <!-- Abono -->
+    <p:dialog id="d_abono" widgetVar="popabono" header="#{label.abono}" modal="true" dynamic="true" fitViewport="true" width="40vw">
+        <p:ajax event="close" update="frmEntradaProducto:tabEntrada:tvEntrada:dtAbonos" />
+        <p:panelGrid id="pgAbono" columns="2" layout="grid">
+            <p:outputLabel for="calFechaAbono" value="#{label.fecha_pago}" />
+            <p:datePicker id="calFechaAbono" value="#{entradaBean.entradaAbono.fechaPago}" showIcon="true"
+                          maxdate="#{entradaBean.fechaActual}" readonlyInput="true"
+                          locale="es" pattern="dd/MM/yyyy" required="true">
+            </p:datePicker>     
+            
+            <p:outputLabel for="cboFormaPagoAbono" value="#{label.forma_pago}" />
+            <p:selectOneMenu id="cboFormaPagoAbono" value="#{entradaBean.entradaAbono.idFormaPago}" converter="formaPagoConverter" required="true"
+                             filter="true" filterMatchMode="contains" filterNormalize="true">
+                <f:selectItem itemLabel="#{msj['sel_formaPago']}" itemValue="" />
+                <f:selectItems value="#{entradaBean.lstFormaPago}" var="formaPago"
+                               itemLabel="#{formaPago.descripcion.toUpperCase()}"
+                               itemValue="#{formaPago}"/>
+            </p:selectOneMenu>
+            
+            <p:outputLabel for="txtMontoAbono" value="#{label.monto}" />
+            <p:inputNumber id="txtMontoAbono" value="#{entradaBean.entradaAbono.monto}" symbol="$" symbolPosition="p" required="true" decimalPlaces="2" decimalSeparator="." thousandSeparator="," />
+            
+            <p:outputLabel for="txtReferenciabono" value="#{label.referencia}" />
+            <p:inputText id="txtReferenciabono" value="#{entradaBean.entradaAbono.referencia}" required="true" />
+            
+            <p:outputLabel for="txtObserAbono" value="#{label.observaciones}" />
+            <p:inputText id="txtObserAbono" value="#{entradaBean.entradaAbono.observaciones}" maxlength="100" />
+            
+            <p:spacer />
+            <h:panelGroup>
+                <div style="width: 100%; text-align: right;">
+                    <p:commandButton id="btnGuardarAbono" icon="pi pi-save" title="#{label.guardar}"
+                                     process="@this pgAbono"
+                                     update="pgAbono growl_entradaProducto" actionListener="#{entradaBean.guardar_abono}" />
+                </div>
+            </h:panelGroup>
+        </p:panelGrid>
+    </p:dialog>
+</ui:composition>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:o="http://omnifaces.org/ui"
+      xmlns:p="http://primefaces.org/ui">
+    <f:view locale="#{configuracionBean.locale}">
+        <h:head>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+            <title><h:outputText value="MSVM - #{menuBean.usuario.idEmpresa.razonSocial}" /></title>  
+            <link rel="shortcut icon" href="#{resource['favicon.ico']}" />
+            <h:outputStylesheet name="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;display=swap" />
+            <h:outputStylesheet name="css/amxstyle.css"/>
+            <h:outputStylesheet name="css/responsive.css"/>
+            <h:outputScript name="js/sweetalert2@11.js" />
+        </h:head>    
+        <h:body>
+            <h:outputScript name="js/atahualpamx.js" />        
+            <p:ajaxStatus onstart="PF('statusDialog').show()" onsuccess="PF('statusDialog').hide()" />
+            <p:dialog widgetVar="statusDialog" modal="true" draggable="false" closable="false" resizable="false" showHeader="false" styleClass="transparent-dialog">
+                <div style="display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+                    <i class="pi pi-spin pi-spinner loading-icon" style="font-size: 2.5rem !important;" aria-hidden="true"></i>
+                </div>
+            </p:dialog>
+            <div class="container">
+                <!-- TOP -->
+                <h:form prependId="false">
+                    <p:notificationBar position="top" effect="slide" effectSpeed="slow" styleClass="amx-notification-bar" widgetVar="bar">
+                        <div class="amx-notification-content">
+                            <div class="amx-notification-message">
+                                <i class="pi pi-bell notification-icon"></i>
+                                <h:outputText id="txtpushmessage" value="" styleClass="notification-text" />
+                            </div>
+
+                            <div class="amx-notification-actions">
+                                <p:commandButton value="#{label.ver_transferencia}"
+                                                 icon="pi pi-eye"
+                                                 action="TRANSFERENCIA"
+                                                 immediate="true"
+                                                 styleClass="p-button-sm p-mr-2" rendered="false"/>
+                                <p:spacer width="3" />
+                                <p:commandButton value="#{label.cerrar}"
+                                                 icon="pi pi-times"
+                                                 onclick="PF('bar').hide()"
+                                                 type="button"
+                                                 styleClass="p-button-sm p-button-secondary" />
+                            </div>
+                        </div>
+                    </p:notificationBar>
+                    <o:socket channel="mychannel" onmessage="socketListener" scope="session" user="#{pushBean.tienda != null ? pushBean.tienda.idTienda : null}" />
+                    <p:remoteCommand name="fnMandarMensaje" actionListener="#{pushBean.mandaMensaje()}" />     
+                    <p:remoteCommand name="updateNotificationCount" actionListener="#{mensajeContactoBean.contarMensajes()}" update="frmMenu:bNotificaciones" />
+                    <p:remoteCommand name="updatePedidosCount" actionListener="#{pedidosEnLineaBean.contarPedidos()}" update="frmMenu:bshopping" />
+                    <!-- RemoteCommand para sincronizar el conteo de inventario crítico -->
+                    <p:remoteCommand name="updateStockCriticoCount" actionListener="#{dashboardBean.contarProductosCriticos()}" update="frmMenu:bStockCritico" />
+                </h:form>
+
+                <ui:insert name="top" class="top">
+                    <h:form id="frmMenu">
+                        <p:growl id="growl_password" showDetail="true" sticky="false" />
+                        <p:menubar id="menPermisos" model="#{menuBean.model}" autoDisplay="false" styleClass="menu desktop-menu">
+                            <f:facet name="start">
+                               
+                            </f:facet>
+                            <f:facet name="end">
+                                <p:selectOneMenu id="cboEmpresaAdmin" value="#{menuBean.usuario.idEmpresa}" converter="empresaConverter" required="false"
+                                                 rendered="#{menuBean.usuario.super1}" immediate="true" style="width: 200px;">
+                                    <p:ajax event="change" listener="#{menuBean.cambiar_empresa}" />
+                                    <f:selectItem itemLabel="-Seleccione empresa-" itemValue="" />
+                                    <f:selectItems value="#{menuBean.lstEmpresas}" var="emp"
+                                                   itemLabel="#{emp.razonSocial.toUpperCase()}" itemValue="#{emp}"/>
+                                </p:selectOneMenu>
+                                <p:spacer width="10" />
+
+                                <!-- NUEVO: Botón e Insignia de Stock Crítico -->
+                                <p:tooltip for="bStockCritico" value="Alertas de Inventario Crítico" />
+                                <p:badge id="bStockCritico" value="#{dashboardBean.totalProductosCriticos}" severity="warning" styleClass="menu-badge-container">
+                                    <p:commandButton icon="pi pi-exclamation-triangle" 
+                                                     actionListener="#{dashboardBean.consultarProductosCriticos()}" 
+                                                     update="d_stock_critico" 
+                                                     oncomplete="PF('popStockCritico').show()" 
+                                                     styleClass="rounded-button ui-button-help"/>
+                                </p:badge>
+                                <p:spacer width="10" />
+
+                                <p:tooltip for="bNotificaciones" value="#{label.mensajes}" />
+                                <p:badge id="bNotificaciones" value="#{mensajeContactoBean.numMensajes}" severity="danger" styleClass="menu-badge-container">
+                                    <p:commandButton icon="pi pi-bell" action="NOTIFICACIONES" styleClass="rounded-button ui-button-success"/>
+                                </p:badge>
+                                <p:spacer width="10" />
+
+                                <p:tooltip for="bshopping" value="#{label.pedidos_on_line}" />
+                                <p:badge id="bshopping" value="#{pedidosEnLineaBean.numPedidos}" severity="danger" styleClass="menu-badge-container">
+                                    <p:commandButton icon="pi pi-shopping-cart" action="ONLINE" styleClass="rounded-button ui-button-warning"/>
+                                </p:badge>
+                                <p:spacer width="10" />
+
+                                <p:menuButton icon="pi pi-user" title="#{label.usuario}" value="#{menuBean.usuario.nombreUsuario.toUpperCase()}" >
+                                    <p:menuitem value="Descargar cliente de impresión" icon="pi pi-download" url="/files/amxpos_print.rar" target="_blank" />
+                                    <p:menuitem value="Descargar app (Android)" icon="pi pi-download" url="/files/amxshop-v1.apk" target="_blank" />
+                                    <p:menuitem title="#{label['cambiar_pass']}" icon="pi pi-key" immediate="true" action="#{menuBean.cambiar_password}" update="d_password" value="#{label['cambiar_pass']}" />
+                                    <p:menuitem title="#{msj['cerrar_sesion']}" icon="pi pi-sign-out" action="#{menuBean.logout}" immediate="true" value="#{msj['cerrar_sesion']}" />
+                                </p:menuButton>
+                            </f:facet>                           
+                        </p:menubar>
+                    </h:form>
+                </ui:insert>
+
+                <!-- CONTENT -->
+                <section class="content">
+                    <h:panelGroup layout="block" rendered="#{not empty menuBean.avisoSuscripcion}" style="#{menuBean.estiloAvisoSuscripcion}">
+                        <i class="pi pi-exclamation-triangle" style="margin-right:6px;"></i><h:outputText value="#{menuBean.avisoSuscripcion}" />
+                    </h:panelGroup>
+                    <ui:insert name="content"/>
+                    <center>
+                        <!-- Diálogo de Cambio de Contraseña existente -->
+                        <p:dialog id="d_password" widgetVar="poppassword" resizable="false" header="#{label.cambiar_pass}" showEffect="fade" modal="true" hideEffect="explode">
+                            <h:form id="frmPassword">
+                                <p:panelGrid id="pnlPassword" columns="2" layout="grid">
+                                    <p:outputLabel for="txtPassAnterior" value="#{label.old_pass}" />
+                                    <p:password id="txtPassAnterior" value="#{menuBean.oldPassword}" redisplay="true"
+                                                toggleMask="true" required="true" />
+
+                                    <p:outputLabel for="txtNewPassword" value="#{label.new_pass}" />
+                                    <p:password id="txtNewPassword" value="#{menuBean.newPassword}" redisplay="true"
+                                                toggleMask="true" required="true" feedback="true" 
+                                                weakLabel="#{label.pass_debil}" strongLabel="#{label.pass_fuerte}" goodLabel="#{label.pass_bueno}"
+                                                promptLabel="#{label.ingresar_pass}"
+                                                inline="true" match="txtConfNewPassword" />
+                                    <p:outputLabel for="txtConfNewPassword" value="#{label.conf_new_pass}" />
+                                    <p:password id="txtConfNewPassword" value="#{menuBean.newPassword}" redisplay="true"
+                                                toggleMask="true" required="true" />
+                                    <p:spacer />
+                                    <h:panelGroup>
+                                        <div style="width: 100%; text-align: right;">
+                                            <p:tooltip for="@next" value="#{label.guardar}" />
+                                            <p:commandButton id="btnGuardarPassword" icon="pi pi-save" title="#{label.guardar}" process="@form" 
+                                                             update="frmPassword, frmMenu:growl_password" 
+                                                             actionListener="#{menuBean.guardar_password}" />
+                                        </div>
+                                    </h:panelGroup>
+                                </p:panelGrid>
+                            </h:form>
+                        </p:dialog>
+
+                        <!-- NUEVO: Diálogo Emergente para Alertas de Inventario Crítico -->
+                        <!-- Diálogo Emergente para Alertas de Inventario Crítico -->
+                        <p:dialog id="d_stock_critico" widgetVar="popStockCritico" resizable="false" 
+                                  header="⚠️ Alertas de Inventario Crítico" showEffect="fade" modal="true" 
+                                  width="80vw" fitViewport="true" responsive="true" closeOnEscape="true">
+                            <h:form id="frmStockCritico">
+                                <p:staticMessage severity="warn" summary="Atención:" 
+                                                 detail="Tiene #{dashboardBean.totalProductosCriticos} productos en stock mínimo o desabastecidos." 
+                                                 style="width: 100%; margin-bottom: 10px;"
+                                                 rendered="#{dashboardBean.totalProductosCriticos gt 0}" />
+                                <p:dataTable reflow="true" var="ap" value="#{dashboardBean.lstProductosCriticos}" 
+                                             paginator="true" rows="7" paginatorPosition="bottom"
+                                             emptyMessage="Todo el inventario está en niveles óptimos."
+                                             styleClass="mitabla centrar-filas">
+
+                                    <p:column headerText="#{label.almacen}" style="text-align: center;">
+                                        <h:outputText value="#{ap.idAlmacen.nombre.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.marca}" style="text-align: center;" width="80">
+                                        <h:outputText value="#{ap.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.producto} / #{label.clave}" style="text-align: center;">
+                                        <h:outputText value="#{ap.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()} - #{ap.idProductoColorTipoMaterial.idProducto.descripcion.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.talla}" style="text-align: center;" width="80">
+                                        <h:outputText value="#{ap.idTalla.mex}" />
+                                    </p:column>
+                                    <!-- Stock Mínimo con formato dinámico de decimales -->
+                                    <p:column headerText="#{label.minimo}" style="text-align: center;" width="120">
+                                        <h:outputText value="#{ap.cantidadMinima ne null ? ap.cantidadMinima : 0}">
+                                            <f:convertNumber minFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             maxFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             locale="es_MX" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <!-- Existencia Actual con formato dinámico de decimales -->
+                                    <p:column headerText="#{label.existencia_actual}" style="text-align: center;" width="140">
+                                        <h:outputText value="#{ap.existencia}" style="font-weight: bold; color: red;">
+                                            <f:convertNumber minFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             maxFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             locale="es_MX" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <!-- Sugerido Comprar con formato dinámico de decimales -->
+                                    <p:column headerText="#{label.sugerencia_compra}" style="text-align: center;" width="140">
+                                        <h:outputText value="#{ap.cantidadMaxima ne null ? (ap.cantidadMaxima - ap.existencia) : 'N/A'}" 
+                                                      style="font-weight: bold; color: green;">
+                                            <f:convertNumber minFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             maxFractionDigits="#{ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? ap.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                                             locale="es_MX" />
+                                        </h:outputText>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:form>
+                        </p:dialog>                        
+                    </center>
+                </section>
+                <!-- BOTTOM -->
+                <ui:insert name="bottom">
+                    <div class="bottom">
+                        <h:form id="frmBottom">
+                            <p:panelGrid id="bottom-cont" columns="3" styleClass="centered-content">
+                                <h:panelGroup layout="block">
+                                    <p:commandLink id="clTransfer" action="TRANSFERENCIA" 
+                                                   value="#{label.tiene} #{transferenciaBean.totTransferenciasRecibidas} #{label.tranfer_recibida.toLowerCase()}" 
+                                                   rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}"
+                                                   immediate="true" />
+                                    <p:poll interval="60" listener="#{transferenciaBean.verificar_transferencias_recibidas()}" ignoreAutoUpdate="true" 
+                                            update="clTransfer" global="false" rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}" />
+                                </h:panelGroup>     
+                                <p:clock pattern="dd/MM/yyyy HH:mm:ss " mode="server" value="#{menuBean.dateTime}" />    
+                                <h:panelGroup layout="block">
+                                    <h:outputLabel value="#{menuBean.mostrar_tienda(menuBean.usuario.idEmpleado)}" />
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </h:form>                        
+                    </div>
+                </ui:insert>
+            </div>
+        </h:body>
+    </f:view>
+</html>

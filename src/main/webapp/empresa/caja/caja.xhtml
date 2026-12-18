@@ -1,0 +1,29 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmCaja" style="background: #fff;">
+        <p:growl id="growl_caja" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlCaja" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="cboTipoCaja" value="#{label.tipo_caja}" />
+            <p:selectOneMenu id="cboTipoCaja" required="true" converter="tipoCajaConverter" 
+                             value="#{cajaBean.caja.idTipoCaja}">
+                <f:selectItem itemLabel="#{msj['sel_tipo_caja']}" itemValue="" />
+                <f:selectItems value="#{cajaBean.lstTipoCaja}" var="tc"
+                               itemLabel="#{tc.nombre.toUpperCase()}"
+                               itemValue="#{tc}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="txtNumCaja" value="#{label.num_caja}" />
+            <p:inputNumber id="txtNumCaja" value="#{cajaBean.caja.numeroCaja}" size="5" thousandSeparator="" decimalPlaces="0" decimalSeparator=""
+                           required="true"/>
+            <p:outputLabel for="txtSaldo" value="#{label.monto}" />
+            <p:inputNumber id="txtSaldo" value="#{cajaBean.caja.saldo}" size="10" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                           required="true"/>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarCaja" icon="pi pi-save" update="frmCaja,growl_caja "
+                             process="@form" title="#{label.guardar}" action="#{cajaBean.guardar}" />      
+        </div>
+    </h:form>
+</ui:composition>

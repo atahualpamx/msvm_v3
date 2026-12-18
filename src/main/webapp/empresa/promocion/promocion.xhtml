@@ -1,0 +1,198 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmPromocion" style="background: #fff;">
+                <p:growl id="growl_promocion" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label.promocion}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:commandButton id="btnAddPromocion" icon="pi pi-plus" 
+                                             title="#{label.agregar} #{label.promocion.toLowerCase()}" 
+                                             actionListener="#{promocionBean.nuevo}" 
+                                             update="d_promocion" immediate="true" />
+                            <p:spacer width="3" />
+                            <p:commandButton id="btnBuscarPromocion" icon="pi pi-search" title="#{label.buscar} #{label.promocion}" 
+                                             update="dtPromocion"
+                                             immediate="true" actionListener="#{promocionBean.cargar_promociones}" />
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>          
+                <p:dataTable reflow="true" id="dtPromocion" styleClass="centrar-filas"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} registros"
+                             rowsPerPageTemplate="10,30,50"
+                             paginator="true" rows="10" widgetVar="wvpromocion" lazy="true"
+                             value="#{promocionBean.lstPromociones}"
+                             var="promo"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label.promocion}">
+                        <h:outputText value="#{promo.nombre}" />
+                    </p:column>
+                    <p:column headerText="#{label.prioridad}">
+                        <h:outputText value="#{promo.prioridad}" />
+                    </p:column>
+                    <p:column headerText="#{label.descripcion}">
+                        <h:outputText value="#{promo.descripcion}" />
+                    </p:column>
+                    <p:column headerText="#{label.fecha}">
+                        <h:outputText value="#{promo.fechaInicio}" >
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.fecha_limite}">
+                        <h:outputText value="#{promo.fechaFin}" >
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.activar}">
+                        <p:selectBooleanButton onLabel="#{label.si}" offLabel="#{label.no}" value="#{promo.activa}"
+                                               onIcon="pi pi-check" offIcon="pi pi-times" style="width:6rem" >
+                            <p:ajax event="change" listener="#{promocionBean.activar_desactivar(promo)}" />
+                        </p:selectBooleanButton>
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="cbEditProm" icon="pi pi-file-edit" actionListener="#{promocionBean.editar(promo)}" styleClass="ui-button-warning"
+                                         update="frmPromocion:d_promocion" immediate="true" />
+                        <p:spacer width="1" />
+                        <p:tooltip for="@next" value="#{label.borrar}" />                        
+                        <p:commandButton id="cbDelProm" icon="pi pi-trash" actionListener="#{promocionBean.borrar(promo)}" immediate="true" update="frmPromocion:dtPromocion" styleClass="ui-button-danger" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.promocion.toLowerCase()} #{promo.nombre}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="3" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>
+                <p:dialog id="d_promocion" widgetVar="poppromocion" dynamic="true" 
+                          header="#{label.nuevo} #{label.promocion.toLowerCase()}" 
+                          fitViewport="true" responsive="true"
+                          width="80vw" modal="true" resizable="false"
+                          styleClass="custom-dialog">
+                    <p:ajax event="close" update="dtPromocion" />
+                    <p:panel id="pnlPromocion" styleClass="ui-fluid">
+                        <p:fieldset legend="#{label.promocion}" styleClass="p-mb-3">
+                            <p:panelGrid id="pgPromo" columns="4" layout="grid" 
+                                         columnClasses="ui-grid-col-2, ui-grid-col-4, ui-grid-col-2, ui-grid-col-4"
+                                         styleClass="ui-panelgrid-blank">
+
+                                <p:outputLabel value="#{label.nombre_promo}" for="nom" />
+                                <p:inputText id="nom" value="#{promocionBean.promocion.nombre}" required="true" />
+
+                                <p:outputLabel value="#{label.descripcion}" for="descr" />
+                                <p:inputText id="descr" value="#{promocionBean.promocion.descripcion}" required="true" />
+
+                                <p:outputLabel value="#{label.fecha_inicio}" for="fecI" />
+                                <p:datePicker id="fecI" value="#{promocionBean.promocion.fechaInicio}" mindate="#{promocionBean.fechaActual}"
+                                            pattern="dd/MM/yyyy" required="true"  />
+
+                                <p:outputLabel value="#{label.fecha_fin}" for="fecF" />
+                                <p:datePicker id="fecF" value="#{promocionBean.promocion.fechaFin}" pattern="dd/MM/yyyy" mindate="#{promocionBean.fechaActual}"  />
+                            </p:panelGrid>
+                        </p:fieldset>
+                        <p:fieldset legend="#{label.regla}">
+                            <p:staticMessage severity="info" summary="Instrucción:" detail="#{label.sel_promo_instruccion}" style="width: 100%; margin-bottom: 10px;"/>
+                            <div class="ui-g">
+                                <div class="ui-g-12 ui-md-6">
+                                    <p:panel header="#{label.regla} - Selección" style="height: 100%">
+                                        <p:panelGrid id="pgRegla" columns="2" layout="grid" columnClasses="ui-grid-col-4, ui-grid-col-8" styleClass="ui-panelgrid-blank">
+                                            <p:outputLabel for="cboMarca" value="#{label.marca}" />
+                                            <p:selectOneMenu id="cboMarca" value="#{promocionBean.regla.idMarca}" converter="marcaConverter"
+                                                             filter="true" filterMatchMode="contains">
+                                                <p:ajax event="change" listener="#{promocionBean.cambio_marca}" update="cboProducto" />
+                                                <f:selectItem itemLabel="#{msj['sel_marca']}" itemValue="" />
+                                                <f:selectItems value="#{promocionBean.lstMarca}" var="marca"
+                                                               itemLabel="#{marca.nombre.toUpperCase()}" itemValue="#{marca}"/>
+                                            </p:selectOneMenu>
+                                            <p:outputLabel for="cboProducto" value="#{label.clave}" />
+                                            <p:selectOneMenu id="cboProducto" converter="productoConverter" value="#{promocionBean.regla.idProducto}"
+                                                             filter="true" filterMatchMode="contains" var="pr">
+                                                <f:selectItem itemLabel="#{msj['sel_producto']}" itemValue="" />
+                                                <f:selectItems value="#{promocionBean.lstProducto}" var="pro"
+                                                               itemLabel="#{pro.clave.toUpperCase()}" itemValue="#{pro}"/>
+                                                <p:column>
+                                                    <h:graphicImage value="#{productoBean.mostrarImagen(pr)}" style="height: 30px;" />
+                                                </p:column>
+                                                <p:column>
+                                                    <h:outputText value="#{pr.clave.toUpperCase()}" />
+                                                </p:column>
+                                            </p:selectOneMenu>
+                                            <p:outputLabel value="#{label.cantidad_minima}" />
+                                            <p:inputNumber value="#{promocionBean.regla.cantidadMinima}" decimalPlaces="0" />
+                                            
+                                            <p:outputLabel value="#{label.prioridad}" />
+                                            <p:inputNumber value="#{promocionBean.promocion.prioridad}" decimalPlaces="0" />
+                                        </p:panelGrid>
+                                    </p:panel>
+                                </div>
+                                <div class="ui-g-12 ui-md-6">
+                                    <p:panel header="#{label.regla} - #{label.beneficio}" style="height: 100%">
+                                        <p:panelGrid id="pgReglaCont" columns="2" layout="grid" columnClasses="ui-grid-col-4, ui-grid-col-8" styleClass="ui-panelgrid-blank">
+                                            <p:outputLabel for="txtDtoPor" value="#{label.descuento} %" />
+                                            <p:inputNumber id="txtDtoPor" 
+                                                           value="#{promocionBean.regla.descuentoPorcentaje}" 
+                                                            thousandSeparator=""
+                                                            decimalSeparator="."
+                                                            decimalPlaces="2"
+                                                            symbol="%" 
+                                                            symbolPosition="s"
+                                                            minValue="0"
+                                                            size="8" />
+
+                                            <p:outputLabel for="txtDtoMon" value="#{label.descuento} $" />
+                                            <p:inputNumber id="txtDtoMon" 
+                                                           value="#{promocionBean.regla.descuentoMonto}" 
+                                                            thousandSeparator=""
+                                                            decimalSeparator="."
+                                                            decimalPlaces="2"
+                                                            symbol="$" 
+                                                            symbolPosition="p"
+                                                            minValue="0"
+                                                            size="8" />
+
+                                            <p:outputLabel value="Configuración" style="font-weight: bold; color: #666;"/>
+                                            <h:panelGroup layout="block" style="display: flex; gap: 5px;">
+                                                <p:outputLabel for="@next" value="#{label.lleva}" />
+                                                <p:inputNumber placeholder="#{label.compra_x}" value="#{promocionBean.regla.cantidadLleva}" decimalPlaces="0" title="#{label.compra_x}"/>
+                                                <p:outputLabel for="@next" value="#{label.paga}" />
+                                                <p:inputNumber placeholder="#{label.paga}" value="#{promocionBean.regla.cantidadPaga}" decimalPlaces="0" title="#{label.paga}"/>
+                                            </h:panelGroup>
+
+                                            <p:outputLabel value="#{label.aplica_ofertas}" />
+                                            <p:selectBooleanButton id="sbbOferta" onLabel="#{label.si}" offLabel="#{label.no}" 
+                                                                   value="#{promocionBean.regla.aplicaOfertas}"
+                                                                   onIcon="pi pi-check" offIcon="pi pi-times" style="width:100%" />
+                                        </p:panelGrid>
+                                    </p:panel>
+                                </div>
+                            </div>
+                        </p:fieldset>
+                    </p:panel>
+                    <f:facet name="footer">
+                        <div style="text-align: right;">
+                            <p:tooltip for="@next" value="#{label.guardar}" />
+                            <p:commandButton icon="pi pi-save" style="width:30px"
+                                             process="@this pnlPromocion"
+                                             actionListener="#{promocionBean.guardar}"
+                                             update="pnlPromocion, frmPromocion:growl_promocion" />
+                        </div>
+                    </f:facet>
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,23 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmTipoAcabado">
+        <p:growl id="growl_tipoAcabado" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlTipoAcabado" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtNombreTipoAcabado" value="#{label['tipo_acabado']}" />
+            <p:inputText id="txtNombreTipoAcabado" value="#{tipoAcabadoBean.tipoAcabado.descripcion}" maxlength="30" required="true" oninput="this.value = this.value.toUpperCase()" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarTipoAcabado" icon="pi pi-save" update="frmTipoAcabado,growl_tipoAcabado "
+                             process="@form"
+                             title="#{label.guardar}" action="#{tipoAcabadoBean.guardar}" />
+            <p:spacer width="3" />
+            <p:tooltip for="@next" value="" />
+            <p:commandButton id="btnNuevoTipoAcabado" icon="pi pi-file-o" update="frmTipoAcabado" immediate="true" rendered="false"
+                             title="#{label.nuevo}" process="@this" action="#{tipoAcabadoBean.nuevo_tipoAcabado}" />
+        </div>             
+    </h:form>
+</ui:composition>

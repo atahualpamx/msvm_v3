@@ -1,0 +1,139 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+    xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_devolucion" widgetVar="popdevolucion" header="#{label['devolucion']}" dynamic="true"
+              width="85vw" fitViewport="true" modal="true"
+              closable="true" closeOnEscape="true"
+              blockScroll="true"  showEffect="blind" resizable="false" position="top" responsive="true">
+        <p:ajax event="close" listener="#{ventaBean.limpiar_busqueda_ticket}" />
+        <p:panel id="pnlDevolucion" header="#{label.buscar} #{label.numero_nota.toLowerCase()}" >
+            <p:panelGrid columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid" >
+                <p:outputLabel for="txtCodBarBusq" value="#{label.codigo_barras} (#{label.ticket.toLowerCase()})"/>
+                <h:panelGroup>
+                    <p:remoteCommand name="findNota" actionListener="#{ventaBean.buscar_ticket}" 
+                                     process="@this pnlDevolucion"
+                                     update="growl_venta, dtNota, pnlDevolucion" />
+                    <p:inputText id="txtCodBarBusq" value="#{ventaBean.codeBarBusqueda}"
+                                 maxlength="15" size="15"
+                                 onkeypress="if (event.keyCode == 13) {
+                                             if (document.activeElement.type == 'text') {
+                                                 findNota();
+                                                 return false;
+                                             }
+                                         }">
+                    </p:inputText>
+                </h:panelGroup>
+                <p:outputLabel for="txtFolioBusq" value="#{label.numero_nota}: "/>
+                <p:inputNumber id="txtFolioBusq" value="#{ventaBean.folio}" thousandSeparator="" decimalPlaces="0" decimalSeparator="" minValue="0"
+                               onfocus="this.select();" size="5">
+                </p:inputNumber>
+                <h:panelGroup>
+                    <p:outputLabel for="txtAnioBusq" value="#{label.anio}: "/>
+                    <p:inputNumber id="txtAnioBusq" value="#{ventaBean.anio}" thousandSeparator="" decimalPlaces="0" decimalSeparator="" maxlength="4"
+                                   onfocus="this.select();" size="5" />
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:commandButton id="btnBuscarNota" icon="pi pi-search" actionListener="#{ventaBean.buscar_ticket}"
+                                     onkeypress="if (event.keyCode == 13) {
+                                                 return false;
+                                             }"
+                                     update="growl_venta, dtNota, pnlDevolucion" process="@this pnlDevolucion" />
+                    <p:tooltip for="btnBuscarNota" value="#{label.buscar}" />
+                    <p:spacer width="3" />
+                    <p:commandButton id="btnClienteSinNota" icon="pi pi-question" immediate="true" update="d_venta_producto, pnlBusquedaVenta" 
+                                     actionListener="#{ventaBean.cliente_sin_nota()}" />
+                    <p:tooltip for="btnClienteSinNota" value="#{label.cliente_sin_nota}" />
+                </h:panelGroup>                
+            </p:panelGrid>
+           
+            <p:panelGrid id="pnlBusDev" rendered="#{ventaBean.lstNota.size() > 0}" >
+                <h:panelGroup>
+                    <p:remoteCommand name="findProductoDev" actionListener="#{ventaBean.buscar_producto_devolucion}" 
+                                     process="@this txtCodigoBarrasDev"
+                                     update="dtNota,txtCodigoBarrasDev,myFocusDev" />
+                    <p:focus id="myFocusDev" for="txtCodigoBarrasDev" />
+                    <p:tooltip for="txtCodigoBarrasDev" value="Escanié la etiqueta del producto a devolver" />
+                    <p:inputText id="txtCodigoBarrasDev" value="#{ventaBean.codigoBarrasDevolucion}" placeholder="#{label.codigo_barras} de la etiqueta a devolver" 
+                                 size="25" onkeypress="if (event.keyCode == 13) {
+                                             if (document.activeElement.type == 'text') {
+                                                 findProductoDev();
+                                                 return false;
+                                             }
+                                         }">
+                    </p:inputText>
+                    <p:log  rendered="false" />
+                </h:panelGroup>
+            </p:panelGrid>
+            <p:dataTable id="dtNota" var="itemNota" value="#{ventaBean.lstNota}" paginator="false" widgetVar="wvnota" 
+                         scrollable="true" scrollHeight="400"  styleClass="centrar-filas"
+                         rowKey="#{itemNota.idVentaProducto}" emptyMessage="#{msj.sin_registros}">
+                <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                    <h:outputText value="#{itemNota.cantidad}" >
+                        <f:convertNumber 
+                            minFractionDigits="#{itemNota.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? itemNota.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                            maxFractionDigits="#{itemNota.idProductoColorTipoMaterial.idProducto.permiteDecimales == 1 ? itemNota.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                            locale="en_US" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.marca}" style="text-align: center;">
+                    <h:outputText value="#{itemNota.idProductoColorTipoMaterial.idProducto.idMarca.nombre}" />
+                </p:column>
+                <p:column headerText="#{label.clave}" style="text-align: center;" >
+                    <h:outputText value="#{itemNota.idProductoColorTipoMaterial.idProducto.clave}" />
+                </p:column>
+                <p:column headerText="#{label.color}" style="text-align: center;" >
+                    <h:outputText value="#{itemNota.idProductoColorTipoMaterial.idColor.nombre}" />
+                </p:column>
+                <p:column headerText="#{label.talla}" style="text-align: center;">
+                    <h:outputText value="#{itemNota.idTalla.mex}" />
+                </p:column>
+                <p:column headerText="" style="text-align: center;" >
+                    <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(itemNota.idProductoColorTipoMaterial.idProducto)}" 
+                                    title="#{label['imagen']}" style="height: 50px;"  />
+                </p:column>
+                <p:column headerText="#{label.descuento}" style="text-align: center;">
+                    <h:outputText value="#{itemNota.idVenta.idTipoDescuento.simbolo}" 
+                                  rendered='#{itemNota.idVenta.idTipoDescuento.simbolo.equals("$") and (!itemNota.oferta || itemNota.idVenta.permitirDescuentoOfertas)}' />
+                    <h:outputText value="#{itemNota.idVenta.montoDescuento}" 
+                                  rendered="#{(!itemNota.oferta || itemNota.idVenta.permitirDescuentoOfertas)}" >
+                        <f:convertNumber currencySymbol="" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                    <h:outputText value="#{itemNota.idVenta.idTipoDescuento.simbolo}" 
+                                  rendered='#{itemNota.idVenta.idTipoDescuento.simbolo.equals("%") and (!itemNota.oferta || itemNota.idVenta.permitirDescuentoOfertas)}' />
+                </p:column>
+                <p:column headerText="#{label.precio}" style="text-align: center;">
+                    <h:outputText value="#{itemNota.costoProducto}" style="#{itemNota.oferta?'color:red;':'color:green;'}font-weight: bold;" >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.total}" style="text-align: center; font-weight: bold;">
+                    <h:outputText value="#{(itemNota.cantidad * itemNota.costoProducto)}" >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                    <p:graphicImage name="/images/prohibido.png" width="20" rendered="#{itemNota.oferta}" />
+                    <p:inputNumber id="idventaprod_#{itemNota.idVentaProducto.toString()}_" decimalPlaces="0" size="4" thousandSeparator="" decimalSeparator="" maxValue="#{itemNota.cantidad}" 
+                                   minValue="0"
+                                   rendered="#{!itemNota.oferta}" >
+                        <f:attribute name="idVentaProducto" value="#{itemNota}" />
+                        <p:ajax event="change" listener="#{ventaBean.agregar_a_devolucion}" update="growl_venta" />
+                    </p:inputNumber>
+                </p:column>
+                <f:facet name="footer">
+                    <div style="width:100%;text-align: right;">
+                        <p:tooltip for="@next" value="#{label.guardar} #{label.devolucion.toLowerCase()}" />
+                        <p:commandButton id="btnGuardarDev" icon="pi pi-save" title="#{label.guardar} #{label.devolucion.toLowerCase()}" process="dtNota"
+                                     onkeypress="if (event.keyCode == 13) {
+                                                 return false;
+                                             }"
+                                     style="font-size:16px; background: green; color: white; font-size: 20px;" update="d_devolucion_detalle, dtDevolucionDetalle" 
+                                     actionListener="#{ventaBean.guardar_devolucion_detalle}" />
+                    </div>
+                </f:facet>
+            </p:dataTable>
+        </p:panel>
+    </p:dialog>
+</ui:composition>

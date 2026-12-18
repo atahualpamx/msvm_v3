@@ -1,0 +1,336 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate_admin.xhtml">
+
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmSuscripciones" style="background: #fff;">
+                <p:growl id="messages" showDetail="false" life="5000" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="Gestión de Planes y Control de Pagos por Empresa" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">                            
+                            <!-- BOTÓN PARA REGISTRAR NUEVA EMPRESA -->
+                            <p:commandButton icon="pi pi-plus" value="Nueva Empresa" 
+                                             styleClass="ui-button-success ui-button-sm"
+                                             immediate="true" update=":d_empresa_admin" 
+                                             actionListener="#{empresaBean.nueva_empresa}" />
+                            <p:spacer width="5" />
+                            
+                            <p:tooltip for="@next" value="#{label.agregar} plan de venta" />
+                            <p:button icon="pi pi-cog" value="Administrar Planes de Venta" 
+                                      outcome="plan_venta.xhtml" styleClass="ui-button-secondary ui-button-sm" />
+                        </div>                        
+                    </h:panelGroup>
+                </p:panelGrid>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin:10px 0;">
+                    <div style="flex:1 1 150px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">Vigentes</div>
+                        <div style="font-size:1.6rem; font-weight:700; color:#16a34a;">#{suscripcionBean.contar('VIGENTE')}</div>
+                    </div>
+                    <div style="flex:1 1 150px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">Por vencer (15 días)</div>
+                        <div style="font-size:1.6rem; font-weight:700; color:#d97706;">#{suscripcionBean.contar('POR_VENCER')}</div>
+                    </div>
+                    <div style="flex:1 1 150px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">En gracia</div>
+                        <div style="font-size:1.6rem; font-weight:700; color:#d97706;">#{suscripcionBean.contar('EN_GRACIA')}</div>
+                    </div>
+                    <div style="flex:1 1 150px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">Vencidas / inactivas</div>
+                        <div style="font-size:1.6rem; font-weight:700; color:#dc2626;">#{suscripcionBean.contar('VENCIDA') + suscripcionBean.contar('INACTIVA')}</div>
+                    </div>
+                    <div style="flex:1 1 150px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">Sin suscripción</div>
+                        <div style="font-size:1.6rem; font-weight:700;">#{suscripcionBean.contar('SIN_SUSCRIPCION')}</div>
+                    </div>
+                    <div style="flex:1 1 180px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px;">
+                        <div style="font-size:.8rem; color:#6b7280;">Ingreso mensual recurrente</div>
+                        <div style="font-size:1.6rem; font-weight:700;">
+                            <h:outputText value="#{suscripcionBean.ingresoMensual}">
+                                <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                            </h:outputText>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:8px;">
+                    <p:outputLabel for="cboFiltroEstado" value="Filtrar por estado: " />
+                    <p:selectOneMenu id="cboFiltroEstado" value="#{suscripcionBean.filtroEstado}">
+                        <p:ajax update="dtEmpresas" />
+                        <f:selectItem itemLabel="Todas" itemValue="" />
+                        <f:selectItem itemLabel="Vigentes" itemValue="VIGENTE" />
+                        <f:selectItem itemLabel="Por vencer" itemValue="POR_VENCER" />
+                        <f:selectItem itemLabel="En gracia" itemValue="EN_GRACIA" />
+                        <f:selectItem itemLabel="Vencidas" itemValue="VENCIDA" />
+                        <f:selectItem itemLabel="Suspendidas/canceladas" itemValue="INACTIVA" />
+                        <f:selectItem itemLabel="Sin suscripción" itemValue="SIN_SUSCRIPCION" />
+                    </p:selectOneMenu>
+                </div>
+
+                <p:dataTable var="emp" value="#{suscripcionBean.lstEmpresasFiltradas}" id="dtEmpresas" 
+                             paginator="true" rows="10" reflow="true" widgetVar="wDtEmpresas" globalFilterOnly="true" rowKey="#{emp.idEmpresa}"
+                             rowStyleClass="#{suscripcionBean.estado(emp).name() eq 'VENCIDA' or suscripcionBean.estado(emp).name() eq 'INACTIVA' ? 'cancelado' : ''}"
+                             emptyMessage="No hay empresas que coincidan">
+                    <f:facet name="header">
+                        <div style="text-align:right;">
+                            <p:inputText id="globalFilter" onkeyup="PF('wDtEmpresas').filter()" placeholder="Buscar empresa o RFC..." style="width:260px;" />
+                        </div>
+                    </f:facet>
+
+                    <p:column headerText="Empresa" sortBy="#{emp.razonSocial}" filterBy="#{emp.razonSocial}" filterMatchMode="contains">
+                        <h:outputText value="#{emp.razonSocial}" style="font-weight: bold;" />
+                    </p:column>
+
+                    <p:column headerText="RFC / Identificación" filterBy="#{emp.rfc}" filterMatchMode="contains">
+                        <h:outputText value="#{emp.rfc}" />
+                    </p:column>
+
+                    <!-- Plan Asignado -->
+                    <p:column headerText="Plan Asignado">
+                        <ui:param name="subActiva" value="#{suscripcionBean.vigente(emp)}" />
+                        <p:tag value="#{subActiva != null and subActiva.idPlanVenta != null ? subActiva.idPlanVenta.nombre : 'SIN PLAN'}" 
+                               severity="#{subActiva != null and subActiva.idPlanVenta != null ? 'info' : 'warning'}" />
+                    </p:column>
+
+                    <!-- Límites del plan -->
+                    <p:column headerText="Uso / Límite del plan">
+                        <ui:param name="subActiva" value="#{suscripcionBean.vigente(emp)}" />
+                        <h:panelGroup rendered="#{subActiva != null and subActiva.idPlanVenta != null}">
+                        <span style="color:#{suscripcionBean.excedeLimite(emp, 'usuarios') ? '#dc2626' : 'inherit'}; font-weight:#{suscripcionBean.excedeLimite(emp, 'usuarios') ? '700' : '400'};">#{suscripcionBean.uso(emp, 'usuarios')} Usr</span> |
+                        <span style="color:#{suscripcionBean.excedeLimite(emp, 'tiendas') ? '#dc2626' : 'inherit'}; font-weight:#{suscripcionBean.excedeLimite(emp, 'tiendas') ? '700' : '400'};">#{suscripcionBean.uso(emp, 'tiendas')} Tdn</span> |
+                        <span style="color:#{suscripcionBean.excedeLimite(emp, 'almacenes') ? '#dc2626' : 'inherit'}; font-weight:#{suscripcionBean.excedeLimite(emp, 'almacenes') ? '700' : '400'};">#{suscripcionBean.uso(emp, 'almacenes')} Alm</span><br/>
+                        <small>Múltiples cajas: #{subActiva.idPlanVenta.permiteMultiplesCajas ? 'Sí' : 'No'}</small>
+                        </h:panelGroup>
+                        <h:outputText value="N/A" rendered="#{subActiva eq null or subActiva.idPlanVenta eq null}" />
+                    </p:column>
+
+                    <!-- Fecha de Vencimiento -->
+                    <p:column headerText="Fecha Vencimiento" style="text-align: center;" width="150" sortBy="#{suscripcionBean.vigente(emp).fechaVencimiento}">
+                        <ui:param name="subActiva" value="#{suscripcionBean.vigente(emp)}" />
+                        <h:outputText value="#{subActiva.fechaVencimiento}" rendered="#{subActiva != null}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText value="Sin registro" rendered="#{subActiva eq null}" />
+                    </p:column>
+
+                    <p:column headerText="Estado" style="text-align: center;" width="150">
+                        <p:tag value="#{suscripcionBean.estado(emp).etiqueta}" severity="#{suscripcionBean.estado(emp).severidad}" />
+                        <br/>
+                        <h:outputText value="#{suscripcionBean.textoDias(emp)}"
+                                      rendered="#{not empty suscripcionBean.textoDias(emp)}" style="font-size:.8rem; color:#6b7280;" />
+                    </p:column>
+
+                    <p:column headerText="Acciones" style="text-align: center; width: 380px;">
+                        <!-- Botón para Editar Empresa -->
+                        <p:commandButton icon="pi pi-pencil" title="Editar Empresa"
+                                         styleClass="ui-button-info ui-button-sm" style="margin-right: 5px;"
+                                         update=":d_empresa" immediate="true"
+                                         actionListener="#{suscripcionBean.editar_empresa(emp)}" />
+
+                        <!-- Botón para Ver y Gestionar Historial de Suscripciones -->
+                        <p:commandButton icon="pi pi-list" title="Historial / Estatus de Suscripciones"
+                                         styleClass="ui-button-help ui-button-sm" style="margin-right: 5px;"
+                                         actionListener="#{suscripcionBean.prepararHistorialSuscripciones(emp)}"
+                                         update=":dlgHistorialForm" />
+
+                        <!-- Botón para Cambiar Plan -->
+                        <p:commandButton icon="pi pi-cog" title="Cambiar Plan" 
+                                         styleClass="ui-button-warning ui-button-sm" style="margin-right: 5px;"
+                                         actionListener="#{suscripcionBean.prepararCambioPlan(emp)}"
+                                         update=":dlgPlanForm" />
+
+                        <!-- Botón para Registrar Pago -->
+                        <p:commandButton value="Registrar Pago" icon="pi pi-dollar" 
+                                         styleClass="ui-button-success ui-button-sm"
+                                         actionListener="#{suscripcionBean.prepararRegistroPago(emp)}"
+                                         update=":dlgPagoForm" />
+                    </p:column>
+
+                </p:dataTable>
+            </h:form>
+
+            <!-- DIÁLOGO REGISTRO RÁPIDO DE EMPRESA -->
+            <p:dialog id="d_empresa_admin" widgetVar="popempresaadmin" dynamic="true" appendTo="@(body)" position="center" 
+                      fitViewport="true" responsive="true" header="#{label['empresa']}" resizable="false" closeOnEscape="true">
+                <p:ajax event="close" update=":frmSuscripciones:dtEmpresas" listener="#{suscripcionBean.cargarDatos}" />
+                <h:form id="frmEmpresaAdd">
+                    <p:panel id="pnlEmpresaAdd">
+                        <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                            <p:outputLabel for="txtRazonSocialAdd" value="#{label['razon_social']}" />
+                            <p:inputText id="txtRazonSocialAdd" value="#{empresaBean.empresa.razonSocial}" required="true" oninput="this.value = this.value.toUpperCase()" />
+                        </p:panelGrid>
+                        <div style="width: 100%; text-align: right; margin-top: 15px;">
+                            <p:commandButton id="btnGuardarAdd" value="Guardar Empresa" icon="pi pi-save" 
+                                             process="@form" update="frmEmpresaAdd, :frmSuscripciones:messages, :frmSuscripciones:dtEmpresas"
+                                             actionListener="#{suscripcionBean.guardarEmpresaConRefresco(empresaBean)}" />
+                        </div>
+                    </p:panel>
+                </h:form>
+            </p:dialog>
+
+            <!-- DIÁLOGO EDICIÓN DETALLADA DE EMPRESA -->
+            <p:dialog id="d_empresa" widgetVar="popempresa" dynamic="true" appendTo="@(body)" position="center" 
+                      width="75vw" fitViewport="true" responsive="true" header="#{label['empresa']}" resizable="false" closeOnEscape="true">
+                <p:ajax event="close" update=":frmSuscripciones:dtEmpresas" listener="#{suscripcionBean.cargarDatos}" />
+                <ui:include src="/controles/c_empresa.xhtml"/>
+            </p:dialog>
+
+            <!-- NUEVO: DIÁLOGO DE HISTORIAL Y CAMBIO DE ESTATUS DE SUSCRIPCIONES -->
+            <p:dialog header="Historial de Suscripciones y Cambio de Estatus" widgetVar="popHistorialSuscripciones" 
+                      modal="true" resizable="false" width="850" showEffect="fade" closeOnEscape="true">
+                <h:form id="dlgHistorialForm">
+                    <div class="p-mb-3" style="margin-bottom: 15px;">
+                        <h:outputText value="Empresa: " style="font-weight: bold;" />
+                        <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" style="font-size: 1.1rem;" />
+                    </div>
+
+                    <p:dataTable reflow="true" var="sub" value="#{suscripcionBean.lstSuscripcionesEmpresa}" id="dtSuscripciones"
+                                 paginator="true" rows="5" emptyMessage="No hay registros de suscripción para esta empresa">
+                        <p:column style="width:2rem;" headerText="">
+                            <p:rowToggler />
+                        </p:column>
+                        <p:rowExpansion>
+                            <p:dataTable reflow="true" var="pg" value="#{suscripcionBean.pagosDe(sub)}" emptyMessage="Sin pagos registrados" styleClass="ui-datatable-sm">
+                                <p:column headerText="Fecha pago">
+                                    <h:outputText value="#{pg.fechaPago}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City" /></h:outputText>
+                                </p:column>
+                                <p:column headerText="Monto" style="text-align:right;">
+                                    <h:outputText value="#{pg.monto}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX" /></h:outputText>
+                                </p:column>
+                                <p:column headerText="Método"><h:outputText value="#{pg.metodoPago}" /></p:column>
+                                <p:column headerText="Referencia"><h:outputText value="#{pg.referenciaPago}" /></p:column>
+                                <p:column headerText="Estatus"><h:outputText value="#{pg.estatusPago}" /></p:column>
+                            </p:dataTable>
+                        </p:rowExpansion>
+
+                        <p:column headerText="Plan" style="font-weight: bold;">
+                            <h:outputText value="#{sub.idPlanVenta ne null ? sub.idPlanVenta.nombre : 'N/A'}" />
+                        </p:column>
+
+                        <p:column headerText="Monto" style="text-align: right;" width="110">
+                            <h:outputText value="#{sub.montoPeriodo}">
+                                <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Inicio" style="text-align: center;" width="110">
+                            <h:outputText value="#{sub.fechaInicio}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Vencimiento" style="text-align: center;" width="110">
+                            <h:outputText value="#{sub.fechaVencimiento}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Estatus Actual" style="text-align: center;" width="220">
+                            <p:selectOneMenu value="#{sub.idEstatusSuscripcion}" converter="omnifaces.SelectItemsConverter" style="width: 100%;">
+                                <f:selectItems value="#{suscripcionBean.lstEstatusSuscripcion}" var="est" 
+                                               itemLabel="#{est.nombre.toUpperCase()}" itemValue="#{est}" />
+                                <p:ajax event="change" listener="#{suscripcionBean.cambiarEstatusSuscripcion(sub)}" 
+                                        update=":frmSuscripciones:dtEmpresas :frmSuscripciones:messages" />
+                            </p:selectOneMenu>
+                        </p:column>
+                    </p:dataTable>
+
+                    <div style="text-align: right; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb;">
+                        <p:button value="Cerrar" styleClass="ui-button-secondary" onclick="PF('popHistorialSuscripciones').hide(); return false;" />
+                    </div>
+                </h:form>
+            </p:dialog>
+
+            <!-- Diálogo para Cambiar Plan de Empresa -->
+            <p:dialog header="Asignar / Cambiar Plan de Venta" widgetVar="popPlanEmpresa" modal="true" 
+                      resizable="false" width="400" showEffect="fade">
+                <h:form id="dlgPlanForm">
+                    <div class="ui-fluid p-formgrid p-grid" style="padding: 10px;">
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel value="Empresa:" style="font-weight: bold;" /><br/>
+                            <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" />
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="cboPlanes" value="Seleccionar Nuevo Plan:" />
+                            <p:selectOneMenu id="cboPlanes" value="#{suscripcionBean.planNuevo}" 
+                                             converter="planVentaConverter" required="true">
+                                <f:selectItem itemLabel="-- Seleccionar Plan --" itemValue="#{null}" />
+                                <f:selectItems value="#{suscripcionBean.lstPlanes}" var="p" 
+                                               itemLabel="#{p.nombre} ($#{p.precioMensual})" itemValue="#{p}" />
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb;">
+                        <p:commandButton value="Guardar Cambio" icon="pi pi-check" widgetVar="btnGuardarPlan"
+                                         onstart="PF('btnGuardarPlan').disable();" oncomplete="PF('btnGuardarPlan').enable();" 
+                                         actionListener="#{suscripcionBean.actualizarPlanEmpresa()}" 
+                                         update=":frmSuscripciones:dtEmpresas :frmSuscripciones:messages" />
+                        <p:spacer width="5" />
+                        <p:button value="Cancelar" styleClass="ui-button-secondary" onclick="PF('popPlanEmpresa').hide(); return false;" />
+                    </div>
+                </h:form>
+            </p:dialog>
+
+            <!-- Diálogo para Registro de Pagos -->
+            <p:dialog header="Registrar Pago de Suscripción" widgetVar="popPago" modal="true" 
+                      resizable="false" width="450" showEffect="fade">
+                <h:form id="dlgPagoForm">
+                    <div class="ui-fluid p-formgrid p-grid" style="padding: 10px;">
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel value="Empresa:" style="font-weight: bold;" /><br/>
+                            <h:outputText value="#{suscripcionBean.empresaSeleccionada.razonSocial}" />
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="txtMonto" value="Monto a Cobrar ($ MXN):" />
+                            <p:inputNumber id="txtMonto" value="#{suscripcionBean.nuevoPago.monto}" 
+                                           symbol="$ " decimalPlaces="2" required="true" />
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="dtVencimiento" value="Nueva Fecha de Vencimiento:" />
+                            <p:datePicker id="dtVencimiento" value="#{suscripcionBean.fechaVencimientoPropuesta}" 
+                                          pattern="dd/MM/yyyy" showIcon="true" required="true" />
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="cboMetodo" value="Método de Pago:" />
+                            <p:selectOneMenu id="cboMetodo" value="#{suscripcionBean.nuevoPago.metodoPago}" required="true">
+                                <f:selectItem itemLabel="Mercado Pago Point" itemValue="MERCADO_PAGO" />
+                                <f:selectItem itemLabel="Transferencia SPEI" itemValue="TRANSFERENCIA" />
+                                <f:selectItem itemLabel="Efectivo" itemValue="EFECTIVO" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="txtRef" value="Referencia / Folio de Operación:" />
+                            <p:inputText id="txtRef" value="#{suscripcionBean.nuevoPago.referenciaPago}" />
+                        </div>
+
+                        <div class="p-field p-col-12" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="txtObs" value="Observaciones:" />
+                            <p:inputTextarea id="txtObs" value="#{suscripcionBean.nuevoPago.observaciones}" rows="2" maxlength="255" />
+                        </div>
+                    </div>
+                    <div style="text-align: right; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb;">
+                        <p:commandButton value="Confirmar Renovación" icon="pi pi-check" widgetVar="btnConfirmarPago"
+                                         onstart="PF('btnConfirmarPago').disable();" oncomplete="PF('btnConfirmarPago').enable();" 
+                                         actionListener="#{suscripcionBean.registrarPagoRenovacion()}" 
+                                         update=":frmSuscripciones:dtEmpresas :frmSuscripciones:messages" />
+                        <p:spacer width="5" />
+                        <p:button value="Cancelar" styleClass="ui-button-secondary" onclick="PF('popPago').hide(); return false;" />
+                    </div>
+                </h:form>
+            </p:dialog>
+        </f:view>
+    </ui:define>
+</ui:composition>

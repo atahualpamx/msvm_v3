@@ -1,0 +1,125 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmTransferencia" prependId="false" style="background: #fff;">
+                <p:growl id="growl_transferencia" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                       <h2><h:outputLabel id="otTransferencia" value="#{label.transferencia}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        
+                    </h:panelGroup>
+                </p:panelGrid> 
+                <p:tabView id="tvTransferencias" >
+                    <p:tab title="#{label.tranfer_recibida}">
+                        <div style="width: 100%; text-align: right;">
+                            <p:outputLabel for="calFechaTransRec" value="#{label.fecha}: " />
+                            <p:datePicker  id="calFechaTransRec" value="#{transferenciaBean.lstRangoRecibido}" showIcon="true"
+                                           maxdate="#{transferenciaBean.fechaActual}" readonlyInput="true"
+                                           monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                           selectionMode="range"
+                                           locale="es" pattern="dd/MM/yyyy" >
+                            </p:datePicker >
+                            <p:spacer width="3" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscarRecibidas" icon="pi pi-search" title="#{label.buscar}" 
+                                             update="dtTransferenciaRecibida" process="@this calFechaTransRec"
+                                             actionListener="#{transferenciaBean.buscar_recibidas()}" /> 
+                        </div>
+                        <p:dataTable reflow="true" id="dtTransferenciaRecibida" var="tr" value="#{transferenciaBean.lstTransferenciasRecibidas}"
+                                     paginator="true" rows="10" emptyMessage="#{msj.sin_registros}">
+                            <p:column headerText="#{label.fecha}">
+                                <h:outputText value="#{tr.fechaTransferencia}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="#{label.tienda_origen}">
+                                <h:outputText value="#{tr.idTiendaOrigen.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.empleado_entrega}">
+                                <h:outputText value="#{tr.idEmpleadoEnvia.idPersona.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.empleado_recibe}">
+                                <h:outputText value="#{tr.idEmpleadoRecibe.idPersona.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.fecha_recepcion}">
+                                <h:outputText value="#{tr.fechaRecepcion}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="#{label.observaciones}">
+                                <h:outputText value="#{tr.observaciones}" />
+                            </p:column>
+                            <p:column width="50" style="text-align: center;">
+                                <p:tooltip for="@next" value="#{label.ver_transferencia}" />
+                                <p:commandButton icon="pi pi-eye" title="#{label.ver_transferencia}" immediate="true" 
+                                                 actionListener="#{transferenciaBean.ver_transferencia(tr)}" rendered="#{!(tr.fechaRecepcion == null)}"
+                                                 update="d_transferencia_recibida" />
+                                <p:tooltip for="@next" value="#{label.tranfer_recibida}" />
+                                <p:commandButton icon="pi pi-download" title="#{label.ver_transferencia}" immediate="true" 
+                                                 actionListener="#{transferenciaBean.ver_transferencia(tr)}"
+                                                 styleClass="ui-button-help" rendered="#{(tr.fechaRecepcion == null)}"
+                                                 update="d_transferencia_recibida" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="#{label.transfer_enviada}">
+                        <div style="width: 100%; text-align: right;">
+                            <p:outputLabel for="calFechaTransEnv" value="#{label.fecha}: " />
+                            <p:datePicker  id="calFechaTransEnv" value="#{transferenciaBean.lstRangoEnviado}" showIcon="true"
+                                           maxdate="#{transferenciaBean.fechaActual}" readonlyInput="true"
+                                           monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                           selectionMode="range"
+                                           locale="es" pattern="dd/MM/yyyy" >
+                            </p:datePicker >
+                            <p:spacer width="3" />
+                            <p:tooltip for="@next" value="#{label.transferir} #{label.producto.toLowerCase()}" />
+                            <p:commandButton id="btnTransferenciaProducto" title="#{label.transferir} #{label.producto.toLowerCase()}" icon="pi pi-plus" immediate="true"
+                                             actionListener="#{transferenciaBean.nueva_transferencia()}" update="d_transferencia" />
+                            <p:spacer width="3" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscarEnviadas" icon="pi pi-search" title="#{label.buscar}" 
+                                             update="dtTransferenciaEnviada" process="@this calFechaTransEnv"
+                                             actionListener="#{transferenciaBean.buscar_enviadas()}" /> 
+                        </div>
+                        <p:dataTable reflow="true" id="dtTransferenciaEnviada" var="te" value="#{transferenciaBean.lstTransferenciasEnviadas}"
+                                     paginator="true" rows="10" emptyMessage="#{msj.sin_registros}">
+                            <p:column headerText="#{label.fecha}">
+                                <h:outputText value="#{te.fechaTransferencia}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="#{label.tienda_destino}">
+                                <h:outputText value="#{te.idTiendaDestino.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.empleado_entrega}">
+                                <h:outputText value="#{te.idEmpleadoEnvia.idPersona.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.empleado_recibe}">
+                                <h:outputText value="#{te.idEmpleadoRecibe.idPersona.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.fecha_recepcion}">
+                                <h:outputText value="#{te.fechaRecepcion}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="#{label.observaciones}">
+                                <h:outputText value="#{te.observaciones}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                </p:tabView>
+                <ui:include src="/controles/ventas/c_transferencia.xhtml" />
+            </h:form>           
+        </f:view>       
+    </ui:define>
+</ui:composition>

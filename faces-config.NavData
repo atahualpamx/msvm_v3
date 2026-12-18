@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scene Scope="Project" version="2">
+    <Scope Scope="Faces Configuration Only"/>
+    <Scope Scope="Project">
+        <Node id="empresa/reportes/rep_ventas.xhtml" x="900" y="750" zoom="true"/>
+        <Node id="catalogos/diagsAlmacen.xhtml" x="1900" y="150" zoom="true"/>
+        <Node id="empresa/empleados/empleados.xhtml" x="1900" y="300" zoom="true"/>
+        <Node id="controles/ventas/c_descuento.xhtml" x="900" y="1200" zoom="true"/>
+        <Node id="empresa/almacen/producto_almacen.xhtml" x="650" y="750" zoom="true"/>
+        <Node id="catalogos/tienda.xhtml" x="1150" y="300" zoom="true"/>
+        <Node id="controles/catalogos/c_suela.xhtml" x="1650" y="300" zoom="true"/>
+        <Node id="controles/catalogos/c_material.xhtml" x="900" y="300" zoom="true"/>
+        <Node id="catalogos/puesto.xhtml" x="1650" y="450" zoom="true"/>
+        <Node id="controles/catalogos/c_color.xhtml" x="150" y="1050" zoom="true"/>
+        <Node id="welcome.xhtml" x="650" y="600" zoom="true"/>
+        <Node id="catalogos/proveedor.xhtml" x="150" y="600" zoom="true"/>
+        <Node id="empresa/ventas/ventaOnLine.xhtml" x="2150" y="300" zoom="true"/>
+        <Node id="controles/ventas/c_busqueda_producto.xhtml" x="2150" y="450" zoom="true"/>
+        <Node id="controles/c_cliente.xhtml" x="1400" y="450" zoom="true"/>
+        <Node id="index.xhtml" x="400" y="300" zoom="true"/>
+        <Node id="controles/ventas/c_resumen.xhtml" x="650" y="1200" zoom="true"/>
+        <Node id="controles/ventas/c_gasto.xhtml" x="1150" y="1050" zoom="true"/>
+        <Node id="administracion/empresa.xhtml" x="900" y="150" zoom="true"/>
+        <Node id="*" x="1179" y="525" zoom="false"/>
+        <Node id="controles/c_persona.xhtml" x="900" y="900" zoom="true"/>
+        <Node id="empresa/ventas/comisiones.xhtml" x="900" y="450" zoom="true"/>
+        <Node id="empresa/reportes/reportes.xhtml" x="400" y="900" zoom="true"/>
+        <Node id="controles/ventas/c_venta_producto.xhtml" x="1400" y="750" zoom="true"/>
+        <Node id="login.xhtml" x="1482" y="833" zoom="true"/>
+        <Node id="empresa/almacen/transferencias.xhtml" x="150" y="300" zoom="true"/>
+        <Node id="empresa/ventas/movil/venta_m.xhtml" x="1150" y="450" zoom="true"/>
+        <Node id="controles/ventas/c_cambio_usuario.xhtml" x="2650" y="150" zoom="true"/>
+        <Node id="controles/ventas/c_cobro.xhtml" x="400" y="1350" zoom="true"/>
+        <Node id="controles/c_contadordinero.xhtml" x="1150" y="150" zoom="true"/>
+        <Node id="controles/c_configuracion.xhtml" x="650" y="1050" zoom="true"/>
+        <Node id="empresa/ventas/venta.xhtml" x="650" y="300" zoom="true"/>
+        <Node id="admin/plan_venta.xhtml" x="2400" y="150" zoom="true"/>
+        <Node id="controles/ventas/c_devolucion_detalle.xhtml" x="900" y="1050" zoom="true"/>
+        <Node id="empresa/caja/terminal.xhtml" x="1150" y="600" zoom="true"/>
+        <Node id="visor.xhtml" x="1150" y="450" zoom="true"/>
+        <Node id="catalogos/tipoGasto.xhtml" x="717" y="1117" zoom="true"/>
+        <Node id="empresa/reportes/rep_inventario_critico.xhtml" x="150" y="1200" zoom="true"/>
+        <Node id="controles/c_cliente_esp.xhtml" x="150" y="150" zoom="true"/>
+        <Node id="controles/catalogos/c_linea.xhtml" x="400" y="750" zoom="true"/>
+        <Node id="controles/ventas/c_devolucion.xhtml" x="1400" y="900" zoom="true"/>
+        <Node id="test.xhtml" x="1900" y="450" zoom="true"/>
+        <Node id="controles/c_impresoras.xhtml" x="400" y="1200" zoom="true"/>
+        <Node id="controles/ventas/c_ventas_sin_terminar.xhtml" x="150" y="1500" zoom="true"/>
+        <Node id="empresa/productos/productos.xhtml" x="1650" y="150" zoom="true"/>
+        <Node id="empresa/caja/caja.xhtml" x="150" y="450" zoom="true"/>
+        <Node id="controles/ventas/c_transferencia.xhtml" x="1650" y="600" zoom="true"/>
+        <Node id="empresa/cliente/cliente.xhtml" x="1150" y="750" zoom="true"/>
+        <Node id="controles/c_transferencia.xhtml" x="150" y="1350" zoom="true"/>
+        <Node id="controles/c_empresa.xhtml" x="150" y="900" zoom="true"/>
+        <Node id="catalogos/almacen.xhtml" x="400" y="150" zoom="true"/>
+        <Node id="controles/ventas/c_cancelar_venta.xhtml" x="1900" y="600" zoom="true"/>
+        <Node id="controles/catalogos/c_marca.xhtml" x="400" y="450" zoom="true"/>
+        <Node id="administracion/perfil.xhtml" x="650" y="900" zoom="true"/>
+        <Node id="error.xhtml" x="400" y="1500" zoom="true"/>
+        <Node id="empresa/almacen/diagsEntrada.xhtml" x="1400" y="300" zoom="true"/>
+        <Node id="empresa/notificaciones/notificaciones.xhtml" x="1389" y="642" zoom="true"/>
+        <Node id="admin/plan_venta_menu.xhtml" x="150" y="750" zoom="true"/>
+        <Node id="administracion/usuario.xhtml" x="2150" y="150" zoom="true"/>
+        <Node id="controles/c_contacto.xhtml" x="1400" y="150" zoom="true"/>
+        <Node id="empresa/reportes/rep_gastos.xhtml" x="400" y="600" zoom="true"/>
+        <Node id="controles/ventas/c_corte.xhtml" x="1150" y="900" zoom="true"/>
+        <Node id="controles/c_cotizadorenvio.xhtml" x="2400" y="300" zoom="true"/>
+        <Node id="empresa/almacen/salida_producto.xhtml" x="1400" y="600" zoom="true"/>
+        <Node id="controles/catalogos/c_acabado.xhtml" x="650" y="450" zoom="true"/>
+        <Node id="empresa/ventas/diagsVentas.xhtml" x="400" y="1050" zoom="true"/>
+        <Node id="empresa/almacen/factura.xhtml" x="650" y="150" zoom="true"/>
+        <Node id="controles/ventas/c_retiro.xhtml" x="1650" y="750" zoom="true"/>
+        <Node id="empresa/promocion/promocion.xhtml" x="1397" y="682" zoom="true"/>
+        <Node id="empresa/almacen/entrada_producto.xhtml" x="900" y="600" zoom="true"/>
+    </Scope>
+    <Scope Scope="All Faces Configurations"/>
+</Scene>

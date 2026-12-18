@@ -1,0 +1,70 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmComisiones" style="background: #fff;">
+                <p:growl id="growl_empleado" showDetail="false" sticky="false" />
+                <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid" class="modulos" >
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label.comision}" /></h2>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:panelGrid id="pnlParametros" columns="6" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <h:panelGroup>
+                        <p:outputLabel for="calFechaDe" value="#{label.fecha}" />
+                        <p:datePicker id="calFechaDe" value="#{comisionBean.lstRango}" maxdate="#{comisionBean.fechaLimite}" showIcon="true"
+                                      monthNavigator="true" yearNavigator="true" selectionMode="range" rangeSeparator="-"
+                                      locale="es" pattern="dd/MM/yyyy" readonlyInput="true" >
+                        </p:datePicker>
+                    </h:panelGroup>            
+                    <p:selectBooleanCheckbox id="chkIncOfertas" value="#{comisionBean.incluirOfertas}" itemLabel="#{label.incluir_ofertas}" />
+                    <p:selectBooleanCheckbox id="chkMostrarVentas" value="#{comisionBean.mostrarVentas}" itemLabel="#{label.mostrar_ventas}" >
+                        <p:ajax event="change" update="dtComisiones" />
+                    </p:selectBooleanCheckbox>
+                    <h:panelGroup>
+                        <p:outputLabel for="txtComisionXpar" value="#{label.comision}:" />
+                        <p:spacer width="3" />
+                        <p:tooltip for="@next" value="#{msj.comision_tip}" />
+                        <p:inputNumber id="txtComisionXpar" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$" size="6"
+                                       value="#{comisionBean.comisionXpar}" >
+                            <p:ajax event="change" update="dtComisiones" />
+                        </p:inputNumber>
+                    </h:panelGroup>
+                    <p:spacer/>
+                    <h:panelGroup>
+                        <p:tooltip for="@next" value="#{label.buscar}" />
+                        <p:commandButton id="btnBuscar" title="#{label.buscar}" icon="pi pi-search" 
+                                     process="@this pnlParametros"
+                                     actionListener="#{comisionBean.cargar_comisiones}" update="dtComisiones"/>
+                    </h:panelGroup>
+                </p:panelGrid>                                
+                <p:dataTable reflow="true" id="dtComisiones" value="#{comisionBean.lstComision}" var="com" emptyMessage="#{msj.sin_registros}" paginator="true"
+                             rows="10">
+                    <p:column headerText="#{label.empleado}" sortable="true" sortBy="#{com.vendedor}" >
+                        <h:outputText value="#{com.vendedor}" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad}" style="text-align: center;" sortable="true" sortBy="#{com.cantidad}">
+                        <h:outputText value="#{com.cantidad}" />
+                    </p:column>                    
+                    <p:column headerText="#{label.venta}" rendered="#{comisionBean.mostrarVentas}" style="text-align: center;" sortable="true" sortBy="#{com.total}">
+                        <h:outputText value="#{com.total}" >
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.total} #{label.comision}" style="text-align: center;" sortable="true" sortBy="#{com.cantidad}">
+                        <h:outputText value="#{com.cantidad * comisionBean.comisionXpar}" >
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </h:outputText>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:head>
+        <title>Mi Sistema Vende Más</title>
+        <link rel="shortcut icon" href="#{resource['favicon.ico']}" />
+        <h:outputStylesheet name="css/styles.css" />
+        <h:outputScript name="js/sweetalert2@11.js" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    </h:head>
+    <h:body>
+       <script type="text/javascript">
+            /*<![CDATA[*/
+            if (window.location.port !== "" && window.location.port !== "80" && window.location.port !== "443") {
+                window.location.href = window.location.protocol + "//" + window.location.hostname + window.location.pathname + window.location.search + window.location.hash;
+            }
+            /*]]>*/
+        </script>
+        <h:form id="frmlogin">
+            <div class="login-container">
+                <p:panel header="Mi Sistema Vende Más" styleClass="login-panel">
+                    <h:panelGrid id="pgLogin" columns="1" styleClass="login-grid">
+                        <p:inputText id="id" value="#{loginBean.idEmpresa}"
+                                     styleClass="login-input"
+                                     required="true" requiredMessage="#{msj['id_requerido']}"
+                                     placeholder="#{label['id_empresa']}" />
+                        <p:inputText id="login" value="#{loginBean.login}"
+                                     styleClass="login-input"
+                                     required="true" requiredMessage="#{msj['user_requerido']}"
+                                     placeholder="#{label['usuario']}" />
+                        <p:password id="password" value="#{loginBean.password}"
+                                    placeholder="#{label.password}" styleClass="login-input"
+                                    redisplay="true"
+                                    toggleMask="true"
+                                    required="true" requiredMessage="#{msj['password_requerido']}" />
+                        <p:selectOneMenu id="cboIdioma" value="#{configuracionBean.idioma}"
+                                         immediate="true"
+                                         valueChangeListener="#{configuracionBean.idiomaChanged}">
+                            <f:selectItems value="#{configuracionBean.lstIdiomas}" />
+                            <p:ajax event="change" update="pgLogin" />
+                        </p:selectOneMenu>
+                        <p:selectBooleanCheckbox id="remember" value="#{loginBean.remember}" itemLabel="#{label['recordar_id']}" />
+                        <p:commandButton value="#{label['login']}"
+                                         icon="pi pi-sign-in"
+                                         action="#{loginBean.iniciarSesion}"
+                                         update="pgLogin, growl" styleClass="login-button"/>
+                    </h:panelGrid>
+                </p:panel>
+                <p:growl id="growl" showDetail="true" />
+            </div>
+        </h:form>
+    </h:body>
+</html>

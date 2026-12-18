@@ -1,0 +1,160 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmProveedor" style="background: #fff;">
+                <p:growl id="growl_proveedor" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['proveedor']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.nuevo} #{label.proveedor.toLowerCase()}" />
+                            <p:commandButton id="btnAddProveedor" icon="pi pi-plus" title="#{label.nuevo} #{label.proveedor.toLowerCase()}" 
+                                                     immediate="true" update="frmProveedor:d_proveedor"
+                                             actionListener="#{proveedorBean.nuevo_proveedor}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="frmProveedor:dtProveedor" process="@this"
+                                             actionListener="#{proveedorBean.cargarProveedores}" /> 
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtProveedor" var="item" value="#{proveedorBean.lstProveedor}"
+                             paginator="true" rows="10" 
+                             emptyMessage="#{msj.sin_registros}">                        
+                    <p:column headerText="#{label['proveedor']}" filterBy="#{item.nombre}" filterMatchMode="contains" >
+                        <h:outputText value="#{item.nombre.toUpperCase()}" />
+                        <h:outputText value=" (#{item.rfc.toUpperCase()})" rendered="#{!(item.rfc eq null) and !(item.rfc eq '')}" />
+                    </p:column>
+                    <p:column headerText="#{label['contacto']}" >
+                        <h:outputText value="#{contactoBean.obtenerContacto(item)}" escape="false" />
+                    </p:column>
+                    <p:column headerText="#{label.marca}" >
+                        <p:dataList emptyMessage="#{msj.sin_registros}"  var="pm" value="#{proveedorBean.listarMarcas(item.proveedorMarcaList)}" type="definition">
+                            #{pm.idMarca.nombre}
+                        </p:dataList>
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditProveedor" icon="pi pi-file-edit" oncomplete="PF('popproveedor').show();" 
+                                         update="frmProveedor:d_proveedor" immediate="true" title="#{label.editar}" styleClass="ui-button-warning"
+                                         actionListener="#{proveedorBean.editar_proveedor(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.agregar_editar} #{label.marca.toLowerCase()}" />
+                        <p:commandButton id="btnAddMarca" icon="pi pi-plus" oncomplete="PF('popmarcaprov').show();" styleClass="ui-button-info"
+                                         update="frmProveedor:d_marca_prov" immediate="true" title="#{label.agregar_editar} #{label.marca.toLowerCase()}" 
+                                         actionListener="#{proveedorBean.cargarMarcasProveedor(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.proveedor.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarProveedor" icon="pi pi-trash" actionListener="#{proveedorBean.borrar_proveedor(item)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.proveedor.toLowerCase()}" update="frmProveedor:dtProveedor" >
+                            <p:confirm header="Borrar" message="#{msj.borrar} #{label.proveedor} #{item.nombre}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>                           
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="2" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>                            
+                    </p:column>
+                </p:dataTable>
+                <p:dialog id="d_proveedor" widgetVar="popproveedor" dynamic="true" position="center" header="#{label['proveedor']}"
+                          width="30vw" fitViewport="true" responsive="true" modal="true" closeOnEscape="true"
+                          resizable="false">
+                    <p:ajax event="close" update="frmProveedor:dtProveedor" listener="#{proveedorBean.cargarProveedores}"/>
+                    <p:panelGrid id="pngProveedor" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtNombreProveedor" value="#{label['proveedor']}" />
+                        <p:inputText id="txtNombreProveedor" value="#{proveedorBean.proveedor.nombre}" oninput="this.value = this.value.toUpperCase()" 
+                                     maxlength="50" required="true" converter="toUpperCaseConverter" >                                
+                        </p:inputText>
+
+                        <p:outputLabel for="txtRfcProveedor" value="#{label['rfc']}" />
+                        <p:inputText id="txtRfcProveedor" value="#{proveedorBean.proveedor.rfc}" oninput="this.value = this.value.toUpperCase()" 
+                                     maxlength="15" required="false" converter="toUpperCaseConverter" >                                
+                        </p:inputText>
+
+                        <p:outputLabel for="txtRazonSocial" value="#{label['razon_social']}" />
+                        <p:inputText id="txtRazonSocial" value="#{proveedorBean.proveedor.razonSocial}" oninput="this.value = this.value.toUpperCase()" 
+                                     maxlength="100" required="false" converter="toUpperCaseConverter" >                                
+                        </p:inputText>
+
+                        <h:outputLabel for="txtContacto" value="#{label.contacto}" />
+                        <h:panelGroup>
+                            <h:outputText id="txtContacto" value="#{contactoBean.obtenerContacto(proveedorBean.proveedor)}" escape="false" />
+                            <p:commandButton id="btnAddContacto" title="#{label['agregar_editar']} #{label['contacto']}" icon="pi pi-id-card" process="@this pnlProveedor" 
+                                             update="frmProveedor:d_contacto_" action="#{proveedorBean.agregarContacto}" rendered="#{proveedorBean.proveedor.idProveedor != null}" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton id="btnGuardarProveedor" icon="pi pi-save" update="pngProveedor,frmProveedor:growl_proveedor"
+                                         process="@this pngProveedor"
+                                         title="#{label.guardar}" action="#{proveedorBean.guardar}" />
+                        <p:spacer width="3" />
+                        <p:tooltip for="@next" value="#{label.nuevo}" />
+                        <p:commandButton id="btnNuevoProveedor" icon="pi pi-file-o" update="frmProveedor:pngProveedor" immediate="true"
+                                         process="@this pnlProveedor" title="#{label.nuevo}" action="#{proveedorBean.nuevo_proveedor}" /> 
+                    </div>                                       
+                </p:dialog>
+                <p:dialog id="d_marca_prov" widgetVar="popmarcaprov" dynamic="true" position="center" header="#{label.agregar} #{label['marca']}" resizable="false" 
+                          width="40vw" fitViewport="true" responsive="true" modal="true">
+                    <p:ajax event="close" update="frmProveedor" listener="#{proveedorBean.cargarProveedores()}"/>
+                    <b><p:outputLabel value="#{label.proveedor}: #{proveedorBean.proveedor.nombre.toUpperCase()}" /></b>
+                    <p:panelGrid id="pnlMarca" columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <h:panelGroup>
+                            <div style="width: 100%; text-align: right;">
+                                <p:tooltip for="@next" value="#{label.agregar} #{label.marca.toLowerCase()}" />
+                                <p:commandButton id="btnAddMarca" icon="pi pi-plus" title="#{label.agregar} #{label.marca.toLowerCase()}" 
+                                                 immediate="true" update="frmProveedor:d_marca"
+                                                 actionListener="#{proveedorBean.nueva_marca}" />
+                            </div>
+                            <p:selectManyMenu id="smmMarcas" value="#{proveedorBean.lstMarcaSeleccionadas}" 
+                                              filter="true" filterMatchMode="contains" filterNormalize="true"
+                                              showCheckbox="true" required="true">
+                                <p:ajax event="itemSelect" listener="#{proveedorBean.ordenar_lista()}" update="smmMarcas" />
+                                <f:selectItems value="#{proveedorBean.lstMarcas}"
+                                               var="marca"
+                                               itemValue="#{marca}"
+                                               itemLabel="#{marca.nombre.toUpperCase()}" />
+                            </p:selectManyMenu>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    <div style="text-align: right; width: 100%;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton id="btnGuardarMarca" icon="pi pi-save" update="pnlMarca,frmProveedor:growl_proveedor"
+                                         process="@this pnlMarca"
+                                         title="#{label.guardar}" action="#{proveedorBean.guardar_marca}" />
+                    </div>                    
+                </p:dialog>
+                <!-- Marca -->
+                <p:dialog id="d_marca" widgetVar="popmarca" header="#{label['marca']}" dynamic="true" appendTo="@(body)" 
+                          width="30vw" fitViewport="true" modal="true"
+                          resizable="false" position="center" responsive="true">
+                    <p:ajax event="close" listener="#{proveedorBean.cargarMarcasProveedor()}" update="frmProveedor:pnlMarca"/>
+                    <ui:include src="/controles/catalogos/c_marca.xhtml" />
+                </p:dialog>
+                <!-- Contacto -->
+                <p:dialog id="d_contacto_" widgetVar="popcontacto" appendTo="@(body)" dynamic="true" position="center" header="#{label['contacto']}" resizable="false"
+                          width="70vw" fitViewport="true" responsive="true" modal="true">
+                    <p:ajax event="close" update="frmProveedor:d_proveedor" oncomplete="PF('popproveedor').show();"/>
+                    <f:facet name="head">
+                        <h:outputText value="#{label['contacto']}" />
+                    </f:facet>
+                    <ui:include src="/controles/c_contacto.xhtml" />
+                </p:dialog>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

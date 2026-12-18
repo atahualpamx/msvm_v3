@@ -1,0 +1,1032 @@
+/* ==========================================================================
+   RESET & LAYOUT BASE
+   ========================================================================== */
+html, body, div, span, applet, object, iframe,
+p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, font, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, legend,
+table, caption, tbody, tfoot, thead, tr, th, td {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    vertical-align: baseline;
+    background: transparent;
+    font-size: 10pt !important;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Evita el scroll vertical no deseado en la pantalla principal */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #34495e;
+    overflow: hidden;
+}
+
+.top {
+    background-color: #1a252f;
+    color: white;
+    padding: 0 !important;
+    text-align: center;
+    flex: 0 0 auto; /* No se estira ni se encoge */
+    z-index: 100;
+}
+
+.content {
+    flex: 1 1 auto; /* Toma todo el espacio disponible entre Top y Bottom */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-y: auto; /* Si el contenido central crece, solo esta zona tendrá scroll */
+    overflow-x: hidden;
+    padding: 0 !important;
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   MENÚBAR / DESKTOP & MOBILE MENU (MEJORADO Y SIN AMONTONAMIENTO)
+   ========================================================================== */
+.menu,
+.desktop-menu.ui-menubar {
+    background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%) !important;
+    border: none !important;
+    border-radius: 0px !important;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25) !important;
+    padding: 0 10px !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+/* Lista del menú principal */
+.desktop-menu.ui-menubar .ui-menubar-root-list {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Forzar color blanco y estilos limpios a los textos e iconos del menú superior */
+.desktop-menu.ui-menubar .ui-menuitem-link,
+.desktop-menu.ui-menubar .ui-menuitem-text,
+.desktop-menu.ui-menubar .ui-menuitem-icon,
+.desktop-menu.ui-menubar .ui-submenu-icon {
+    color: #ffffff !important;
+    text-shadow: none !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+
+/* Pestañas / Elementos principales */
+.desktop-menu .ui-menuitem-link {
+    padding: 8px 14px !important;
+    border-radius: 4px !important;
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.desktop-menu .ui-menuitem-link:not(.ui-state-disabled):hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+/* Estado activo / submenú abierto */
+.desktop-menu .ui-menuitem.ui-menuitem-active > .ui-menuitem-link,
+.desktop-menu .ui-menuitem-link.ui-state-active {
+    background-color: #2980b9 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Opciones desplegables (Submenús) */
+.desktop-menu .ui-menu-child {
+    background-color: #ffffff !important;
+    border: 1px solid #d5dbdb !important;
+    border-radius: 6px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25) !important;
+    padding: 6px !important;
+    margin-top: 4px !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-link {
+    padding: 8px 12px !important;
+    border-radius: 4px !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-text {
+    color: #2c3e50 !important;
+    text-shadow: none !important;
+    font-weight: 500 !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-icon {
+    color: #7f8c8d !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-link:not(.ui-state-disabled):hover {
+    background-color: #ebf5fb !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-link:not(.ui-state-disabled):hover .ui-menuitem-text {
+    color: #1f618d !important;
+    font-weight: bold !important;
+}
+
+.desktop-menu .ui-menu-child .ui-menuitem-link:not(.ui-state-disabled):hover .ui-menuitem-icon {
+    color: #1f618d !important;
+}
+
+/* Facet derecho (Badges, usuario, select) - Corregido para evitar amontonamiento */
+.desktop-menu .ui-menubar-end {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    margin-left: auto !important;
+    padding-right: 5px !important;
+    height: 100% !important;
+}
+
+.desktop-menu .ui-selectonemenu {
+    margin-right: 4px !important;
+    font-size: 12px !important;
+    border-radius: 4px !important;
+    overflow: hidden;
+}
+
+.desktop-menu .ui-selectonemenu-label {
+    background: #34495e !important;
+    color: white !important;
+    border: 1px solid #4a627a !important;
+    font-weight: 600 !important;
+    padding: 4px 10px !important;
+}
+
+.desktop-menu .p-overlay-badge.ui-button {
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    padding: 4px 8px !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.desktop-menu .p-overlay-badge.ui-button .ui-icon {
+    font-size: 16px !important;
+}
+
+.desktop-menu .p-badge.ui-badge {
+    position: absolute !important;
+    top: -2px;
+    right: -2px;
+    z-index: 2;
+    background-color: #e74c3c !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+}
+
+.desktop-menu .ui-menubutton {
+    margin-left: 4px !important;
+}
+
+.desktop-menu .ui-menubutton > button {
+    background-color: #27ae60 !important;
+    border-color: #219150 !important;
+    color: white !important;
+    font-weight: 600 !important;
+    border-radius: 4px !important;
+    padding: 4px 12px !important;
+}
+
+.desktop-menu .ui-menubutton > button:hover {
+    background: #219150 !important;
+}
+
+/* ==========================================================================
+   AJUSTE DE FONDO PANTALLA INICIO (frmInicio / start_background)
+   ========================================================================== */
+.start_background {
+    width: 100% !important;
+    min-height: 100% !important;
+    height: 100% !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 15px !important;
+    overflow: hidden !important; /* Evita cualquier overflow de barra de desplazamiento */
+}
+
+/* ==========================================================================
+   FOOTER DELGADO, OSCURO Y DISTRIBUIDO
+   ========================================================================== */
+.bottom {
+    background-color: #1a252f !important; /* Fondo oscuro sólido */
+    background: #1a252f !important;
+    color: #ffffff !important;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 15px !important;
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center !important;
+    border-top: 1px solid #2c3e50;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.4);
+    font-size: 8.5pt !important;
+}
+
+/* El formulario ocupa todo el ancho */
+.bottom form {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Forzar a la tabla de PrimeFaces a comportarse como tabla al 100% de ancho */
+.bottom .ui-panelgrid,
+.bottom table {
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    table-layout: fixed !important; /* Fuerza proporciones exactas */
+}
+
+.bottom .ui-panelgrid-content,
+.bottom tr {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Configurar las 3 celdas (Izquierda, Centro, Derecha) */
+.bottom td,
+.bottom .ui-panelgrid-cell {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    vertical-align: middle !important;
+    font-size: 8.5pt !important;
+    white-space: nowrap !important;
+}
+
+/* Columna 1 (Izquierda: Transferencias) */
+.bottom td:nth-child(1) {
+    width: 33.33% !important;
+    text-align: left !important;
+}
+
+/* Columna 2 (Centro: Reloj) */
+.bottom td:nth-child(2) {
+    width: 33.33% !important;
+    text-align: center !important;
+}
+
+/* Columna 3 (Derecha: Tienda) */
+.bottom td:nth-child(3) {
+    width: 33.33% !important;
+    text-align: right !important;
+}
+
+/* Colores de texto dentro del bottom */
+.bottom a,
+.bottom .ui-commandlink {
+    color: #76d7c4 !important; /* Verde turquesa legible */
+    font-weight: bold !important;
+    text-decoration: none !important;
+    font-size: 8.5pt !important;
+}
+
+.bottom a:hover,
+.bottom .ui-commandlink:hover {
+    color: #a3e4d7 !important;
+    text-decoration: underline !important;
+}
+
+.bottom label,
+.bottom span,
+.bottom .ui-outputlabel {
+    color: #ffffff !important; /* Blanco para nombre de tienda / etiquetas */
+    font-size: 8.5pt !important;
+    font-weight: 600 !important;
+}
+
+.bottom .ui-clock {
+    border: none !important;
+    background: transparent !important;
+    color: #f1c40f !important; /* Amarillo/Dorado para el reloj */
+    font-weight: bold !important;
+    font-size: 8.5pt !important;
+    padding: 0 !important;
+    display: inline-block !important;
+}
+
+/* ==========================================================================
+   TOOLBAR DE VENTAS
+   ========================================================================== */
+.menu-toolbar.ui-toolbar {
+    background: #34495e;
+    border: none;
+    padding: 5px 10px;
+}
+
+.menu-toolbar .ui-toolbar-group-left,
+.menu-toolbar .ui-toolbar-group-right {
+    display: flex;
+    align-items: center;
+}
+
+.menu-toolbar .toolbar-label {
+    font-size: 20pt !important;
+    color: #ffffff !important;
+    font-weight: normal;
+    white-space: nowrap;
+}
+
+.menu-toolbar .toolbar-consecutivo {
+    font-size: 20pt !important;
+    color: #ffc107 !important;
+    font-weight: bolder;
+    margin-right: 5px;
+}
+
+.menu-toolbar .ui-button {
+    background: #28a745;
+    color: white !important;
+    border: 1px solid #28a745;
+    font-size: 14px !important;
+    transition: background-color 0.2s;
+}
+
+.menu-toolbar .ui-button:hover {
+    background: #28634f;
+}
+
+.menu-toolbar .toolbar-main-btn {
+    background: #28a745 !important;
+    color: white !important;
+    border-color: #1e7e34 !important;
+}
+
+.menu-toolbar .toolbar-main-btn:hover {
+    background: #1e7e34 !important;
+}
+
+.menu-toolbar .toolbar-corte-btn {
+    background: #007bff !important;
+    color: white !important;
+    border-color: #0056b3 !important;
+}
+
+.menu-toolbar .toolbar-corte-btn:hover {
+    background: #0056b3 !important;
+}
+
+.menu-toolbar .toolbar-success-btn {
+    background: #20c997 !important;
+    color: black !important;
+    font-weight: bold !important;
+    border-color: #1c9874 !important;
+}
+
+.menu-toolbar .toolbar-negative-btn {
+    background: #dc3545 !important;
+    color: white !important;
+    border-color: #c82333 !important;
+}
+
+.menu-toolbar .toolbar-negative-btn:hover {
+    background: #c82333 !important;
+}
+
+.menu-toolbar .toolbar-help-btn {
+    background: #9c27b0 !important;
+    color: white !important;
+    border-color: #9c27b0 !important;
+}
+
+.menu-toolbar .toolbar-help-btn:hover {
+    background: #891dbb !important;
+}
+
+.menu-toolbar .ui-icon {
+    font-size: 16px !important;
+    line-height: 1;
+}
+
+/* ==========================================================================
+   COMPONENTES VARIOS & PANELES DE OTRAS PANTALLAS
+   ========================================================================== */
+#pnlGral .ui-panel {
+    border: none !important;
+}
+
+.loading-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+}
+
+.resumen .ui-outputlabel-label {
+    font-size: 15pt !important;
+    font-weight: bold;
+}
+
+.resumen-descuento .ui-outputlabel-label {
+    font-size: 15pt !important;
+    font-weight: bold;
+    color: orange;
+}
+
+.resumen-total .ui-outputlabel-label {
+    font-size: 20pt !important;
+    font-weight: bold;
+    color: blue;
+}
+
+.resumen-cobro .ui-outputlabel-label {
+    font-size: 20pt !important;
+    font-weight: bold;
+}
+
+.venta-boton .ui-button-text {
+    font-size: 18pt !important;
+    font-weight: bolder;
+    color: white !important;
+}
+
+.venta-boton-cobrar .ui-button-text {
+    font-size: 18pt !important;
+    font-weight: bolder;
+    background: green !important;
+    color: white !important;
+}
+
+.monto-efectivo .ui-inputfield {
+    font-size: 20pt !important;
+    font-weight: bold !important;
+    color: black !important;
+    background: #cee8f3;
+}
+
+.otro-monto .ui-inputfield {
+    font-size: 18pt !important;
+    font-weight: bold !important;
+    color: black !important;
+    background: #ffa5008a;
+}
+
+body .ui-notificationbar {
+    background: #fbc02d;
+    color: #495057;
+    padding: 0rem;
+    border: 1px solid #dee2e6;
+    height: 50px;
+    z-index: 1000;
+}
+
+.etiqueta {
+    width: 120px;
+    white-space: nowrap;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.control {
+    width: auto;
+}
+
+.resumen-venta h\:panelGroup {
+    margin-bottom: 4px !important;
+}
+
+.resumen-venta label,
+.resumen-venta .ui-selectonemenu,
+.resumen-venta .ui-inputfield,
+.resumen-venta .ui-button,
+.resumen-venta .ui-outputlabel {
+    margin: 0 !important;
+    padding: 2px !important;
+    font-size: 12px;
+}
+
+.resumen-venta .ui-panelgrid td {
+    padding: 2px !important;
+}
+
+.compacto {
+    margin: 0 !important;
+    padding: .5rem !important;
+}
+
+.fila-ajustada td {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+}
+
+.fila-ajustada .ui-panelgrid-cell {
+    padding: .5pt !important;
+}
+
+.amx-notification-bar {
+    border-bottom: 2px solid #e0e0e0 !important;
+    color: #333 !important;
+    padding: 10px 20px !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+}
+
+.amx-notification-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.amx-notification-message {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.notification-icon {
+    font-size: 1.5rem;
+    color: #4CAF50;
+    margin-right: 10px;
+}
+
+.notification-text {
+    font-size: 1.5rem !important;
+    font-weight: bold;
+    color: #333;
+}
+
+.amx-notification-actions .p-button {
+    font-weight: normal;
+}
+
+.notificacion-leida {
+    background-color: #f5f5f5 !important;
+    background-image: none !important;
+    color: #555 !important;
+    font-weight: normal !important;
+}
+
+.notificacion-no-leida {
+    font-weight: bold;
+    color: #337ab7 !important;
+    background-color: #e6f2ff !important;
+    border-left: 4px solid #337ab7 !important;
+}
+
+/* Estatus de Ventas */
+.estatus-recibido {
+    background-color: #e0f7fa !important;
+    background-image: none !important;
+    color: #006064 !important;
+}
+.estatus-pendiente {
+    background-color: #fffde7 !important;
+    background-image: none !important;
+    color: #f9a825 !important;
+}
+.estatus-procesando {
+    background-color: #f3e5f5 !important;
+    background-image: none !important;
+    color: #6a1b9a !important;
+}
+.estatus-enviado {
+    background-color: #e8f5e9 !important;
+    background-image: none !important;
+    color: #2e7d32 !important;
+}
+.estatus-entregado {
+    background-color: #e0f2f1 !important;
+    background-image: none !important;
+    color: #004d40 !important;
+}
+.estatus-cancelado {
+    background-color: #ffebee !important;
+    background-image: none !important;
+    color: #b71c1c !important;
+    font-weight: bold !important;
+}
+
+.form-label {
+    font-weight: bold;
+}
+
+.centrar-filas .ui-datatable-data td {
+    vertical-align: middle;
+}
+
+/* Colores de cuadrícula */
+.color-1 { background-color: rgba(255, 99, 71, 0.85); }
+.color-2 { background-color: rgba(60, 179, 113, 0.85); }
+.color-3 { background-color: rgba(30, 144, 255, 0.85); }
+.color-4 { background-color: rgba(255, 204, 0, 0.85); }
+.color-5 { background-color: rgba(138, 43, 226, 0.85); }
+.color-6 { background-color: rgba(0, 206, 209, 0.85); }
+.color-7 { background-color: rgba(255, 105, 180, 0.85); }
+.color-8 { background-color: rgba(124, 252, 0, 0.85); }
+.color-9 { background-color: rgba(192, 192, 192, 0.85); }
+
+.grid-item:hover {
+    transform: scale(1.05);
+}
+
+/* Corte de caja */
+.corte-main-grid {
+    width: 100% !important;
+}
+
+.corte-panel-denominacion .ui-inputfield {
+    text-align: right;
+    width: 60px;
+}
+
+.corte-panel-denominacion .ui-panelgrid-cell {
+    padding: 3px !important;
+}
+
+.conteo-efectivo-panel {
+    border-right: 1px solid #ddd;
+    padding-right: 15px;
+    margin-right: 5px;
+}
+
+.total-corte {
+    border-top: 2px solid #34495e;
+    padding-top: 10px !important;
+}
+
+.corte-panel-valores .ui-outputlabel,
+.corte-panel-valores .ui-inputfield {
+    text-align: right !important;
+    font-size: 10pt !important;
+    font-weight: bold;
+}
+
+.fila-resaltada {
+    background-color: #f0f8ff !important;
+}
+
+.sobra {
+    color: blue !important;
+    font-weight: bold !important;
+}
+.falta {
+    color: red !important;
+    font-weight: bold !important;
+}
+
+/* Retiro de efectivo */
+.retiro-main-grid {
+    border: none !important;
+    padding: 0 !important;
+}
+
+.retiro-denominaciones-panel,
+.retiro-datos-panel {
+    height: 100%;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.retiro-denominaciones-panel .ui-panel-titlebar,
+.retiro-datos-panel .ui-panel-titlebar {
+    background: #f4f4f4;
+    border-bottom: 1px solid #ccc;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #333;
+}
+
+.retiro-denominaciones-grid.ui-panelgrid .ui-panelgrid-content {
+    padding: 5px;
+}
+
+.retiro-denominaciones-grid .denominacion-label {
+    font-weight: bold;
+    color: #555;
+    text-align: right;
+    padding-right: 5px;
+}
+
+.retiro-denominaciones-grid .total-label {
+    font-size: 1.2em;
+    font-weight: bolder !important;
+    color: #34495e;
+    padding-top: 10px;
+}
+
+.retiro-denominaciones-grid .total-value {
+    font-size: 1.2em;
+    font-weight: bolder !important;
+    color: #dc3545;
+    padding-top: 10px;
+    text-align: left;
+}
+
+.retiro-denominaciones-grid .subtotal-output {
+    font-weight: 500;
+    color: #007bff;
+    text-align: right;
+    padding-right: 15px;
+}
+
+.required-label label:after {
+    content: " *";
+    color: red;
+}
+
+.saldo-output {
+    font-weight: bold;
+    color: #28a745;
+}
+
+.ui-button-success {
+    background: #28a745 !important;
+    color: white !important;
+    border-color: #1e7e34 !important;
+}
+
+.ui-button-success:hover {
+    background: #1e7e34 !important;
+}
+
+.ui-datatable .fila-impar,
+.ui-datatable-odd {
+    background-color: #d7e4ff !important;
+}
+
+.ui-datatable .fila-par,
+.ui-datatable-even {
+    background-color: #FFFFFF !important;
+}
+
+.ancho-completo-ac {
+    width: 90% !important;
+}
+
+.ancho-completo-ac .ui-autocomplete-input {
+    width: 90% !important;
+}
+
+.scanner-container video {
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+/* Modales y Cobro */
+.cobro-flex-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    width: 100%;
+}
+
+.seccion-izquierda {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 300px;
+    gap: 10px;
+}
+
+.seccion-derecha {
+    flex: 1;
+    min-width: 300px;
+}
+
+.transparent-dialog.ui-dialog,
+.transparent-dialog .ui-dialog-content {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.swal2-popup {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.custom-3d-dialog {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 10px 15px rgba(0, 0, 0, 0.2) !important;
+}
+
+.custom-3d-dialog .ui-dialog-content {
+    padding: 0 !important;
+    background: #eef2f5;
+}
+
+.dialog-3d-body {
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+}
+
+.image-frame-3d {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #d1d5db;
+    border-bottom: 2px solid #c4c8cf;
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.25), 0 5px 15px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    transform: rotateX(4deg) rotateY(-2deg);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.image-frame-3d:hover {
+    transform: rotateX(0deg) rotateY(0deg) translateZ(10px);
+    box-shadow: 0 25px 45px -5px rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.styled-3d-image {
+    max-width: 100%;
+    width: 500px;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   MEDIA QUERIES (RESPONSIVO Y ADAPTABILIDAD EN MÓVILES)
+   ========================================================================== */
+
+/* Dispositivos Móviles */
+@media (max-width: 700px) {
+    .top {
+        padding: 5px;
+    }
+
+    /* Footer ajustado en móviles para mantenerse delgado */
+    .bottom {
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 0 8px;
+        font-size: 7.5pt !important;
+    }
+
+    .bottom .centered-content,
+    .bottom .modulos,
+    .ui-clock {
+        font-size: 7.5pt !important;
+    }
+
+    .content {
+        padding: 0 !important;
+        padding-bottom: 30px;
+    }
+
+    .menPermisos {
+        display: block;
+    }
+
+    .barra_notificacion {
+        height: 60px;
+    }
+
+    .ui-toolbar {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .ui-panelgrid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .ui-button .ui-icon {
+        font-size: 1em;
+    }
+
+    .menu {
+        display: flex;
+        background: #1a252f !important;
+        border-width: 0px !important;
+        border-radius: 0px !important;
+    }
+
+    .menu-toolbar {
+        background: #2196f3 !important;
+        border-width: 0px !important;
+        border-radius: 0px !important;
+    }
+
+    #d_configuracion .ui-dialog-content {
+        width: 100% !important;
+        padding: 10px;
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 10px;
+        justify-items: center;
+        align-items: center;
+    }
+
+    .grid-item {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 90px;
+        height: 90px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .grid-icon {
+        width: 45px;
+    }
+
+    .fila-ajustada {
+        width: 100% !important;
+    }
+
+    .cobro-flex-container {
+        flex-direction: column;
+    }
+
+    .seccion-izquierda {
+        order: 1;
+    }
+
+    .seccion-derecha {
+        order: 2;
+    }
+
+    .resumen-pago-inferior {
+        order: 3;
+        position: sticky;
+        bottom: 0;
+        background: #fdfdfd;
+        border-top: 2px solid #34495e !important;
+        z-index: 10;
+        box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        padding: 10px !important;
+    }
+}
+
+/* Pantallas de Escritorio */
+@media (min-width: 701px) {
+    .grid-container {
+        margin-top: -50px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        padding: 20px;
+        justify-items: center;
+        align-items: center;
+    }
+
+    .grid-item {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 170px;
+        height: 170px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .grid-icon {
+        width: 100px;
+    }
+}

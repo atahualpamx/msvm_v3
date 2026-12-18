@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panelGrid id="pnlParametrosInv" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <h:panelGroup>
+            <p:outputLabel for="cboAlmacenInv" value="#{label.almacen}: " />
+            <p:selectOneMenu id="cboAlmacenInv" value="#{reporteInventarioBean.almacenSeleccionado}" converter="almacenConverter">
+                <f:selectItem itemLabel="TODOS" itemValue="#{null}" />
+                <f:selectItems var="alm" value="#{reporteInventarioBean.lstAlmacenes}" itemLabel="#{alm.nombre.toUpperCase()}" itemValue="#{alm}" />
+            </p:selectOneMenu>
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel for="cboEstatusStock" value="Estatus Stock: " />
+            <p:selectOneMenu id="cboEstatusStock" value="#{reporteInventarioBean.estatusStock}">
+                <f:selectItem itemLabel="TODOS" itemValue="TODOS" />
+                <f:selectItem itemLabel="BAJO MÍNIMO" itemValue="BAJO_MINIMO" />
+                <f:selectItem itemLabel="SOBRE-STOCK" itemValue="SOBRE_STOCK" />
+            </p:selectOneMenu>
+        </h:panelGroup>
+        <p:spacer />
+        <p:commandButton icon="pi pi-search" title="#{label.buscar}" update="tblStock" actionListener="#{reporteInventarioBean.consultarInventarioCritico}" />
+    </p:panelGrid>
+    <p:panel id="pnlResultadoStock">
+        <p:dataTable id="tblStock" var="item" value="#{reporteInventarioBean.lstStockCritico}" emptyMessage="#{msj.sin_registros}"
+                     styleClass="mitabla centrar-filas" scrollable="true" scrollHeight="350">
+            <p:column headerText="#{label.almacen.toUpperCase()}">
+                <h:outputText value="#{item.almacenNombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave.toUpperCase()}">
+                <h:outputText value="#{item.claveProducto.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.marca.toUpperCase()}">
+                <h:outputText value="#{item.marcaNombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color.toUpperCase()}">
+                <h:outputText value="#{item.colorNombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla.toUpperCase()} (MEX)">
+                <h:outputText value="#{item.tallaMex.toUpperCase()}" />
+            </p:column>
+            <!-- Mínimo con formato dinámico de decimales -->
+            <p:column headerText="#{label.minimo.toUpperCase()}">
+                <h:outputText value="#{item.cantidadMinima}">
+                    <f:convertNumber minFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     locale="es_MX" />
+                </h:outputText>
+            </p:column>
+            <!-- Existencia Actual con formato dinámico de decimales -->
+            <p:column headerText="#{label.existencia_actual.toUpperCase()}" style="font-weight: bold;">
+                <h:outputText value="#{item.existencia}" style="color: #{item.existencia &lt;= item.cantidadMinima ? 'red' : 'green'};">
+                    <f:convertNumber minFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     locale="es_MX" />
+                </h:outputText>
+            </p:column>
+            <!-- Máximo con formato dinámico de decimales -->
+            <p:column headerText="#{label.maximo.toUpperCase()}">
+                <h:outputText value="#{item.cantidadMaxima}">
+                    <f:convertNumber minFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{item.permiteDecimales ? item.decimalesMostrados : 0}" 
+                                     locale="es_MX" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="#{label.estado}">
+                <h:outputText value="#{item.estatus.toUpperCase()}" styleClass="badge" />
+            </p:column>
+        </p:dataTable>
+    </p:panel>
+</ui:composition>

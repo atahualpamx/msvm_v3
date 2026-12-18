@@ -1,0 +1,269 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panelGrid id="pnlEntrada" columns="1">        
+        <p:tabView id="tvEntrada">
+            <p:tab id="tabTipoEntrada" title="#{label.generales_empresa}" titleStyle="font-weight: bolder;color: indigo;">
+                <p:panelGrid columns="4" id="pnlFactura" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="cboTipoEntrada" value="#{label.tipo_entrada}" />
+                    <p:selectOneMenu id="cboTipoEntrada" value="#{entradaBean.entrada.idTipoEntrada}" converter="tipoEntradaConverter" required="true">
+                        <p:ajax event="change" listener="#{entradaBean.generarCodigoEntrada}" update="txtCodEnt, d_Entrada"   />
+                        <f:selectItem itemLabel="#{msj['sel_tipo_entrada']}" itemValue="" />
+                        <f:selectItems value="#{entradaBean.lstTipoEntrada}" var="tipoEnt"
+                                       itemLabel="#{tipoEnt.nombre.toUpperCase()}"
+                                       itemValue="#{tipoEnt}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="txtCodEnt" value="#{label.codigo_entrada}" />
+                    <p:inputText id="txtCodEnt" value="#{entradaBean.codigoEntrada}" readonly="true" />
+                    <p:outputLabel for="cboTienda" value="#{label.tienda}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboTienda" value="#{entradaBean.tienda}" converter="tiendaConverter" required="true"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <p:ajax event="change" listener="#{entradaBean.cambiarTienda}" update="cboAlmacen"/>
+                            <f:selectItem itemLabel="#{msj['sel_tienda']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstTienda}" var="tienda"
+                                           itemLabel="#{tienda.nombre.toUpperCase()}"
+                                           itemValue="#{tienda}"/>
+                        </p:selectOneMenu>
+                        <p:tooltip for="@next" value="#{label.nuevo}" />
+                        <p:commandButton id="btnAddTienda" icon="pi pi-plus" title="#{label.nuevo}" onkeypress="if (event.keyCode == 13) {
+                                    return false;
+                                }
+                                "
+                                         immediate="true" update="frmEntradaProducto:d_tienda" rendered="false"
+                                         actionListener="#{tiendaBean.nuevo_tienda}" />
+                    </h:panelGroup>
+                    <p:outputLabel for="cboAlmacen" value="#{label.almacen}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboAlmacen" value="#{entradaBean.entrada.idAlmacen}" converter="almacenConverter" required="true"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <f:selectItem itemLabel="#{msj['sel_almacen']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstAlmacen}" var="almacen"
+                                           itemLabel="#{almacen.nombre.toUpperCase()}"
+                                           itemValue="#{almacen}"/>
+                        </p:selectOneMenu>
+                        <p:tooltip for="@next" value="#{label.nuevo}" />
+                        <p:commandButton id="btnAddAlmacen" icon="pi pi-plus" title="#{label.nuevo}" onkeypress="if (event.keyCode == 13) {
+                                    return false; }"
+                                         immediate="true" update="frmEntradaProducto:d_almacen" rendered="false"
+                                         actionListener="#{almacenBean.nuevo_almacen}" />
+                    </h:panelGroup>
+                    <p:outputLabel for="cboProveedor" value="#{label.proveedor}" />
+                    <h:panelGroup>
+                        <p:selectOneMenu id="cboProveedor" value="#{entradaBean.entrada.idProveedor}" converter="proveedorConverter" required="true"
+                                         filter="true" filterMatchMode="contains" filterNormalize="true">
+                            <f:selectItem itemLabel="#{msj['sel_proveedor']}" itemValue="" />
+                            <f:selectItems value="#{entradaBean.lstProveedor}" var="proveedor"
+                                           itemLabel="#{proveedor.nombre.toUpperCase()}"
+                                           itemValue="#{proveedor}"/>
+                        </p:selectOneMenu>
+                        <p:tooltip for="@next" value="#{label.nuevo}" />
+                        <p:commandButton id="btnAddProveedor" icon="pi pi-plus" title="#{label.nuevo}" onkeypress="if (event.keyCode == 13) {
+                                    return false;
+                                }"
+                                         immediate="true" update="frmEntradaProducto:d_proveedor" rendered="#{!entradaBean.entrada.migrado}"
+                                         actionListener="#{proveedorBean.nuevo_proveedor}" />
+                    </h:panelGroup>
+                    <p:outputLabel for="calFechaRecepcion" value="#{label.fecha_recepcion}" />
+                    <p:datePicker  id="calFechaRecepcion" value="#{entradaBean.entrada.fechaRecepcion}" showIcon="true"
+                                   maxdate="#{entradaBean.fechaActual}" readonlyInput="true"
+                                   locale="es" pattern="dd/MM/yyyy" required="true">
+                    </p:datePicker >
+                </p:panelGrid>
+            </p:tab>
+            <p:tab id="tabFactura" title="#{label.datos_facturacion}" titleStyle="font-weight: bolder;color: red;">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="txtNumeroFactura" value="#{label.numero_factura}" />
+                    <p:inputText id="txtNumeroFactura" maxlength="10" value="#{entradaBean.entrada.numeroFactura}" 
+                                 required="#{entradaBean.entrada.idTipoEntrada.obligatorio}" >
+                    </p:inputText>
+                    <p:outputLabel for="calFechaFactura" value="#{label.fecha_factura}" />
+                    <p:datePicker id="calFechaFactura" value="#{entradaBean.entrada.fechaFactura}" showIcon="true"
+                                  maxdate="#{entradaBean.fechaActual}" readonlyInput="true"
+                                  locale="es" pattern="dd/MM/yyyy" required="#{entradaBean.entrada.idTipoEntrada.obligatorio}">
+                    </p:datePicker>
+                    <p:outputLabel for="chkIva" value="#{label.incluye_iva}" />
+                    <p:selectBooleanCheckbox id="chkIva" value="#{entradaBean.entrada.incluyeIVA}" >
+                        <p:ajax event="change" update="txtIvaImp"/>
+                    </p:selectBooleanCheckbox>
+                    <p:outputLabel for="txtIvaImp" value="#{label.porcentaje}" />
+                    <p:inputNumber id="txtIvaImp" value="#{entradaBean.entrada.iva}" thousandSeparator="" decimalPlaces="0"
+                                   disabled="#{!entradaBean.entrada.incluyeIVA}"
+                                   decimalSeparator="" required="#{entradaBean.entrada.incluyeIVA}">
+                        <p:ajax />
+                    </p:inputNumber>
+                    <h:panelGroup>
+                        <p:tooltip for="@next" value="#{label['agregar_editar']} #{label['factura'].toLowerCase()}" />
+                        <p:commandButton id="btnAddFactura" icon="pi pi-file-arrow-up"  oncomplete="PF('popfactura').show();" 
+                                         rendered="#{!entradaBean.entrada.migrado}"
+                                         title="#{label['agregar_editar']} #{label['factura']}" onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }
+                                                 " />
+                        <p:spacer width="1" />
+                        <p:tooltip for="@next" value="#{label['ver_archivo']} #{label['factura'].toLowerCase()}" />
+                        <p:commandButton id="btnVerFactura" icon="pi pi-eye" actionListener="#{entradaBean.mostrarFactura}" 
+                                         immediate="true" update="frmEntradaProducto:d_preview" oncomplete="PF('poppreview').show();" 
+                                         rendered="#{entradaBean.entrada.imgFactura != null}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         title="#{label['ver_archivo']} #{label['factura'].toLowerCase()}"/>
+                    </h:panelGroup>
+                </p:panelGrid>
+            </p:tab>
+            <p:tab id="tabPago" title="#{label.metodo_pago}" titleStyle="font-weight: bolder;color: blue;">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="cboFormaPago" value="#{label.forma_pago}" />
+                    <p:selectOneMenu id="cboFormaPago" value="#{entradaBean.entrada.idFormaPago}" converter="formaPagoConverter" required="true"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true">
+                        <p:ajax event="change" update="txtNumCheque, calFechaEmision" />
+                        <f:selectItem itemLabel="#{msj['sel_formaPago']}" itemValue="" />
+                        <f:selectItems value="#{entradaBean.lstFormaPago}" var="formaPago"
+                                       itemLabel="#{formaPago.descripcion.toUpperCase()}"
+                                       itemValue="#{formaPago}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="txtNumCheque" value="#{label.num_cheque}" />
+                    <p:inputText id="txtNumCheque" value="#{entradaBean.entrada.numCheque}" 
+                                 required="#{entradaBean.entrada.idFormaPago.oblitatorioNoCheque}"
+                                 maxlength="30" >
+                    </p:inputText>
+                    <p:outputLabel for="calFechaEmision" value="#{label.fecha_emision}" />
+                    <p:datePicker id="calFechaEmision" value="#{entradaBean.entrada.fechaEmision}" showIcon="true"
+                                  maxdate="#{entradaBean.fechaActual}" readonlyInput="true"
+                                  locale="es" pattern="dd/MM/yyyy" required="true">
+                    </p:datePicker>
+                    <p:outputLabel for="cboBanco" value="#{label.banco}" />
+                    <p:selectOneMenu id="cboBanco" value="#{entradaBean.entrada.idBanco}" converter="bancoConverter"
+                                     style="width: 200px" filterNormalize="true"
+                                     filter="true" filterMatchMode="contains" required="#{entradaBean.entrada.idFormaPago.obligatorioBanco}">
+                        <f:selectItem itemLabel="#{msj['sel_banco']}" itemValue="" />
+                        <f:selectItems value="#{entradaBean.lstBanco}" var="banco"
+                                       itemLabel="#{banco.nombre.toUpperCase()}"
+                                       itemValue="#{banco}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="sobACredito" value="#{label.a_credito}" />
+                    <p:selectBooleanButton id="sobACredito" onLabel="#{label.si}" offLabel="#{label.no}" 
+                                           value="#{entradaBean.entrada.ACredito}"
+                                           onIcon="pi pi-check" offIcon="pi pi-times" style="width:6rem" >
+                        <p:ajax update="pnlContenedorAbonos"/>
+                    </p:selectBooleanButton>                    
+                </p:panelGrid>                
+                <p:panel id="pnlContenedorAbonos" header="#{label.abono}" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <f:facet name="actions">
+                        <p:tooltip for="@next" value="#{label.agregar} #{label.abono.toLowerCase()}" />
+                        <p:commandButton id="bthAddAbono" icon="pi pi-plus" title="#{label.agregar} #{label.abono.toLowerCase()}" actionListener="#{entradaBean.nuevo_abono}"
+                                         update="frmEntradaProducto:d_abono" immediate="true" rendered="#{entradaBean.entrada.ACredito}"
+                                         onkeypress="if (event.keyCode == 13) { return false; }" />
+                    </f:facet>
+                    <p:dataTable reflow="true" id="dtAbonos" value="#{entradaBean.lstEntradaAbono}" var="abono" rendered="#{entradaBean.entrada.ACredito}"
+                                 emptyMessage="#{msj.sin_registros}" style="margin-top: 10px">
+                        <p:column headerText="#{label.fecha_pago}">
+                            <h:outputText value="#{abono.fechaPago}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="#{label.monto}">
+                            <h:outputText value="#{abono.monto}">
+                                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="#{label.forma_pago}">
+                            <h:outputText value="#{abono.idFormaPago.descripcion}" />
+                        </p:column>
+                        <p:column headerText="#{label.referencia}">
+                            <h:outputText value="#{abono.referencia}" />
+                        </p:column>
+                        <f:facet name="footer">
+                            <div style="width: 100%; text-align: right;">
+                                <h:outputText value="#{label.total} #{label.abono.toLowerCase()}: " />
+                                <h:outputText value="#{entradaBean.totalAbonado}">
+                                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                </h:outputText>
+                                <p:separator />
+                                <h:outputText value="#{label.restante}: " />
+                                <h:outputText value="#{entradaBean.totalRestante}">
+                                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                </h:outputText>
+                            </div>
+                        </f:facet>
+                    </p:dataTable>
+                </p:panel>
+            </p:tab>
+            <p:tab id="tabDescuento" title="#{label.descuento}" titleStyle="font-weight: bolder;color: green;">
+                <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="chkApDescuento" value="#{label.aplica_descuento}" />
+                    <p:selectBooleanCheckbox id="chkApDescuento" value="#{entradaBean.entrada.incluyeDescuento}" >
+                        <p:ajax event="change" listener="#{entradaBean.calcularTotal}" update="cboTipoDescuento" />
+                    </p:selectBooleanCheckbox>
+                    <p:outputLabel for="cboTipoDescuento" value="#{label.tipo_descuento}" />
+                    <p:selectOneMenu id="cboTipoDescuento" value="#{entradaBean.entrada.idTipoDescuento}" converter="tipoDescuentoConverter"
+                                     required="#{entradaBean.entrada.incluyeDescuento}" disabled="#{!entradaBean.entrada.incluyeDescuento}"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true" >
+                        <p:ajax event="change" update="txtMontoDescuento" />
+                        <f:selectItem itemLabel="#{msj['sel_tipo_descuento']}" itemValue="" />
+                        <f:selectItems value="#{entradaBean.lstTipoDescuento}" var="tipoDescuento"
+                                       itemLabel="#{tipoDescuento.nombre.toUpperCase()}"
+                                       itemValue="#{tipoDescuento}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="txtMontoDescuento" value="#{label.monto_descuento}" />
+                    <p:inputNumber id="txtMontoDescuento" value="#{entradaBean.entrada.montoDescuento}" 
+                                   thousandSeparator="#{(entradaBean.entrada.idTipoDescuento.simbolo eq '%' ? '' : ',')}"
+                                   decimalSeparator="#{(entradaBean.entrada.idTipoDescuento.simbolo eq '%' ? '' : '.')}"
+                                   decimalPlaces="#{(entradaBean.entrada.idTipoDescuento.simbolo eq '%' ? '0' : '2')}"
+                                   disabled="#{!entradaBean.entrada.incluyeDescuento}"
+                                   symbol="#{entradaBean.entrada.idTipoDescuento.simbolo}" symbolPosition="#{(entradaBean.entrada.idTipoDescuento.simbolo eq '%' ? 's' : 'p')}"
+                                   required="#{entradaBean.entrada.incluyeDescuento}">
+                        <p:ajax event="change" listener="#{entradaBean.calcularTotal}" update="pnlresumen" />
+                    </p:inputNumber>                
+                </p:panelGrid>
+            </p:tab>
+            <p:tab id="tabResumen" title="#{label.resumen}" titleStyle="font-weight: bolder;color: chocolate;">
+                <p:panelGrid columns="3" id="pnlresumen" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                    <p:outputLabel for="txtSubtotal" value="#{label.subtotal}" />
+                    <p:inputNumber id="txtSubtotal" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                   value="#{entradaBean.entrada.montoSubtotal}" required="true" >
+                        <p:ajax event="change" listener="#{entradaBean.calcularTotal}" process="@this pnlEntrada" update="pnlresumen" />
+                    </p:inputNumber>
+                    <p:message for="txtSubtotal" display="icon" />
+                    <p:outputLabel for="txtIva" value="Iva" />
+                    <p:inputNumber id="txtIva" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                   readonly="true" value="#{entradaBean.valorIva}" />
+                    <p:message for="txtIva" display="icon" />
+                    <p:outputLabel for="txtDesc" value="#{label.descuento}" />
+                    <p:inputNumber id="txtDesc" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                   value="#{entradaBean.valorDescuento}" readonly="true" />
+                    <p:message for="txtDesc" display="icon" />
+                    <p:outputLabel for="txtTotal" value="#{label.total}" />
+                    <p:inputNumber id="txtTotal" thousandSeparator="," decimalPlaces="2" decimalSeparator="." symbol="$"
+                                   readonly="true" value="#{entradaBean.entrada.montoTotal}" style="font-weight: bold !important;" />
+                    <p:message for="txtTotal" display="icon" />
+                </p:panelGrid>
+            </p:tab>
+        </p:tabView>
+        <h:panelGroup>
+             <div style="width: 100%; text-align: right;">
+                 <p:tooltip for="@next" value="#{label.guardar}" />
+                 <p:commandButton id="btnGuardarEntrada" icon="pi pi-save" title="#{label.guardar}" actionListener="#{entradaBean.guardar}"
+                                  rendered="#{!entradaBean.entrada.migrado}" onkeypress="if (event.keyCode == 13) {
+                                              return false;
+                                          }"
+                                  update="tabEntrada,frmEntradaProducto:growl_entradaProducto"
+                                  styleClass="ui-button-info"
+                                  process="@this pnlEntrada" />
+             </div> 
+         </h:panelGroup>
+    </p:panelGrid>
+    
+    <!-- Factura -->
+    <p:dialog id="d_Factura" widgetVar="popfactura" header="#{label['factura']}" width="300" resizable="false" responsive="true" >
+        <h:form enctype="multipart/form-data">
+            <p:fileUpload id="fuFactura" listener="#{entradaBean.uploadFactura}" mode="advanced" dragDropSupport="true" skinSimple="true"
+                          chooseButtonTitle="#{label.seleccionar}" label="#{label.seleccionar}"
+                          update="frmEntradaProducto:growl_entradaProducto" auto="true" multiple="false" 
+                          fileLimit="1" allowTypes="/(\.|\/)(jpeg|jpg|png|pdf)$/" />
+        </h:form>
+    </p:dialog>
+</ui:composition>

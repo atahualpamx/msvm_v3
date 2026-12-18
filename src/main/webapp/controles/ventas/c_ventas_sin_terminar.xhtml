@@ -1,0 +1,72 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+    xmlns:f="http://java.sun.com/jsf/core">
+    <!-- Ventas pendientes -->    
+    <p:dialog id="d_pendiente" widgetVar="poppendiente" header="#{label['ventas_sin_terminar']}" dynamic="true" 
+              showEffect="blind" hideEffect="explode" width="95vw" fitViewport="true" modal="true" position="top"
+              resizable="false" closable="true" closeOnEscape="true" responsive="true" >
+        <p:ajax event="close" update="frmVenta" />
+        <p:dataTable id="dtPendiente" var="pend" value="#{ventaBean.lstVentasPendientes}"
+                     editable="true" editMode="cell" resizableColumns="true"  styleClass="centrar-filas"
+                     emptyMessage="#{msj.sin_registros}" lazy="true" scrollable="true" scrollHeight="1000"
+                     paginator="true" rows="10" >
+            <p:column headerText="#{label.cliente}" style="text-align: center; white-space: normal;" groupRow="true" >
+                <h:outputText value="#{pend.idCliente.idPersona.nombre.toUpperCase()} 
+                              #{pend.idCliente.idPersona.primerApellido.toUpperCase()} 
+                              #{pend.idCliente.idPersona.segundoApellido.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.numero_nota}" style="text-align: center;" >
+                <h:outputText value="#{pend.consecutivo}" />
+            </p:column>
+            <p:column headerText="#{label.total} #{label.producto}" style="text-align: center;" >
+                <h:outputText value="#{ventaBean.contar_productos_pendiente(pend.ventaProductoList)}" />
+            </p:column>
+            <p:column headerText="#{label.fecha}" style="text-align: center;" >
+                <h:outputText value="#{pend.fechaVenta}">
+                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                </h:outputText>
+            </p:column>
+            <p:column width="500">
+                <p:dataTable value="#{ventaBean.depurar_productos_pendiente(pend.ventaProductoList)}" lazy="true" 
+                             scrollable="true" scrollHeight="100" scrollRows="5" styleClass="centrar-filas"
+                             var="vpp" emptyMessage="#{msj.sin_registros}" tableStyle="font-size:12px;" >
+                    <p:column headerText="#{label.marca}" style="text-align: center; white-space: normal;" groupRow="true">
+                        <h:outputText value="#{vpp.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.clave}" style="text-align: center; white-space: normal;" groupRow="true">
+                        <h:outputText value="#{vpp.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.color}" style="text-align: center; white-space: normal;" groupRow="true">
+                        <h:outputText value="#{vpp.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.talla}" style="text-align: center;">
+                        <h:outputText value="#{vpp.idTalla.mex}" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                        <h:outputText value="#{vpp.cantidad}" >
+                            <f:convertNumber 
+                            minFractionDigits="#{vpp.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? vpp.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                            maxFractionDigits="#{vpp.idProductoColorTipoMaterial.idProducto.permiteDecimales == 1 ? vpp.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                            locale="en_US" />
+                        </h:outputText>
+                    </p:column>
+                </p:dataTable>
+            </p:column>
+            <p:column style="text-align: center;" width="100">
+                <p:commandButton icon="pi pi-check-circle" title="#{label.cargar}" actionListener="#{ventaBean.cargar_venta(pend)}" immediate="true"
+                                 onkeypress="if (event.keyCode == 13) {
+                                             return false;
+                                         }"
+                                 update="pnlVenta"/>
+                <p:spacer width="3" />
+                <p:commandButton icon="pi pi-trash" title="#{label.borrar}" actionListener="#{ventaBean.borrar_venta(pend)}" immediate="true" styleClass="ui-button-danger"
+                                 onkeypress="if (event.keyCode == 13) {
+                                             return false;
+                                         }"
+                                 update="dtPendiente"/>
+            </p:column>
+        </p:dataTable> 
+    </p:dialog>
+</ui:composition>

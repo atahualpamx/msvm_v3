@@ -1,0 +1,489 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panel id="pnlCotizador">
+        <p:growl id="growl_cotizador" />
+        <div class="ui-g">
+            <div class="ui-g-6">
+                <p:fieldset legend="#{label.origen}">
+                    <div class="ui-g">                       
+                        <div class="ui-g-6">
+                            <p:outputLabel for="txtCodPosFrom" value="#{label['c_p']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtCodPosFrom" value="#{cotizarEnvioBean.addressFrom.postal_code}" maxlength="6" required="true" style="width: 100%;">
+                                <p:ajax event="change" listener="#{cotizarEnvioBean.cpChangeFrom()}" process="@this" update="growl_cotizador cboColoniaFrom txtEstadoFrom txtCiudadFrom focColFrom" />
+                            </p:inputText>
+                        </div>
+                        <div class="ui-g-6">                             
+                            <p:outputLabel for="cboColoniaFrom" value="#{label['colonia']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <h:panelGroup>     
+                                <p:focus id="focColFrom" for="cboColoniaFrom" />
+                                <p:selectOneMenu id="cboColoniaFrom" value="#{cotizarEnvioBean.addressFrom.area_level3}" editable="true" style="width: 100%;"
+                                                 filter="true" filterMatchMode="contains" filterNormalize="true" required="true">
+                                    <f:selectItems value="#{cotizarEnvioBean.codigoPostalFrom.colonias}" var="cols" itemLabel="#{cols}" itemValue="#{cols}" />
+                                </p:selectOneMenu>                 
+                            </h:panelGroup>
+                        </div>
+                        <div class="ui-g-6">                          
+                            <p:outputLabel for="txtEstadoFrom" value="#{label['estado']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtEstadoFrom" 
+                                         value="#{cotizarEnvioBean.addressFrom.area_level1}" required="true" style="width: 100%;"/>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputLabel for="txtCiudadFrom" value="#{label['ciudad']}" />     
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtCiudadFrom" value="#{cotizarEnvioBean.addressFrom.area_level2}" required="true" style="width: 100%;"/>           
+                        </div>
+                    </div>
+                </p:fieldset>
+            </div>
+            <div class="ui-g-6">      
+                <p:fieldset legend="#{label.destino}">
+                    <div class="ui-g">
+                        <div class="ui-g-6">                               
+                            <p:outputLabel for="txtCodPosTo" value="#{label['c_p']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtCodPosTo" value="#{cotizarEnvioBean.addressTo.postal_code}" maxlength="6" required="true" style="width: 100%;"> 
+                                <p:ajax event="change" listener="#{cotizarEnvioBean.cpChangeTo()}" process="@this" update="growl_cotizador focColTo cboColoniaTo txtEstadoTo txtCiudadTo" />
+                            </p:inputText>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputLabel for="cboColoniaTo" value="#{label['colonia']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <h:panelGroup>
+                                <p:focus id="focColTo" for="cboColoniaTo"  />
+                                <p:selectOneMenu id="cboColoniaTo" value="#{cotizarEnvioBean.addressTo.area_level3}" editable="true" required="true" style="width: 100%;"
+                                                 filter="true" filterMatchMode="contains" filterNormalize="true">
+                                    <f:selectItems value="#{cotizarEnvioBean.codigoPostalTo.colonias}" var="cols" itemLabel="#{cols}" itemValue="#{cols}" />
+                                </p:selectOneMenu> 
+                            </h:panelGroup>
+                        </div>
+                        <div class="ui-g-6">                            
+                            <p:outputLabel for="txtEstadoTo" value="#{label['estado']}" />
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtEstadoTo" value="#{cotizarEnvioBean.addressTo.area_level1}" required="true" 
+                                         style="width: 100%;"/>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputLabel for="txtCiudadTo" value="#{label['ciudad']}" />       
+                        </div>
+                        <div class="ui-g-6">
+                            <p:inputText id="txtCiudadTo" value="#{cotizarEnvioBean.addressTo.area_level2}" required="true" style="width: 100%;"/>             
+                        </div>
+                    </div>
+                </p:fieldset>
+            </div>
+        </div>
+        <div class="ui-g">
+            <p:fieldset legend="Empaque">
+                <div class="ui-g ui-g-align-bottom">
+                    <div class="ui-g-6 ui-md-3 ui-lg-2">
+                        <p:outputLabel for="txtLargo" value="#{label.largo}" />    
+                        <h:panelGroup layout="block"> <p:inputNumber id="txtLargo" value="#{cotizarEnvioBean.paqueteValor.length}" decimalPlaces="0" required="true" size="4"/>
+                            <p:spacer width="2" />      
+                            <p:outputLabel value="cm" />
+                        </h:panelGroup>
+                    </div>          
+
+                    <div class="ui-g-6 ui-md-3 ui-lg-2">
+                        <p:outputLabel for="txtAlto" value="#{label.alto}" />
+                        <h:panelGroup layout="block">
+                            <p:inputNumber id="txtAlto" value="#{cotizarEnvioBean.paqueteValor.height}" decimalPlaces="0" 
+                                           required="true" size="4"/>
+                            <p:spacer width="2" />
+                            <p:outputLabel value="cm" />
+                        </h:panelGroup>  
+                    </div>
+
+                    <div class="ui-g-6 ui-md-3 ui-lg-2">
+                        <p:outputLabel for="txtAncho" value="#{label.ancho}" />              
+                        <h:panelGroup layout="block">
+                            <p:inputNumber id="txtAncho" value="#{cotizarEnvioBean.paqueteValor.width}" decimalPlaces="0" required="true" size="4"/>
+                            <p:spacer width="2" />              
+                            <p:outputLabel value="cm" />
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="ui-g-6 ui-md-3 ui-lg-2">            
+                        <p:outputLabel for="txtPeso" value="#{label.peso}" />
+                        <h:panelGroup layout="block">
+                            <p:inputNumber id="txtPeso" value="#{cotizarEnvioBean.paqueteValor.weight}" required="true" size="4"/>            
+                            <p:spacer width="2" />
+                            <p:outputLabel value="kg" />
+                        </h:panelGroup>            
+                    </div>
+                    <div class="ui-g-6 ui-md-3 ui-lg-2">
+                        <br/>
+                        <h:panelGroup>              
+                            <p:tooltip for="btnCotizar" value="#{label.cotizar}" />
+                            <p:commandButton id="btnCotizar" icon="pi pi-calculator" actionListener="#{cotizarEnvioBean.cotizarEnvio}"                      
+                                             process="@this pnlCotizador" update="pnlCotizador" />
+                        </h:panelGroup>
+                    </div>
+                </div>
+            </p:fieldset>
+        </div>
+        <div class="ui-g">
+            <p:dataTable reflow="true" id="dtCotizador" value="#{cotizarEnvioBean.successfulRates}" var="rat" styleClass="centrar-filas" rows="5" paginator="true"
+                         rowExpandMode="single"          
+                         rowKey="#{rat.id}">
+                <p:column style="width:2rem">
+                    <p:rowToggler rendered="#{not empty rat.extra_fees}"/>
+                </p:column>             
+                <p:column headerText="#{label.paqueteria}">
+                    <h:outputText value="#{rat.provider_display_name}" style="font-weight: bolder;"/><br/>
+                    <h:outputText value="#{rat.provider_service_name}" style="font-style: italic;"/>
+                </p:column>
+                <p:column headerText="#{label.entrega_estimada}">
+                    <h:outputText value="#{rat.days} #{label.dia}s" />
+                </p:column>
+                <p:column headerText="#{label.total}">
+                    <h:outputText value="#{rat.total}"  >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                    </h:outputText>
+                    <h:outputText value="*" rendered="#{not empty rat.extra_fees}" /><br/>
+                    <h:outputText value="#{label.cargo_extra}" rendered="#{rat.extra_fees.size() > 0}" style="font-style: italic;"/>                    
+                </p:column>
+                <p:column>
+                    <p:tooltip for="@next" value="Seleccionar envío" />
+                    <p:commandButton icon="pi pi-truck" actionListener="#{cotizarEnvioBean.crear_envio(rat)}" update="@form:pnlDatosComp" immediate="true" />
+                </p:column>  
+                <p:rowExpansion>
+                    <ui:repeat value="#{rat.extra_fees}" var="fee">
+                        <h:outputText value="#{cotizarEnvioBean.getTranslatedFee(fee.code)}: +" style="font-weight:bold;
+                                      font-size: 8pt !important;"/>
+                        <h:outputText value="#{fee.value}" style="font-size: 8pt !important;">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />                            
+                        </h:outputText><br/>
+                    </ui:repeat>
+                </p:rowExpansion>
+            </p:dataTable>
+        </div>  
+    </p:panel>
+    <div class="ui-g">
+        <p:fieldset id="pnlDatosComp" widgetVar="wdatos" toggleable="true" legend="#{label.comp_envio}" collapsed="#{cotizarEnvioBean.collapsed}" style="width: 100%;"
+                    dynamic="true">
+            <p:panel id="pnlCompletar">
+
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <p:fieldset legend="#{label.dir_origen}">
+                            <div class="ui-g">
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCalleEnvioFrom" value="#{label.calle_num}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCalleEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.street1}" required="true"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtNumEnvioIntFrom" value="#{label.no_int}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtNumEnvioIntFrom" value="#{cotizarEnvioBean.shipment.address_from.internal_number}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCodPosEnvioFrom" value="#{label['c_p']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCodPosEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.postal_code}" maxlength="6" required="true" style="width: 100%;">
+                                        <p:ajax event="change" listener="#{cotizarEnvioBean.cpChangeFrom()}" process="@this"
+                                                update="growl_cotizador cboColoniaEnvioFrom txtEstadoEnvioFrom txtCiudadEnvioFrom focColEnvioFrom" />
+                                    </p:inputText>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="cboColoniaEnvioFrom" value="#{label['colonia']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <h:panelGroup>
+                                        <p:focus id="focColEnvioFrom" for="cboColoniaEnvioFrom" />
+                                        <p:selectOneMenu id="cboColoniaEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.area_level3}" editable="true" style="width: 100%;"
+                                                         filter="true" filterMatchMode="contains" filterNormalize="true" required="true">
+                                            <f:selectItems value="#{cotizarEnvioBean.codigoPostalFrom.colonias}" var="cols" itemLabel="#{cols}" itemValue="#{cols}" />
+                                        </p:selectOneMenu>
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEstadoEnvioFrom" value="#{label['estado']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEstadoEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.area_level1}" required="true" style="width: 100%;"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCiudadEnvioFrom" value="#{label['ciudad']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCiudadEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.area_level2}" required="true" style="width: 100%;"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtReferenciaEnvioFrom" value="#{label.referencia}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtReferenciaEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.reference}" required="true" />
+                                </div>
+                                <div class="sm:col-span-2 w-full h-[1px] bg-gray-200 my-5"></div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtNombreEnvioFrom" value="#{label.nom_completo}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtNombreEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.name}" required="true"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtTelefonoEnvioFrom" value="#{label.tel_of}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <pe:inputPhone id="txtTelefonoEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.phone}" initialCountry="mx" formatOnDisplay="true"
+                                                   lang="es" dir="ltr" maxlength="12" required="true" size="15" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEmailFrom" value="#{label['email']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEmailFrom" value="#{cotizarEnvioBean.shipment.address_from.email}" maxlength="50" required="true">
+                                        <f:validateRegex pattern="^$|^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$" />
+                                    </p:inputText>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEmpresaEnvioFrom" value="#{label.empresa}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEmpresaEnvioFrom" value="#{cotizarEnvioBean.shipment.address_from.company}" required="false"/>
+                                </div>
+                            </div>
+                        </p:fieldset>
+                    </div>
+                    <div class="ui-g-6">
+                        <p:fieldset legend="#{label.dir_destino}">
+                            <div class="ui-g">
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCalleEnvioTo" value="#{label.calle_num}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCalleEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.street1}" required="true"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtNumEnvioIntTo" value="#{label.no_int}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtNumEnvioIntTo" value="#{cotizarEnvioBean.shipment.address_to.internal_number}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCodPosEnvioTo" value="#{label['c_p']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCodPosEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.postal_code}" maxlength="6" required="true" style="width: 100%;">
+                                        <p:ajax event="change" listener="#{cotizarEnvioBean.cpChangeTo()}" process="@this" update="growl_cotizador cboColoniaEnvioTo txtEstadoEnvioTo txtCiudadEnvioTo focColEnvioTo"
+                                                />
+                                    </p:inputText>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="cboColoniaEnvioTo" value="#{label['colonia']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <h:panelGroup>
+                                        <p:focus id="focColEnvioTo" for="cboColoniaEnvioTo" />
+                                        <p:selectOneMenu id="cboColoniaEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.area_level3}"
+                                                         editable="true" style="width: 100%;"
+                                                         filter="true" filterMatchMode="contains" filterNormalize="true" required="true">
+                                            <f:selectItems value="#{cotizarEnvioBean.codigoPostalTo.colonias}" var="cols" itemLabel="#{cols}" itemValue="#{cols}" />
+                                        </p:selectOneMenu>
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEstadoEnvioTo" value="#{label['estado']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEstadoEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.area_level1}" required="true" style="width: 100%;"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtCiudadEnvioTo" value="#{label['ciudad']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtCiudadEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.area_level2}" required="true" style="width: 100%;"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtReferenciaEnvioTo" value="#{label.referencia}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtReferenciaEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.reference}" required="true" />
+                                </div>
+                                <div class="sm:col-span-2 w-full h-[1px] bg-gray-200 my-5"></div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtNombreEnvioTo" value="#{label.nom_completo}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtNombreEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.name}" required="true"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtTelefonoEnvioTo" value="#{label.tel_of}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <pe:inputPhone id="txtTelefonoEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.phone}" initialCountry="mx" formatOnDisplay="true"
+                                                   lang="es" dir="ltr" maxlength="12" required="true" size="15"/>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEmailTo" value="#{label['email']}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEmailTo" value="#{cotizarEnvioBean.shipment.address_to.email}" maxlength="50" required="true">
+                                        <f:validateRegex pattern="^$|^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$"/>
+                                    </p:inputText>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtEmpresaEnvioTo" value="#{label.empresa}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:inputText id="txtEmpresaEnvioTo" value="#{cotizarEnvioBean.shipment.address_to.company}" required="false"/>
+                                </div>
+                            </div>
+                        </p:fieldset>
+                    </div>
+                </div>
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <p:fieldset legend="#{label.paquete}" >
+                            <div class="ui-g">
+                                <div class="ui-g-12">
+                                    <p:outputLabel for="acEmpaque" value="#{label.empaque_desc}" /><br/>
+                                    <p:autoComplete id="acEmpaque" 
+                                                    value="#{cotizarEnvioBean.selectedTipoEmpaque}" 
+                                                    completeMethod="#{cotizarEnvioBean.completeTipoEmpaque}"
+                                                    var="te"
+                                                    itemLabel="#{te.descripcion}" 
+                                                    itemValue="#{te}"
+                                                    forceSelection="true"
+                                                    cache="true"
+                                                    converter="tipoEmpaqueConverter"
+                                                    dropdown="true" 
+                                                    required="true"
+                                                    styleClass="ancho-completo-ac"
+                                                    minQueryLength="3"
+                                                    maxResults="10">
+                                        <p:ajax event="itemSelect" update="@this" />
+                                    </p:autoComplete>
+                                </div>
+                                <div class="ui-g-12">
+                                    <p:outputLabel for="cboContenido" value="#{label.cont_empaque}" /><br/>
+                                    <p:autoComplete id="cboContenido" var="emp"
+                                                    lazyModel="#{cotizarEnvioBean.lazyCartaPorte}" lazyField="descripcion"
+                                                    itemLabel="#{empty emp.clave ? emp.descripcion : emp.clave.concat(' - ').concat(emp.descripcion)}"
+                                                    forceSelection="true" 
+                                                    cache="true"
+                                                    required="true"
+                                                    converter="cartaPorteConverter"
+                                                    value="#{cotizarEnvioBean.selectedCartaPorte}"
+                                                    itemValue="#{emp}"
+                                                    styleClass="ancho-completo-ac"
+                                                    minQueryLength="3"
+                                                    maxResults="10">
+                                        <p:ajax event="itemSelect" update="@this" />
+                                    </p:autoComplete>
+                                </div>
+                            </div>
+                        </p:fieldset>
+                    </div>
+                    <div class="ui-g-6">
+                        <p:fieldset legend="#{label.volumen}">
+                            <div class="ui-g">
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtLargoCalc" value="#{label.largo}: " />
+                                    <h:panelGroup>
+                                        <p:outputLabel id="txtLargoCalc" value="#{cotizarEnvioBean.pack.length}" />
+                                        <p:spacer width="2" />
+                                        <p:outputLabel value="cm" />
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtAltoCalc" value="#{label.alto}: " />
+                                    <h:panelGroup>
+                                        <p:outputLabel id="txtAltoCalc" value="#{cotizarEnvioBean.pack.height}" />
+                                        <p:spacer width="2" />
+                                        <p:outputLabel value="cm" />
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtAnchoCalc" value="#{label.ancho}: " />
+                                    <h:panelGroup>
+                                        <p:outputLabel id="txtAnchoCalc" value="#{cotizarEnvioBean.pack.width}" />
+                                        <p:spacer width="2" />
+                                        <p:outputLabel value="cm" />
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="txtPesoCalc" value="#{label.peso}: " />
+                                    <h:panelGroup>
+                                        <p:outputLabel id="txtPesoCalc" value="#{cotizarEnvioBean.pack.weight}" />
+                                        <p:spacer width="2" />
+                                        <p:outputLabel value="kg" />
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="tsProteccion" value="Protección vs robo: " styleClass="ui-bolder" />
+                                    <p:spacer width="3" />
+                                    <p:toggleSwitch id="tsProteccion" onIcon="pi pi-check" offIcon="pi pi-times" value="#{(cotizarEnvioBean.pack == null ? false : cotizarEnvioBean.pack.package_protected)}" >
+                                        <p:ajax event="change" update="itValorDeclarado fsResumen" listener="#{cotizarEnvioBean.proteger_envio}" />
+                                    </p:toggleSwitch>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="itValorDeclarado" value="Valor declarado: " />
+                                    <p:spacer width="3" />
+                                    <p:inputNumber id="itValorDeclarado" value="#{cotizarEnvioBean.pack.declared_value}" thousandSeparator="," decimalPlaces="2" decimalSeparator="." 
+                                                   symbol="$" symbolPosition="p" disabled="#{!cotizarEnvioBean.pack.package_protected}" size="12">
+                                        <p:ajax event="change" listener="#{cotizarEnvioBean.proteger_envio}" update="fsResumen" />
+                                    </p:inputNumber>
+                                </div>
+                            </div>                            
+                        </p:fieldset>
+                    </div>
+                </div>
+                <div class="ui-g">
+                    <div class="ui-g-12">
+                        <p:fieldset legend="#{label.resumen} #{label.de.toLowerCase()} envío" id="fsResumen" >
+                            <div class="ui-g">
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="olTotEnvio" value="#{label.costo_envio}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel id="olTotEnvio" value="#{cotizarEnvioBean.rate.total}" >
+                                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </p:outputLabel>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="olSos" value="SOS Protección" rendered="#{cotizarEnvioBean.pack.package_protected}" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel id="olSos" rendered="#{cotizarEnvioBean.pack.package_protected}" value="#{cotizarEnvioBean.valorSos}" >
+                                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </p:outputLabel>
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel for="olTotal" value="#{label.total}" style="font-weight: bold;" />
+                                </div>
+                                <div class="ui-g-6">
+                                    <p:outputLabel id="olTotal" value="#{cotizarEnvioBean.rate.total + cotizarEnvioBean.valorSos}" style="font-weight: bold;">
+                                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </p:outputLabel>
+                                </div>
+                                <div class="ui-g-2 ui-g-align-right">
+                                    <p:tooltip for="cbCreaDocumento" value="Crear documento" />
+                                    <p:commandButton id="cbCreaDocumento" icon="pi pi-file-pdf" process="@this pnlCompletar" update="pnlCompletar growl_cotizador" actionListener="#{cotizarEnvioBean.enviar_paquete}" />
+                                </div>
+                            </div>
+                        </p:fieldset>
+                    </div>
+                </div>
+            </p:panel>
+        </p:fieldset>
+    </div>
+</ui:composition>

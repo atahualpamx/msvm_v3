@@ -1,0 +1,513 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                template="/WEB-INF/template/amxtemplate_venta.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+       <script type="text/javascript">
+            //<![CDATA[
+            $(document).ready(function () {
+                if (#{ventaBean.mostrarUsuarioExistente}) {
+                    PF('dlgConfirmacion').show();
+                }
+
+                // Detección de dispositivo móvil segura para XML
+                var esMovil = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
+                              || window.innerWidth <= 768;
+                
+                // Llamar al método remoto de Java pasando el valor detectado
+                detectarDispositivo([{name: 'esMovil', value: esMovil}]);
+            });
+            //]]>
+        </script>
+        <f:view>
+            <style>
+                .venta_background{
+                    background-image: url(#{ventaBean.wallpaper});
+                    background-size: cover;
+                    background-repeat: no-repeat;
+                    background-position: center center;
+                    height: 100vh;
+                    width: 100vw;
+                }
+
+                /* Permite que el contenedor del panel se ajuste exactamente al espacio libre */
+                #pnlVenta {
+                    box-sizing: border-box;
+                    height: calc(100vh - 90px); /* Ajusta los px según la altura de tu toolbar + footer */
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                #pnlVenta .ui-panel-content {
+                    flex: 1;
+                    display: flex;
+                    padding: 0.5rem;
+                    overflow: hidden; /* Evita que el contenedor desborde */
+                }
+
+                #pgVentas {
+                    width: 100%;
+                    height: 100%;
+                }
+            </style>
+            <h:form id="frmVenta" class="venta_background" prependId="false">
+                <!-- RemoteCommand para enviar el resultado de JS a Java -->
+                <p:remoteCommand name="detectarDispositivo" actionListener="#{ventaBean.registrarTipoDispositivo(param.esMovil eq 'true' ? true : false)}" process="@this" />
+                <p:growl id="growl_venta" showDetail="true" sticky="false" globalOnly="true" />
+                <p:dialog id="d_usuario_corte" header="#{label.usuario}" widgetVar="dlgConfirmacion" closeOnEscape="false"
+                          style="position: absolute !important;" closable="false" width="30vw" responsive="true" modal="true" position="center" >                        
+                    <h:outputText value="#{msj['msj_usuario_diferente']}" />
+                    <p:panelGrid columns="2">
+                        <p:spacer />
+                        <h:panelGroup>
+                            <p:commandButton value="#{label.si}" icon="pi pi-check" styleClass="ui-confirmdialog-yes" immediate="true" update="frmVenta:d_cambio_usuario"
+                                             oncomplete="PF('dlgConfirmacion').hide();"
+                                             onkeypress="if (event.keyCode == 13) {
+                                                         return false;
+                                                     }" actionListener="#{ventaBean.cambiar_responsable}" />
+                            <p:spacer width="1" />
+                            <p:commandButton value="#{label.no}" icon="pi pi-times" styleClass="ui-confirmdialog-no" immediate="true" oncomplete="PF('dlgConfirmacion').hide();" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </p:dialog>
+                <p:toolbar id="tbVentas" rendered="#{ventaBean.permitirVender}" styleClass="menu-toolbar">
+                    <f:facet name="left">
+                        <p:tooltip for="btnHome" value="Home" />
+                        <p:linkButton id="btnHome" 
+                                      icon="pi pi-home" 
+                                      outcome="INICIO" 
+                                      target="_blank" />
+                        <p:spacer width="3" /> 
+                        <p:tooltip for="btnIniciaCorte" value="#{label.iniciar_corte}" />
+                        <p:commandButton id="btnIniciaCorte" title="#{label.iniciar_corte}" icon="pi pi-lock" 
+                                         styleClass="toolbar-corte-btn" rendered="#{!ventaBean.existeCorte}"
+                                         update="d_corte" immediate="true" actionListener="#{ventaBean.nuevo_corte}" />
+
+                        <p:tooltip for="btnTerminarCorte" value="#{label.terminar_corte}" />
+                        <p:commandButton id="btnTerminarCorte" title="#{label.terminar_corte}" icon="pi pi-lock-open" 
+                                         styleClass="toolbar-corte-btn" rendered="#{ventaBean.existeCorte}"
+                                         update="frmVenta:d_corte" immediate="true" actionListener="#{ventaBean.terminar_corte}" >
+                            <p:confirm header="#{label.terminar_corte}" message="#{msj.terminar_corte}" />
+                        </p:commandButton>
+                        <p:spacer width="25" /> 
+                        <p:tooltip for="btnNuevaVenta" value="#{label.nuevo} #{label.venta}" />
+                        <p:commandButton id="btnNuevaVenta" title="#{label.nuevo} #{label.venta}" icon="pi pi-shopping-cart" styleClass="toolbar-main-btn"
+                                         rendered="#{ventaBean.existeCorte}" update="frmVenta:pnlVenta,frmVenta:tbVentas,frmVenta:pnlDescuento" 
+                                         immediate="true" actionListener="#{ventaBean.nueva_venta}" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnImprimeTicket" value="#{label.imprimir_ticket} #{label.venta.toLowerCase()}" />
+                        <p:commandButton id="btnImprimeTicket" title="#{label.imprimir_ticket} #{label.venta}" icon="pi pi-receipt" styleClass="toolbar-help-btn"
+                                         update="frmVenta:d_reprint" actionListener="#{ventaBean.reimprime_ticket()}" immediate="true" />
+
+                        <p:spacer width="4" />
+                        <p:tooltip for="btnImprimeCorte" value="#{label.reimprime_corte}" />
+                        <p:commandButton id="btnImprimeCorte" title="#{label.imprimir_ticket} #{label.venta}" icon="pi pi-print" styleClass="ui-button-secondary" 
+                                         update="frmVenta:d_reprint_corte" actionListener="#{ventaBean.reimprime_ultimo_corte()}" immediate="true" />
+
+                        <p:spacer width="5" rendered="#{!(cotizarEnvioBean.servicio == null)}"/>
+                        <p:tooltip for="btnCotizador" value="#{label.cotizar_envio}" rendered="#{!(cotizarEnvioBean.servicio == null)}" />
+                        <p:commandButton id="btnCotizador" icon="pi pi-truck" actionListener="#{cotizarEnvioBean.abrirCotizador}" 
+                                         rendered="#{!(cotizarEnvioBean.servicio == null)}"
+                                         update="d_cotizador" immediate="true" styleClass="ui-button-success" />
+
+                        <p:spacer width="25" /> 
+                        <p:tooltip for="btnAddGasto" value="#{label.gasto}" />
+                        <p:commandButton id="btnAddGasto" title="#{label.gasto}" icon="pi pi-money-bill" immediate="true" update="frmVenta:d_gasto" 
+                                         styleClass="ui-button-danger"
+                                         rendered="#{ventaBean.existeCorte}" actionListener="#{gastoBean.nuevo_gasto}" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnRetiroEfectivo" value="#{label.retiro_dinero}" />
+                        <p:commandButton id="btnRetiroEfectivo" title="#{label.retiro_dinero}" icon="pi pi-wallet" immediate="true" 
+                                         update="frmVenta:d_retiroEfectivo" styleClass="ui-button-secondary"
+                                         rendered="#{ventaBean.existeCorte}" actionListener="#{retiroEfectivoBean.nuevo_retiroEfectivo(ventaBean.cajaCorte.idCaja)}" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnDevolucion" value="#{label.devolucion}" />
+                        <p:commandButton id="btnDevolucion" title="#{label.devolucion}" icon="pi pi-refresh" immediate="true" update="frmVenta:d_devolucion" 
+                                         styleClass="ui-button-warning"
+                                         rendered="#{ventaBean.existeCorte}" actionListener="#{ventaBean.generar_devolucion}" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnCancelarVenta" value="#{label.cancelar_venta}" />
+                        <p:commandButton id="btnCancelarVenta" title="#{label.cancelar_venta}" icon="pi pi-ban" styleClass="toolbar-negative-btn" immediate="true" 
+                                         update="frmVenta:d_cancelar_venta" actionListener="#{ventaBean.cancelar_venta}" rendered="#{ventaBean.existeCorte}" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnTransferenciaProducto" value="#{label.transferir} #{label.producto.toLowerCase()}" />
+                        <p:commandButton id="btnTransferenciaProducto" title="#{label.transferir} #{label.producto.toLowerCase()}" icon="pi pi-arrows-h" immediate="true" 
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{transferenciaBean.nueva_transferencia()}" update="frmVenta:d_transferencia" rendered="#{ventaBean.existeCorte}" />
+                        <!-- Botón de Cotizaciones en la Toolbar de Ventas -->
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnCotizaciones" value="Gestión / Cargar Cotizaciones" />
+                        <p:commandButton id="btnCotizaciones" 
+                                         icon="pi pi-file-import" 
+                                         title="Cotizaciones" 
+                                         styleClass="ui-button-info"
+                                         immediate="true" 
+                                         rendered="#{ventaBean.existeCorte}"
+                                         actionListener="#{ventaBean.prepararCotizacionesVenta}" 
+                                         update="d_cotizaciones_venta" 
+                                         oncomplete="PF('popCotizacionesVenta').show();" />
+
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnGuardarComoCotizacion" value="Guardar como cotización" />
+                        <p:commandButton id="btnGuardarComoCotizacion" 
+                                         icon="pi pi-save" 
+                                         title="Guardar como Cotización" 
+                                         styleClass="ui-button-help"
+                                         immediate="true" 
+                                         rendered="#{ventaBean.existeCorte}"
+                                         disabled="#{empty ventaBean.lstVentaProducto}"
+                                         actionListener="#{ventaBean.guardarCarritoComoCotizacion}" 
+                                         update="frmVenta:growl_venta, frmVenta:pnlVenta" />
+                        <p:spacer width="3" />
+                        <p:tooltip for="btnResumenDia" value="Resumen de Ventas del Día" />
+                        <p:commandButton id="btnResumenDia" 
+                                         icon="pi pi-chart-bar" 
+                                         title="Resumen del Día" 
+                                         styleClass="ui-button-help"
+                                         immediate="true" 
+                                         rendered="#{ventaBean.existeCorte}"
+                                         actionListener="#{ventaBean.cargarResumenDia}" 
+                                         update="d_resumen_dia" 
+                                         oncomplete="PF('popResumenDia').show();" />
+
+                        <p:spacer width="25" /> 
+                        <p:tooltip for="btnCambioUsuario" value="#{label.cambio_responsable}" />
+                        <p:commandButton id="btnCambioUsuario" title="#{label.cambio_responsable}" icon="pi pi-users" immediate="true" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         update="frmVenta:d_cambio_usuario" styleClass="toolbar-corte-btn" 
+                                         rendered="#{ventaBean.existeCorte}" actionListener="#{ventaBean.cambiar_responsable}" />
+
+                        <p:spacer width="20" />
+                        <h:outputText value="#{label.numero_nota}:" styleClass="toolbar-label" rendered="false" />
+                        <p:spacer width="3" />
+                        <h:outputText value="#{ventaBean.venta.consecutivo}" styleClass="toolbar-consecutivo" rendered="false" />
+                    </f:facet>
+                    <f:facet name="right">
+                        <h:outputText value="#{label.caja}: #{ventaBean.cajaCorte.idCaja.numeroCaja}" rendered="#{!(ventaBean.cajaCorte.idCaja == null)}" styleClass="toolbar-label" 
+                                      style="font-weight: bolder !important;" />
+                        <p:spacer width="15" />
+
+                        <p:tooltip for="btnVentaPendiente" value="#{label.ventas_sin_terminar}" />
+                        <p:commandButton id="btnVentaPendiente" value="#{(ventaBean.lstVentasPendientes.size())} #{label.ventas_sin_terminar.toLowerCase()}"
+                                         immediate="true" actionListener="#{ventaBean.mostrar_pendientes}" update="frmVenta:d_pendiente" 
+                                         style="background: #ffff00 !important; color: black !important; font-weight: bolder;"
+                                         rendered="#{(ventaBean.lstVentasPendientes.size() > 0)}"  />
+
+                        <p:spacer width="10" />
+                        <p:tooltip for="btnVentaApartado" value="#{label.apartado}" />
+                        <p:commandButton id="btnVentaApartado" value="#{(ventaBean.lstVentasApartados.size())} #{label.apartado.toLowerCase()}"
+                                         immediate="true" actionListener="#{ventaBean.mostrar_apartados}" update="frmVenta:d_v_apartado"
+                                         rendered="#{(ventaBean.lstVentasApartados.size() > 0) and ventaBean.existeCorte}"  />
+                        <p:spacer width="10" />                        
+                        <p:menuButton icon="pi pi-user" title="#{label.usuario}" value="#{menuBean.usuario.nombreUsuario.toUpperCase()}" >
+                            <p:tooltip for="@next" value="#{msj['cerrar_sesion']}" />
+                            <p:menuitem title="#{msj['cerrar_sesion']}" icon="pi pi-sign-out" action="#{menuBean.logout}" immediate="true" value="#{msj['cerrar_sesion']}" />
+                        </p:menuButton>
+                    </f:facet>
+                </p:toolbar>
+                <h:panelGroup id="pnlDemo" rendered="false">
+                    <p:inputText id="txtDemoTienda" value="#{pushBean.idTienda}" />
+                    <p:commandButton id="btnDemo" 
+                                     value="Probar socket" 
+                                     actionListener="#{pushBean.mandaMensajeDemo()}" 
+                                     process="txtDemoTienda @this" 
+                                     rendered="true" />
+                </h:panelGroup>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                    <p:spacer width="3" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                </p:confirmDialog>
+                <p:panel id="pnlVenta" rendered="#{ventaBean.existeCorte}" style="border: none; padding: 0;" >
+                    <p:panelGrid id="pgVentas" columns="2" layout="grid" styleClass="w-full h-full">
+                        <p:column style="width: 70%">
+                            <h:panelGroup layout="block" style="margin: -20px; padding: 0;">
+                                <p:remoteCommand name="remoteCellEdit" update="frmVenta:dtVenta, frmVenta:pnlResumen" 
+                                                 immediate="true" process="@this" actionListener="#{ventaBean.carga_venta_edit}" />
+                                <p:dataTable id="dtVenta" var="item" value="#{ventaBean.lstVentaProducto}" 
+                                             scrollHeight="500" styleClass="p-fluid centrar-filas fila-ajustada"
+                                             editable="true" editMode="cell" scrollable="true" selection="true"
+                                             rowKey="#{item.idVentaProducto}" paginator="false" emptyMessage="#{msj.sin_registros}">
+                                    <p:ajax event="cellEdit" oncomplete="remoteCellEdit()" listener="#{ventaBean.onCellEdit}" />
+                                    <p:column headerText="#{label.cantidad}" style="white-space: normal;">
+                                        <f:facet name="header">
+                                            <h:outputText value="#{label.cantidad}"/>
+                                            <i class="pi pi-pencil" />
+                                        </f:facet>
+                                        <p:cellEditor >
+                                            <f:facet name="output">
+                                                <h:outputText value="#{item.cantidad}" >
+                                                    <f:convertNumber 
+                                                        minFractionDigits="#{item.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? item.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                                                        maxFractionDigits="#{item.idProductoColorTipoMaterial.idProducto.permiteDecimales == 1 ? item.idProductoColorTipoMaterial.idProducto.decimalesMostrados : 0}" 
+                                                        locale="es_MX" />
+                                                </h:outputText>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:inputText value="#{item.cantidad}" size="5">
+                                                    <f:convertNumber type="number"  />
+                                                </h:inputText>
+                                            </f:facet>
+                                        </p:cellEditor>
+                                        <f:facet name="footer">
+                                            <h:outputText value="#{ventaBean.totalProductos}" style="font-weight: bold; font-size: 12pt;" />
+                                        </f:facet>
+                                    </p:column>
+                                    <p:column headerText="" >
+                                        <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(item.idProductoColorTipoMaterial.idProducto)}" 
+                                                        title="#{label['imagen']}" style="height: 50px;" />
+                                    </p:column>
+                                    <p:column headerText="#{label.marca}" style="white-space: normal;">
+                                        <h:outputText value="#{item.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.clave}" style="white-space: normal;">
+                                        <h:outputText value="#{item.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.color}" style="white-space: normal;">
+                                        <h:outputText value="#{item.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.talla}" style="white-space: normal;">
+                                        <h:outputText value="#{item.idTalla.mex}" id="tallaMexOutput"/>
+                                        <p:tooltip for="tallaMexOutput" value="USA: #{item.idTalla.usa} | EUR: #{item.idTalla.eur}" />
+                                    </p:column>
+                                    <p:column headerText="#{label.precio}">
+                                        <f:facet name="header">
+                                            <h:outputText value="#{label.precio}" />
+                                            <h:panelGroup rendered="#{ventaBean.usuario.idPerfil.modificaPrecio}">
+                                                <i class="pi pi-pencil" style="margin-left: 5px;" />
+                                            </h:panelGroup>
+                                        </f:facet>
+                                        <p:cellEditor rendered="#{ventaBean.usuario.idPerfil.modificaPrecio}">
+                                            <f:facet name="output">
+                                                <h:outputText value="#{item.costoProducto}" style="#{item.oferta ? 'color:red;' : 'color:green;'} font-weight: bold;">
+                                                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                                </h:outputText>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:inputNumber value="#{item.costoProducto}" 
+                                                               symbol="$" 
+                                                               thousandSeparator="," 
+                                                               decimalSeparator="." 
+                                                               decimalPlaces="2"
+                                                               size="5" />
+                                            </f:facet>
+                                        </p:cellEditor>
+                                        <h:outputText value="#{item.costoProducto}" 
+                                                      style="#{item.oferta ? 'color:red;' : 'color:green;'} font-weight: bold;" 
+                                                      rendered="#{not ventaBean.usuario.idPerfil.modificaPrecio}">
+                                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                        </h:outputText>
+                                    </p:column>                                  
+                                    <p:column headerText="#{label.promocion}" style="text-align: center; font-weight: bold; white-space: normal;">
+                                        <h:outputText value="-" style="color: orange; text-align: center; font-weight: bold;" />
+                                        <h:outputText value="#{item.descuentoPromocion}" style="color: orange; text-align: center; font-weight: bold;">
+                                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column headerText="#{label.total}" style="text-align: center; font-weight: bold;">
+                                        <h:outputText value="#{(item.cantidad * item.costoProducto)}" >
+                                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column headerText="#{label.vendedor}" style="white-space: normal;">
+                                        <f:facet name="header">
+                                            <h:outputText value="#{label.vendedor}"/>
+                                            <i class="pi pi-pencil" />
+                                        </f:facet>
+                                        <p:cellEditor >
+                                            <f:facet name="output">
+                                                <h:outputText value="#{item.idEmpleadoTienda.idEmpleado.idPersona.nombre.toUpperCase()}" style="font-size: 9pt !important;"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:selectOneMenu id="cboEmpleadoTiendaEmp" value="#{item.idEmpleadoTienda}" converter="empleadoTiendaConverter"
+                                                                 styleClass="p-fluid">
+                                                    <p:ajax event="change" oncomplete="document.getElementById('frmVenta:txtCodigoBarras').focus();" />
+                                                    <f:selectItems value="#{ventaBean.lstEmpleadoTienda}" var="emp"
+                                                                   itemLabel="#{emp.idEmpleado.idPersona.primerApellido.toUpperCase()} 
+                                                                   #{emp.idEmpleado.idPersona.segundoApellido.toUpperCase()} 
+                                                                   #{emp.idEmpleado.idPersona.nombre.toUpperCase()}"
+                                                                   itemValue="#{emp}"/>
+                                                </p:selectOneMenu>
+                                            </f:facet>
+                                        </p:cellEditor>
+                                    </p:column>
+                                    <p:column>
+                                        <p:tooltip for="@next" value="#{label.borrar}" />
+                                        <p:commandButton icon="pi pi-trash" title="#{label.borrar}" immediate="true" actionListener="#{ventaBean.quitar_producto(item)}" 
+                                                         update="dtVenta,pnlResumen" />
+                                    </p:column>
+                                </p:dataTable>
+                            </h:panelGroup>
+                        </p:column>
+                        <p:column style="width: 30%; vertical-align: top;">
+                            <p:panelGrid id="pnlParametros" layout="flex" columns="1" styleClass="fila-ajustada" style="margin-top: -27px; padding: 0; " >
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:outputLabel for="cboCliente" value="#{label.cliente}" style="display: block;" />
+                                    <p:selectOneMenu id="cboCliente" value="#{ventaBean.venta.idCliente}" converter="clienteConverter" 
+                                                     filter="true" filterMatchMode="contains" filterNormalize="true" required="true" requiredMessage="Cliente requerido"
+                                                     style="width: 70%;">
+                                        <p:ajax event="change" process="@this" update="myFocus" global="false" />
+                                        <f:selectItems value="#{ventaBean.lstCliente}" var="cliente"
+                                                       itemLabel="#{cliente.idPersona.primerApellido.toUpperCase()} #{cliente.idPersona.segundoApellido.toUpperCase()} #{cliente.idPersona.nombre.toUpperCase()}"
+                                                       itemValue="#{cliente}" />
+                                    </p:selectOneMenu>
+                                    <p:spacer width="2" />
+                                    <p:commandButton icon="pi pi-shopping-bag" title="#{label.productos_cliente}" 
+                                                     actionListener="#{ventaBean.ver_compras_cliente()}" immediate="true" update="d_productocliente" style="margin-right: 5px;" />
+                                    <p:spacer width="1" />
+                                    <p:commandButton icon="pi pi-plus" title="#{label.nuevo} #{label.cliente}" 
+                                                     actionListener="#{ventaBean.nuevo_cliente}" update="d_cliente" immediate="true" />
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:outputLabel for="cboEmpleadoTienda" value="#{label.empleado}" />
+                                    <p:selectOneMenu id="cboEmpleadoTienda" value="#{ventaBean.empleadoTienda}" converter="empleadoTiendaConverter"
+                                                     filter="true" filterMatchMode="contains" filterNormalize="true" required="true" requiredMessage="#{msj['msj_empleado']}"
+                                                     style="width: 100%;">
+                                        <p:ajax event="change" process="@this" update="myFocus" global="false" />
+                                        <f:selectItems value="#{ventaBean.lstEmpleadoTienda}" var="empt"
+                                                       itemLabel="#{empt.idEmpleado.idPersona.primerApellido.toUpperCase()} #{empt.idEmpleado.idPersona.segundoApellido.toUpperCase()} #{empt.idEmpleado.idPersona.nombre.toUpperCase()}"
+                                                       itemValue="#{empt}" />
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:remoteCommand name="findProducto" actionListener="#{ventaBean.buscar_producto}" 
+                                                     process="@this frmVenta:pnlParametros"
+                                                     update="frmVenta:dtVenta,frmVenta:pnlVenta,frmVenta:growl_venta" />
+                                    <p:focus id="myFocus" for="txtCodigoBarras" context="txtCodigoBarras" />
+                                    <p:inputText id="txtCodigoBarras" value="#{ventaBean.codigoBarras}" placeholder="#{label.codigo_barras}"
+                                                 size="10" style=" width: 80%; font-size: 15pt; font-weight: bold; color: black; background: #cee8f3;"
+                                                 onkeypress="if (event.keyCode == 13) {
+                                                             findProducto();
+                                                             return false;
+                                                         }" />
+                                    <p:spacer width="2" />
+                                    <p:commandButton icon="pi pi-search" title="#{label.buscar} #{label.codigo_barras.toLowerCase()}"
+                                                     actionListener="#{ventaBean.buscar_producto}" 
+                                                     process="@this frmVenta:pnlParametros"
+                                                     styleClass="rounded-button ui-button-warning"
+                                                     update="frmVenta:dtVenta,frmVenta:pnlVenta,frmVenta:growl_venta"
+                                                     style="margin-top: 5px;" />
+                                    <p:spacer width="1" />
+                                    <p:commandButton icon="pi pi-book" title="#{label.buscar} #{label.producto.toLowerCase()}"
+                                                     style="margin-top: 5px;" 
+                                                     styleClass="rounded-button ui-button-success"
+                                                     process="@this frmVenta:pnlParametros"
+                                                     update="frmVenta:dtVenta,frmVenta:pnlVenta,frmVenta:growl_venta, frmVenta:d_producto"
+                                                     actionListener="#{ventaBean.buscar_producto_almacen}" />
+                                </h:panelGroup>
+                                <h:panelGroup id="pgBarCode" layout="block" style="width: 100%; max-width: 500px; margin: 0 auto;" rendered="#{ventaBean.esDispositivoMovil}">
+                                    <p:outputLabel for="@next" value="Lector de códigos" style="display:block;" />
+                                    <p:toggleSwitch value="#{ventaBean.barcodeReader}">
+                                        <p:ajax event="change" update="frmVenta:pgBarCode" process="@this" />
+                                    </p:toggleSwitch>
+                                    <h:panelGroup id="pnlScanner" rendered="#{ventaBean.barcodeReader}">
+                                        <div class="scanner-container">
+                                            <pe:codeScanner id="csLector" 
+                                                            width="400"
+                                                            height="300"
+                                                            type="bar"
+                                                            for="txtCodigoBarras" 
+                                                            autoStart="#{ventaBean.barcodeReader}">
+                                                <p:ajax event="codeScanned" listener="#{ventaBean.onCodeScanned}"/>
+                                            </pe:codeScanner>
+                                        </div>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                            </p:panelGrid>
+                            <p:panelGrid id="pnlResumen" layout="flex" columns="1" styleClass="fila-ajustada" style="text-align: right;">
+                                <h:panelGroup layout="block"  styleClass="compacto">
+                                    <p:outputLabel for="chkApDescuento" value="#{label.aplica_descuento}" styleClass="resumen" />
+                                    <p:spacer width="3" />
+                                    <p:toggleSwitch id="chkApDescuento" value="#{ventaBean.venta.aplicaDescuento}">
+                                        <p:ajax update="frmVenta:pnlDescuento, frmVenta:pnlResumen, d_descuento"
+                                                listener="#{ventaBean.aplicarDescuento}" />
+                                    </p:toggleSwitch>
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:outputLabel for="txtSubTotal" value="#{label.subtotal}: " styleClass="resumen" />
+                                    <p:outputLabel id="txtSubTotal" value="#{ventaBean.venta.subTotal}" styleClass="resumen">
+                                        <f:convertNumber currencySymbol="$" type="currency"
+                                                         maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:outputLabel for="txtDctoPromo" value="#{label.promocion}: " styleClass="resumen-descuento" />
+                                    <p:outputLabel id="txtDctoPromo" value="#{ventaBean.valorDescuentoPromocion}" styleClass="resumen-descuento">
+                                        <f:convertNumber currencySymbol="$" type="currency"
+                                                         maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{ventaBean.venta.aplicaDescuento}" layout="block" styleClass="compacto">
+                                    <p:outputLabel for="lblMontoDescuento" value="#{label.descuento}: " styleClass="resumen-descuento" />
+                                    <p:outputLabel id="lblMontoDescuento" value="#{ventaBean.valorDescuento}" styleClass="resumen-descuento">
+                                        <f:convertNumber currencySymbol="$" type="currency"
+                                                         maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{ventaBean.venta.incluyeIva}" layout="block" styleClass="compacto">
+                                    <p:outputLabel for="lblIva" value="I.V.A.: " styleClass="resumen" />
+                                    <p:outputLabel id="lblIva" value="#{ventaBean.valorIva}" styleClass="resumen-descuento">
+                                        <f:convertNumber currencySymbol="$" type="currency"
+                                                         maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:outputLabel for="txtTotal" value="#{label.total}: " styleClass="resumen-total" />
+                                    <p:outputLabel id="txtTotal" value="#{ventaBean.venta.total}" styleClass="resumen-total">
+                                        <f:convertNumber currencySymbol="$" type="currency"
+                                                         maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup layout="block" styleClass="compacto">
+                                    <p:commandButton id="btnCobrar"
+                                                     icon="pi pi-money-bill"
+                                                     title="#{label.cobrar_compra}"
+                                                     value="#{label.cobrar_compra}"
+                                                     immediate="true"
+                                                     update="frmVenta:d_cobro,frmVenta:btnCobrar2"
+                                                     actionListener="#{ventaBean.generar_cobro}"
+                                                     styleClass="venta-boton-cobrar"
+                                                     disabled="#{ventaBean.venta.total == 0}" />
+                                    <p:spacer width="3" />
+                                    <p:commandButton id="btnApartar"
+                                                     icon="pi pi-inbox"
+                                                     title="#{label.apartar_pedido}"
+                                                     immediate="true"
+                                                     update="frmVenta:growl_venta,frmVenta:d_apartado"
+                                                     styleClass="venta-boton"
+                                                     actionListener="#{ventaBean.marcar_apartado}"
+                                                     disabled="#{ventaBean.venta.total == 0}" />
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </p:column>
+                    </p:panelGrid>
+                </p:panel>
+                <p:dialog id="d_cotizador" widgetVar="popcotizador" header="#{label.cotizador}" dynamic="true" resizable="false" 
+                          closable="true" showEffect="fade" hideEffect="explode"
+                          width="70vw" fitViewport="true" modal="true" responsive="true" position="center">
+                    <ui:include id="c_cotizador" src="/controles/c_cotizadorenvio.xhtml" />
+                </p:dialog>  
+                <ui:include src="diagsVentas.xhtml" />
+                <!-- Ventana de cobro -->
+                <ui:include src="/controles/ventas/c_cobro.xhtml" />
+                <!-- Retiro de efectivo -->
+                <ui:include src="/controles/ventas/c_retiro.xhtml" />
+                <!-- Resumen de ventas -->
+                <ui:include src="/controles/ventas/c_resumen.xhtml" />
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

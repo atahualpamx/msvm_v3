@@ -1,0 +1,178 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:panelGrid columns="3" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+        <p:outputLabel for="txt1000p" value="$1000"/>   
+        <p:inputNumber id="txt1000p" size="10" value="#{ventaBean.valor1000p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="1000p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum1000" />
+        </p:inputNumber>
+        <h:outputText id="otSum1000" value="#{(1000 * ventaBean.valor1000p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt500p" value="$500"/>
+        <p:inputNumber id="txt500p" size="10" value="#{ventaBean.valor500p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false; }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="500p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum500" />
+        </p:inputNumber>
+        <h:outputText id="otSum500" value="#{(500 * ventaBean.valor500p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt200p" value="$200"/>
+        <p:inputNumber id="txt200p" size="10" value="#{ventaBean.valor200p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="200p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum200" />
+        </p:inputNumber>
+        <h:outputText id="otSum200" value="#{(200 * ventaBean.valor200p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt100p" value="$100"/>
+        <p:inputNumber id="txt100p" size="10" value="#{ventaBean.valor100p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false; }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="100p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum100" />
+        </p:inputNumber>
+        <h:outputText id="otSum100" value="#{(100 * ventaBean.valor100p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt50p" value="$50"/>
+        <p:inputNumber id="txt50p" size="10" value="#{ventaBean.valor50p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="50p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum50" />
+        </p:inputNumber>
+        <h:outputText id="otSum50" value="#{(50 * ventaBean.valor50p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt20p" value="$20"/>
+        <p:inputNumber id="txt20p" size="10" value="#{ventaBean.valor20p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false; }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="20p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum20" />
+        </p:inputNumber>
+        <h:outputText id="otSum20" value="#{(20 * ventaBean.valor20p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt10p" value="$10"/>
+        <p:inputNumber id="txt10p" size="10" value="#{ventaBean.valor10p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false; }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="10p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum10" />
+        </p:inputNumber>
+        <h:outputText id="otSum10" value="#{(10 * ventaBean.valor10p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt5p" value="$5"/>
+        <p:inputNumber id="txt5p" size="10" value="#{ventaBean.valor5p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="5p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum5" />
+        </p:inputNumber>
+        <h:outputText id="otSum5" value="#{(5 * ventaBean.valor5p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt2p" value="$2"/>
+        <p:inputNumber id="txt2p" size="10" value="#{ventaBean.valor2p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="2p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum2" />
+        </p:inputNumber>
+        <h:outputText id="otSum2" value="#{(2 * ventaBean.valor2p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt1p" value="$1"/>
+        <p:inputNumber id="txt1p" size="10" value="#{ventaBean.valor1p}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="1p" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum1" />
+        </p:inputNumber>
+        <h:outputText id="otSum1" value="#{(1 * ventaBean.valor1p)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt50c" value="$0.50"/>
+        <p:inputNumber id="txt50c" size="10" value="#{ventaBean.valor50c}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false; }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="50c" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum50c" />
+        </p:inputNumber>
+        <h:outputText id="otSum50c" value="#{(0.50 * ventaBean.valor50c)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt20c" value="$0.20"/>
+        <p:inputNumber id="txt20c" size="10" value="#{ventaBean.valor20c}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="20c" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum20c" />
+        </p:inputNumber>
+        <h:outputText id="otSum20c" value="#{(0.20 * ventaBean.valor20c)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt10c" value="$0.10"/>
+        <p:inputNumber id="txt10c" size="10" value="#{ventaBean.valor10c}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="10c" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum10c" />
+        </p:inputNumber>
+        <h:outputText id="otSum10c" value="#{(0.10 * ventaBean.valor10c)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txt5c" value="$0.05"/>
+        <p:inputNumber id="txt5c" size="10" value="#{ventaBean.valor5c}" decimalPlaces="0" decimalSeparator="" thousandSeparator="," 
+                       onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }" onfocus="this.select();">
+            <f:attribute name="idDenominacion" value="5c" />
+            <p:ajax event="change" listener="#{ventaBean.sumarDineroCorte}" update="txtTotalCaja,otSum5c" />
+        </p:inputNumber>
+        <h:outputText id="otSum5c" value="#{(0.05 * ventaBean.valor5c)}" >
+            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+        </h:outputText>
+
+        <p:outputLabel for="txtTotalCaja" value="#{label.total}" style="font-weight: bold;" />
+        <p:inputNumber id="txtTotalCaja" size="10" decimalPlaces="2" symbol="$" style="font-weight: bold; color: green;"
+                       decimalSeparator="." thousandSeparator="," readonly="true" onkeypress="if (event.keyCode == 13) {
+                                                       return false;
+                                                   }"
+                       value="#{ventaBean.totalCorte}"/>
+        <p:spacer />
+    </p:panelGrid>
+</ui:composition>

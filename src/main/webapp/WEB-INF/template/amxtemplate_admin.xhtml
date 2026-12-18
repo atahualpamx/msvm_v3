@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+    <f:view locale="#{configuracionBean.locale}">
+        <h:head>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+            <title><h:outputText value="MSVM - Admin Panel" /></title>  
+            <link rel="shortcut icon" href="#{resource['favicon.ico']}" />
+            <h:outputStylesheet name="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;display=swap" />
+            <h:outputStylesheet name="css/amxstyle.css"/>
+            <h:outputStylesheet name="css/responsive.css"/>
+            <h:outputScript name="js/sweetalert2@11.js" />
+        </h:head>    
+        <h:body>
+            <h:outputScript name="js/atahualpamx.js" />        
+            <p:ajaxStatus onstart="PF('statusDialog').show()" onsuccess="PF('statusDialog').hide()" />
+            <p:dialog widgetVar="statusDialog" modal="true" draggable="false" closable="false" resizable="false" showHeader="false" styleClass="transparent-dialog">
+                <div style="display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+                    <i class="pi pi-spin pi-spinner loading-icon" style="font-size: 2.5rem !important;" aria-hidden="true"></i>
+                </div>
+            </p:dialog>
+            
+            <div class="container">
+                <!-- BARRA SUPERIOR DE NAVEGACIÓN Y CERRAR SESIÓN -->
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+                    <div>
+                        <strong>MSVM - Admin Panel</strong>
+                    </div>
+                    <div>
+                        <h:form id="frmHeader">
+                            <p:commandButton value="#{msj['cerrar_sesion']}" 
+                                             icon="pi pi-power-off" 
+                                             styleClass="ui-button-danger ui-button-flat ui-button-sm" 
+                                             action="#{planVentaBean.cerrarSesion}" 
+                                             process="@this" />
+                        </h:form>
+                    </div>
+                </div>
+
+                <section class="content">
+                    <ui:insert name="content"/>
+                    <center>
+                       
+                    </center>
+                </section>
+                <!-- BOTTOM -->
+                <ui:insert name="bottom">
+                    <div class="bottom">
+                        <h:form id="frmBottom">
+                            <p:panelGrid id="bottom-cont" columns="3" styleClass="centered-content">
+                                
+                            </p:panelGrid>
+                        </h:form>                        
+                    </div>
+                </ui:insert>
+            </div>
+        </h:body>
+    </f:view>
+</html>

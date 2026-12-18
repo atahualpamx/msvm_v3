@@ -1,0 +1,209 @@
+/* ==========================================================================
+   RESPONSIVE.CSS  -  Se carga DESPUES de amxstyle.css en las 3 plantillas.
+   Objetivo: la pantalla siempre ocupa el alto de la ventana (menu arriba,
+   pie abajo) y SOLO la zona de contenido hace scroll (vertical y horizontal
+   si hace falta). Sin alturas fijas en px: se adapta a cualquier resolucion.
+   ========================================================================== */
+
+/* ---- 1. Estructura: menu / contenido (scroll) / pie ---------------------- */
+html, body {
+    height: 100%;
+    overflow: hidden;              /* el scroll vive en .content, no en la pagina */
+}
+
+.container {
+    height: 100vh;
+    height: 100dvh;                /* movil: descuenta la barra del navegador */
+    min-height: 0 !important;      /* amxstyle.css usaba min-height y nunca habia scroll */
+    overflow: hidden;
+}
+
+.container > .content {
+    flex: 1 1 0;
+    min-height: 0;                 /* imprescindible para que un hijo flex pueda hacer scroll */
+    overflow-y: auto !important;
+    overflow-x: auto;
+    padding-bottom: 0 !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+.container > .content::-webkit-scrollbar { width: 12px; height: 12px; }
+.container > .content::-webkit-scrollbar-track { background: #e2e8f0; }
+.container > .content::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 6px;
+    border: 2px solid #e2e8f0;
+}
+.container > .content::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* El pie deja de ser "fixed": ahora es el ultimo elemento de la columna y ya no
+   tapa el contenido (antes habia que sumar padding-bottom en cada pagina). */
+.container > .bottom {
+    position: relative !important;
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+/* El contenedor del pie no debe crecer ni desbordar */
+.bottom td { overflow: hidden; text-overflow: ellipsis; }
+
+/* Pantalla de inicio (welcome.xhtml): ocupa el espacio disponible sin forzar 100vh */
+.container .content .start_background {
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 1 0 auto;
+    overflow: visible !important;
+}
+
+/* ---- 2. Contenido que no debe reventar el ancho ---------------------------- */
+.content img, .content video, .content canvas, .content svg { max-width: 100%; }
+.content .ui-inputfield,
+.content .ui-selectonemenu,
+.content .ui-autocomplete { max-width: 100%; box-sizing: border-box; }
+.content .p-grid > *, .content .ui-g > * { min-width: 0; }
+
+/* Tablas: scroll horizontal propio en vez de cortar columnas */
+.ui-datatable .ui-datatable-tablewrapper { overflow-x: auto; max-width: 100%; }
+.ui-datatable .ui-paginator { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+.ui-datatable-scrollable-body { max-width: 100%; }
+
+/* Barras de botones y toolbars: pasan a otra linea en lugar de salirse */
+.ui-toolbar { flex-wrap: wrap; row-gap: 6px; }
+.ui-toolbar-group-left, .ui-toolbar-group-right { flex-wrap: wrap; }
+
+/* Tabs de PrimeFaces: scroll horizontal si no caben */
+.ui-tabs .ui-tabs-nav { display: flex; flex-wrap: wrap; }
+
+/* ---- 3. Dialogos: nunca mas grandes que la ventana ------------------------- */
+.ui-dialog {
+    max-width: 98vw !important;
+    max-height: 98vh;
+    max-height: 98dvh;
+    box-sizing: border-box;
+}
+.ui-dialog .ui-dialog-content {
+    overflow: auto !important;
+    max-height: calc(100vh - 130px) !important;
+    max-height: calc(100dvh - 130px) !important;
+}
+.ui-overlaypanel, .ui-overlay-panel { max-width: 96vw; }
+
+/* ---- 4. Menu superior ------------------------------------------------------ */
+.desktop-menu.ui-menubar { flex-wrap: wrap; row-gap: 2px; }
+.desktop-menu.ui-menubar .ui-menubar-root-list { flex-wrap: wrap !important; }
+.desktop-menu .ui-menubar-end { flex-wrap: wrap; row-gap: 4px; }
+
+/* ==========================================================================
+   TABLET (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .desktop-menu .ui-menuitem-link { padding: 8px 10px !important; }
+    .desktop-menu .ui-menubar-end { gap: 4px !important; }
+    .desktop-menu .ui-selectonemenu { width: 150px !important; }
+}
+
+/* ==========================================================================
+   TABLET VERTICAL / MOVIL GRANDE (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Los campos en rejilla de PrimeFlex con breakpoint se apilan */
+    .p-grid > [class*="p-md-"],
+    .p-grid > [class*="p-lg-"] { flex: 0 0 100%; width: 100%; max-width: 100%; }
+
+    .ui-panelgrid .ui-panelgrid-cell { word-break: break-word; }
+
+    /* Tablas pequenas: texto un poco mas compacto */
+    .ui-datatable thead th, .ui-datatable tbody td { padding: 6px 4px; }
+
+    /* Botones de accion con area tactil comoda */
+    .ui-button.ui-button-icon-only { min-width: 36px; min-height: 36px; }
+}
+
+/* ==========================================================================
+   MOVIL (<= 600px)
+   ========================================================================== */
+@media (max-width: 600px) {
+    .desktop-menu.ui-menubar { padding: 0 4px !important; }
+    .desktop-menu .ui-selectonemenu { width: 120px !important; }
+    /* En el boton del usuario solo se muestra el icono */
+    .desktop-menu .ui-menubutton > button .ui-button-text { display: none; }
+
+    /* Dialogos casi a pantalla completa */
+    .ui-dialog { width: 96vw !important; left: 2vw !important; }
+
+    /* Pie: se oculta el nombre largo de tienda para que quepa la hora */
+    .bottom td:nth-child(3) { display: none; }
+}
+
+/* ==========================================================================
+   PANTALLAS MUY GRANDES (>= 1920px): evita lineas excesivamente anchas
+   ========================================================================== */
+@media (min-width: 1920px) {
+    .container > .content { scrollbar-width: auto; }
+}
+
+/* Pantallas bajas (laptops con zoom, moviles en horizontal) */
+@media (max-height: 560px) {
+    .ui-dialog .ui-dialog-content {
+        max-height: calc(100vh - 90px) !important;
+        max-height: calc(100dvh - 90px) !important;
+    }
+}
+
+/* ==========================================================================
+   MOVIL: tablas en modo "tarjeta" (p:dataTable reflow="true") y barra inferior
+   ========================================================================== */
+@media (max-width: 640px) {
+    /* Cada fila es una tarjeta con su etiqueta de columna arriba del valor */
+    .ui-datatable-reflow .ui-datatable-data > tr {
+        display: block;
+        border: 1px solid #dfe6ee;
+        border-radius: 8px;
+        margin: 8px 4px;
+        padding: 4px 0;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .ui-datatable-reflow .ui-datatable-data > tr > td {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: left !important;
+        border: 0 !important;
+        padding: 4px 12px !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+    .ui-datatable-reflow .ui-column-title {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7a8c;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        padding: 0 0 2px 0;
+    }
+    /* Textos largos (p. ej. contacto/direccion): se muestran completos en la tarjeta */
+    .ui-datatable-reflow .truncate {
+        display: block;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        max-width: 100% !important;
+    }
+    /* Botones de accion en una sola fila, ajustables */
+    .ui-datatable-reflow td .ui-button.ui-button-icon-only { margin: 2px 4px 2px 0; }
+    .ui-datatable-reflow td img { max-width: 100%; height: auto; }
+
+    /* Barra inferior: transferencias a la izquierda y hora a la derecha, en una sola linea */
+    .bottom { height: 28px !important; overflow: hidden; }
+    .bottom table, .bottom tbody { display: block !important; width: 100% !important; }
+    .bottom tr { display: flex !important; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px; }
+    .bottom td { display: block !important; width: auto !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .bottom td:nth-child(1) { flex: 1 1 auto; text-align: left !important; }
+    .bottom td:nth-child(2) { flex: 0 0 auto; text-align: right !important; padding-left: 8px !important; }
+    .bottom td:nth-child(3) { display: none !important; }
+}

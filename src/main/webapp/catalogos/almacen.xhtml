@@ -1,0 +1,94 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmAlmacen" style="background: #fff;">
+                <p:growl id="growl_almacen" showDetail="true" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['almacen']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.almacen.toLowerCase()}" />
+                            <p:commandButton id="btnAddAlmacen" icon="pi pi-plus" title="#{label.agregar} #{label.almacen}" 
+                                             immediate="true" update="frmAlmacen:d_almacen growl_almacen"
+                                             actionListener="#{almacenBean.nuevo_almacen}" />
+                            <p:spacer width="3" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="dtAlmacen" process="@this"
+                                             actionListener="#{almacenBean.cargarAlmacenes}" />
+                        </div> 
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtAlmacen" var="item" value="#{almacenBean.lstAlmacen}"
+                             paginator="true" rows="10"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['tienda']}" >
+                        <h:outputText value="#{item.idTienda.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['almacen']}" >
+                        <h:outputText value="#{item.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['ub_almacen']}" >
+                        <h:outputText value="#{item.ubicacion.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label['emp_encargado']}" >
+                        <h:outputText value="#{item.idEmpleado.idPersona.primerApellido.toUpperCase()} 
+                                          #{item.idEmpleado.idPersona.segundoApellido.toUpperCase()} 
+                                          #{item.idEmpleado.idPersona.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad} / #{label.producto}" style="text-align: center;">
+                        <h:outputText value="#{almacenBean.contarProductos(item)}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">
+                        <p:tooltip for="@next" value="#{label.hacer_inventario}" />
+                        <p:commandButton id="btnInventario" icon="pi pi-calculator" title="#{label.hacer_inventario}" 
+                                         styleClass="ui-button-secondary"
+                                         actionListener="#{almacenBean.realizar_inventario(item)}"
+                                         immediate="true" update="frmAlmacen:d_inventario"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.ultimo_inventario}" />
+                        <p:commandButton id="btnUltimoInventario" icon="pi pi-book" title="#{label.ultimo_inventario}" 
+                                         styleClass="ui-button-help"
+                                         actionListener="#{almacenBean.cargar_ultimo_inventario(item)}"
+                                         immediate="true" update="frmAlmacen:d_inventario"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditAlmacen" icon="pi pi-file-edit" oncomplete="PF('popalmacen').show();"
+                                         styleClass="ui-button-warning"
+                                         update="frmAlmacen:d_almacen" immediate="true" title="#{label.editar}"
+                                         actionListener="#{almacenBean.editar_almacen(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.almacen} #{label.producto.toLowerCase()}" />
+                        <p:commandButton id="btnVerAlmacen" icon="pi pi-eye" update="frmAlmacen:d_producto, frmAlmacen:dtProducto" 
+                                         immediate="true" title="#{label.almacen} #{label.producto}" actionListener="#{almacenBean.ver_almacen(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.almacen.toLowerCase()}" />
+                        <p:commandButton id="btnQuitarAlmacen" icon="pi pi-trash" actionListener="#{almacenBean.borrar_almacen(item)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.almacen.toLowerCase()}" update="dtAlmacen,frmAlmacen:growl_almacen" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.almacen} #{item.nombre}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="3" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>
+                <ui:include src="diagsAlmacen.xhtml" />
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

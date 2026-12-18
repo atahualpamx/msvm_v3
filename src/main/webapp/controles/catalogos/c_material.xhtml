@@ -1,0 +1,23 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmTipoMaterial">
+        <p:growl id="growl_tipoMaterial" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlTipoMaterial" columns="2">
+            <p:outputLabel for="txtNombreTipoMaterial" value="#{label['tipo_material']}" />
+            <p:inputText id="txtNombreTipoMaterial" value="#{tipoMaterialBean.tipoMaterial.nombre}" maxlength="30" required="true" oninput="this.value = this.value.toUpperCase()" />
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarTipoMaterial" icon="pi pi-save" update="frmTipoMaterial,growl_tipoMaterial "
+                             process="@form"
+                             title="#{label.guardar}" action="#{tipoMaterialBean.guardar}" />
+            <p:spacer width="3" />
+            <p:tooltip for="@next" value="" />
+            <p:commandButton id="btnNuevoTipoMaterial" icon="pi pi-file-o" update="frmTipoMaterial" immediate="true" rendered="false"
+                             process="@this" title="#{label.nuevo}" action="#{tipoMaterialBean.nuevo_tipoMaterial}" />          
+        </div>
+    </h:form>
+</ui:composition>

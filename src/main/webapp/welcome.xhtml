@@ -1,0 +1,93 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+
+    <ui:define name="content">
+        <f:view>
+            <f:event type="preRenderView" listener="#{menuBean.mostrarFraseMotivacional}" />
+            <f:event type="preRenderView" listener="#{menuBean.verificarVencimientoSuscripcion}" />            
+            <style>
+                .start_background {
+                    background-image: url(#{menuBean.wallpaper}); /* Imagen de fondo dinámica */
+                    background-repeat: no-repeat !important;
+                    background-position: center center !important;
+                    background-size: cover !important;
+
+                    min-height: 100vh !important; /* Ajusta los px según el alto de tu barra superior y footer */
+                    width: 100% !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    box-sizing: border-box !important;
+                }
+            </style>
+            <h:form id="frmInicio" styleClass="start_background">
+                <div style="display: none;">
+                    <p:graphicImage name="imagenes/buenfin.png" style="width: 400px; border-radius: 30px;" />
+                </div>
+                <div id="div_centro" class="div_centro"></div>
+                <div class="grid-container">
+                    <h:panelGroup styleClass="grid-item color-9" rendered="#{menuBean.isTienePermiso('VENTA')}">
+                        <p:tooltip for="@next" value="#{label.venta}" />
+                        <p:commandLink action="VENTA" title="#{label.venta}" rendered="#{menuBean.isTienePermiso('VENTA')}" target="_blank">
+                            <h:graphicImage name="images/96x96/Cash_register.png" styleClass="grid-icon"/>
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-1" rendered="#{menuBean.isTienePermiso('COMISION')}">
+                        <p:tooltip for="@next" value="#{label.comision}" />
+                        <p:commandLink action="COMISION" title="#{label.comision}" rendered="#{menuBean.isTienePermiso('COMISION')}">
+                            <h:graphicImage name="images/96x96/Comision.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-2" rendered="#{menuBean.isTienePermiso('EMP_CLIENTES')}">
+                        <p:tooltip for="@next" value="#{label.cliente}" />
+                        <p:commandLink action="EMP_CLIENTES" title="#{label.cliente}" rendered="#{menuBean.isTienePermiso('EMP_CLIENTES')}">
+                            <h:graphicImage name="images/96x96/OK_smile.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-3" rendered="#{menuBean.isTienePermiso('EMP_PRODUCTOS')}">
+                        <p:tooltip for="@next" value="#{label.producto}" />
+                        <p:commandLink action="EMP_PRODUCTOS" title="#{label.producto}" rendered="#{menuBean.isTienePermiso('EMP_PRODUCTOS')}">
+                            <h:graphicImage name="images/96x96/Producto.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-4" rendered="#{menuBean.isTienePermiso('EMP_TIENDAS')}">
+                        <p:tooltip for="@next" value="#{label.tienda}" />
+                        <p:commandLink action="EMP_TIENDAS" title="#{label.tienda}" rendered="#{menuBean.isTienePermiso('EMP_TIENDAS')}">
+                            <h:graphicImage name="images/96x96/tienda.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-5" rendered="#{menuBean.isTienePermiso('ENT_PRODUCTO')}">
+                        <p:tooltip for="@next" value="#{label.entrada_prod}" />
+                        <p:commandLink action="ENT_PRODUCTO" title="#{label.entrada_prod}" rendered="#{menuBean.isTienePermiso('ENT_PRODUCTO')}">
+                            <h:graphicImage name="images/96x96/Import.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-6" rendered="#{menuBean.isTienePermiso('EMP_ALMACEN')}">
+                        <p:tooltip for="@next" value="#{label.almacen}" />
+                        <p:commandLink action="EMP_ALMACEN" title="#{label.almacen}" rendered="#{menuBean.isTienePermiso('EMP_ALMACEN')}">
+                            <h:graphicImage name="images/96x96/Warehouse.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-7" rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}">
+                        <p:tooltip for="@next" value="#{label.transferencia}" />
+                        <p:commandLink action="TRANSFERENCIA" title="#{label.transferencia}" rendered="#{menuBean.isTienePermiso('TRANSFERENCIA')}">
+                            <h:graphicImage name="images/96x96/PaperAirplane.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup styleClass="grid-item color-8" rendered="#{menuBean.isTienePermiso('REP_TIENDA')}">
+                        <p:tooltip for="@next" value="#{label.reporte}" />
+                        <p:commandLink action="REP_TIENDA" title="#{label.reporte}" rendered="#{menuBean.isTienePermiso('REP_TIENDA')}">
+                            <h:graphicImage name="images/96x96/Report.png" styleClass="grid-icon" />
+                        </p:commandLink>
+                    </h:panelGroup>                        
+                </div>
+            </h:form>
+        </f:view>
+    </ui:define>
+</ui:composition>

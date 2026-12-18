@@ -1,0 +1,191 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <script type="text/javascript">
+                $('form').off('keypress.disableAutoSubmitOnEnter').on('keypress.disableAutoSubmitOnEnter', function (event) {
+                    if (event.which === $.ui.keyCode.ENTER) {
+                        event.preventDefault();
+                    }
+                });
+
+                function sumarValores() {
+                    var total = 0;
+                    // Buscar todos los inputNumber con un id que contenga 't_name'
+                    var inputs = document.querySelectorAll(".inputTalla input[type='text']");
+                    // Recorrer todos los inputs y sumar los valores
+                    inputs.forEach(function (input) {
+                        var value = input.value; // Eliminar espacios innecesarios
+                        var numericValue = parseInt(value);
+                        if (!isNaN(numericValue)) {
+                            if (value !== "") {
+                                total += numericValue; // Sumar el valor
+                            }
+                        }
+                    });
+
+                    // Actualizar el label con el total
+                    var lblTotProd = document.getElementById('frmEntradaProducto:tabEntrada:tvTiposEntrada:lblTotProd');
+                    if (lblTotProd) {
+                        lblTotProd.innerHTML = "= " + total;
+                    }
+                }
+            </script>
+            <h:form id="frmEntradaProducto" style="background: #fff;" >
+                <p:growl id="growl_entradaProducto" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['ingreso_producto']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <table width="100%">
+                            <tr>
+                                <td>
+                                    <div style="width: 100%; text-align: right; color: black;">
+                                        <p:outputLabel for="cboEntProv" value="#{label.proveedor}: " />
+                                        <p:selectOneMenu id="cboEntProv" value="#{entradaBean.proveedor}" converter="proveedorConverter"
+                                            filter="true" filterMatchMode="contains" filterNormalize="true">
+                                            <f:selectItem itemLabel="#{msj['sel_proveedor']}" itemValue="" />
+                                            <f:selectItems value="#{entradaBean.lstProveedor}" var="proveedor"
+                                                           itemLabel="#{proveedor.nombre.toUpperCase()}"
+                                                           itemValue="#{proveedor}"/>
+                                        </p:selectOneMenu>
+                                        <p:spacer width="3" />
+                                        <p:outputLabel for="calFechaInicio" value="#{label.fecha}: " />
+                                        <p:datePicker  id="calFechaInicio" value="#{entradaBean.lstRango}" showIcon="true"
+                                                       maxdate="#{entradaBean.fechaActual}" readonlyInput="true"
+                                                       monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                                       selectionMode="range"
+                                                       locale="es" pattern="dd/MM/yyyy" >
+                                        </p:datePicker >
+                                        <p:spacer width="3" />
+                                        <p:tooltip for="@next" value="#{label.buscar}" />
+                                        <p:commandButton id="btnBuscarEntradas" icon="pi pi-search" title="#{label.buscar} #{label.entrada_prod}" 
+                                                         onkeypress="if (event.keyCode == 13) {
+                                                                     return false; }" immediate="false"
+                                                         process="@this cboEntProv calFechaInicio"
+                                                         update="frmEntradaProducto:dtEntradaProducto" actionListener="#{entradaBean.cargar_entradas}" />
+                                    </div>
+                                </td>
+                            </tr>
+                        </table> 
+                    </h:panelGroup>
+                </p:panelGrid><br/>          
+                <p:dataTable id="dtEntradaProducto" var="item" value="#{entradaBean.lstEntrada}"
+                             lazy="true" scrollable="true" rowsPerPageTemplate="10,20,50" 
+                             rowStyleClass="#{item.migrado ? 'en_almacen': (entradaBean.getTotalProductos(item)==0 ? 'sin_productos' : 'incompleto')}"
+                             selectionMode="single" rowKey="#{item.idEntrada}" 
+                             paginator="true" rows="10" emptyMessage="#{msj.sin_registros}" >
+                    <f:facet name="header">
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.entrada_prod.toLowerCase()}" />
+                            <p:commandButton id="btnAddEntrada" icon="pi pi-plus" title="#{label.agregar} #{label.entrada_prod.toLowerCase()}" 
+                                             onkeypress="if (event.keyCode == 13) {
+                                                             return false;
+                                                         }" immediate="true"
+                                             update="frmEntradaProducto:d_Entrada" actionListener="#{entradaBean.nueva_entrada}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.imprimir_codigo}" />
+                            <p:commandButton id="btnGenerarCodigos" icon="pi pi-barcode" title="#{label.imprimir_codigo}" 
+                                             onkeypress="if (event.keyCode == 13) {
+                                                             return false; }" immediate="true"
+                                                             styleClass="ui-button-warning"
+                                             update="frmEntradaProducto:d_producto_b" actionListener="#{codigoBarrasBean.buscar_productos}" />
+                        </div>
+                    </f:facet>
+                    <p:column headerText="#{label.fecha_ing}" 
+                              filterBy="#{item.fechaRecepcion}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{item.fechaRecepcion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.tienda}">
+                        <h:outputText value="#{item.idAlmacen.idTienda.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.almacen}">
+                        <h:outputText value="#{item.idAlmacen.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.codigo_entrada}">
+                        <h:outputText value="#{entradaBean.generarCodigoEntrada(item)}" />
+                    </p:column>
+                    <p:column headerText="#{label.factura}" filterBy="#{item.numeroFactura}"
+                              style="text-align: center;"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{item.numeroFactura.toUpperCase()}" rendered="#{item.imgFactura == null}" />
+                        <p:commandLink id="btnVerFacturaQuery" actionListener="#{entradaBean.mostrarFactura(item)}" 
+                                       style="font-weight: bold; color: blue;"
+                                       immediate="true" update="frmEntradaProducto:d_preview" oncomplete="PF('poppreview').show();" 
+                                       rendered="#{item.imgFactura != null}" value="#{item.numeroFactura}"
+                                       title="#{label['ver_archivo']} #{label['factura']}"/>
+                    </p:column>
+                    <p:column headerText="#{label.tipo_entrada}"
+                              filterBy="#{item.idTipoEntrada.nombre}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{item.idTipoEntrada.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.proveedor}"
+                              filterBy="#{item.idProveedor.nombre}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{item.idProveedor.nombre.toUpperCase()}" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad} #{(label.producto).toLowerCase()}" style="text-align: center;">
+                        <h:outputText value="#{entradaBean.getTotalProductos(item)}" >
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.total}" style="text-align: center;">
+                        <h:outputText value="#{item.montoTotal}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column style="text-align: center; width: 100px;">
+                        <p:tooltip for="@next" value="#{labe.editar}" />
+                        <p:commandButton icon="pi pi-file-edit" title="#{label.editar}" actionListener="#{entradaBean.editar_entrada(item)}"
+                                         rendered="#{!item.migrado}" onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         process="@this"
+                                         immediate="true" update="frmEntradaProducto:d_Entrada"
+                                         styleClass="ui-button-warning"/>
+                        <p:spacer width="2" rendered="#{item.migrado}"/>
+                        <p:tooltip for="@next" value="#{label.entrada_prod}" />
+                        <p:commandButton icon="pi pi-eye" title="#{label.entrada_prod}" actionListener="#{entradaBean.editar_entrada(item)}"
+                                         rendered="#{item.migrado}" onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         immediate="true" update="frmEntradaProducto:d_Entrada"
+                                         styleClass="ui-button-info"/>
+                        <p:spacer width="2" rendered="#{item.migrado}"/>
+                        <p:tooltip for="@next" value="#{label.generar_codigo}" />
+                        <p:commandButton icon="pi pi-barcode" title="#{label.generar_codigo}" actionListener="#{codigoBarrasBean.generarCodigoPdf(item)}"
+                                         rendered="#{item.migrado}" onkeypress="if (event.keyCode == 13) {
+                                                     return false;
+                                                 }"
+                                         update="frmEntradaProducto:d_barcode" immediate="true"
+                                         styleClass="ui-button-warning"/>
+                        <p:spacer width="2" rendered="#{!item.migrado}"/>
+                        <p:tooltip for="@next" value="#{label.borrar}" />
+                        <p:commandButton icon="pi pi-trash" title="#{label.borrar}" actionListener="#{entradaBean.borrar_entrada(item)}" 
+                                         onkeypress="if (event.keyCode == 13) {
+                                                     return false;}"
+                                         rendered="#{!item.migrado}" immediate="true"
+                                         update="dtEntradaProducto,growl_entradaProducto"
+                                         styleClass="ui-button-danger" />
+                    </p:column>
+                </p:dataTable>
+                <ui:include src="diagsEntrada.xhtml" />
+                <ui:include src="/WEB-INF/includes/dialogosProducto.xhtml">
+                    <ui:param name="idForm" value="frmEntradaProducto" />
+                </ui:include>
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

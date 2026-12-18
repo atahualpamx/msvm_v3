@@ -1,0 +1,61 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_resumen_dia" widgetVar="popResumenDia" header="Resumen de Ventas del Día" modal="true" 
+              fitViewport="true" responsive="true" width="800">
+        <h:form id="f_resumen_dia">
+            <!-- Resumen de Totales General -->
+            <p:panelGrid columns="3" layout="grid" styleClass="ui-panelgrid-blank mb-3">
+                <h:panelGroup>
+                    <h:outputText value="Total Piezas Vendidas:" style="font-weight:bold; display:block;" />
+                    <h:outputText value="#{ventaBean.resumenTotalPiezas}" style="font-size: 1.2em;" />
+                </h:panelGroup>
+                <h:panelGroup>
+                    <h:outputText value="Total Vendido:" style="font-weight:bold; display:block;" />
+                    <h:outputText value="#{ventaBean.resumenTotalVendido}" style="font-size: 1.2em; color: green;">
+                        <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                    </h:outputText>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <h:outputText value="Efectivo en Caja:" style="font-weight:bold; display:block;" />
+                    <h:outputText value="#{ventaBean.resumenEfectivo}" style="font-size: 1.2em; color: blue;">
+                        <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                    </h:outputText>
+                </h:panelGroup>
+            </p:panelGrid>
+
+            <!-- Tabla Detallada por Producto/Variante -->
+            <p:dataTable reflow="true" value="#{ventaBean.lstResumenProductos}" var="item" paginator="true" rows="10" 
+                         emptyMessage="No hay ventas registradas el día de hoy.">
+                <p:column headerText="#{label.numero_nota}">
+                    <h:outputText value="#{item.nota}" />
+                </p:column>
+                <p:column headerText="#{label.clave}">
+                    <h:outputText value="#{item.clave}" />
+                </p:column>
+                <p:column headerText="#{label.marca}">
+                    <h:outputText value="#{item.marca}" />
+                </p:column>
+                <p:column headerText="#{label.color}">
+                    <h:outputText value="#{item.color}" />
+                </p:column>
+                <p:column headerText="#{label.talla}">
+                    <h:outputText value="#{item.talla}" />
+                </p:column>
+                <p:column headerText="#{label.cantidad}">
+                    <h:outputText value="#{item.cantidadTotal}" />
+                </p:column>
+                <p:column headerText="#{label.total}">
+                    <h:outputText value="#{item.montoTotal}">
+                        <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.forma_pago}">
+                    <h:outputText value="#{item.formaPago}" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </p:dialog>
+</ui:composition>

@@ -1,0 +1,82 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmContacto">
+        <p:growl id="growl_contacto" showDetail="false" sticky="false" />
+        <fieldset>
+            <p:panelGrid columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">                         
+                <p:outputLabel for="txtCalle" value="#{label['calle']}" />
+                <p:inputText id="txtCalle" value="#{contactoBean.contacto.calle}" required="true" oninput="this.value = this.value.toUpperCase()" />
+                <p:outputLabel for="txtNoExt" value="#{label['no_ext']}" />
+                <p:inputText id="txtNoExt" value="#{contactoBean.contacto.numeroExterior}" maxlength="5" required="true"/>
+                <p:outputLabel for="txtNoInt" value="#{label['no_int']}" />
+                <p:inputText id="txtNoInt" value="#{contactoBean.contacto.numeroInterior}" maxlength="5" />
+                <p:outputLabel for="txtCodPos" value="#{label['c_p']}" />
+                <p:inputText id="txtCodPos" value="#{contactoBean.contacto.codigoPostal}" maxlength="6" required="false" >
+                    <p:ajax event="change" listener="#{contactoBean.cpChange()}" update="cboColonia cboEstado cboCiudad" />
+                </p:inputText>
+                <p:outputLabel for="txtColonia" value="#{label['colonia']}" />
+                <p:inputText id="txtColonia" value="#{contactoBean.contacto.colonia}" maxlength="50" required="true" rendered="false" oninput="this.value = this.value.toUpperCase()" />
+                <p:selectOneMenu id="cboColonia" value="#{contactoBean.contacto.colonia}" editable="true"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true">
+                    <f:selectItems value="#{contactoBean.codigoPostal.colonias}" var="cols"
+                                   itemLabel="#{cols}"
+                                   itemValue="#{cols}" />
+                </p:selectOneMenu>
+                
+                <p:outputLabel for="cboPais" value="#{label['pais']}" />
+                <p:selectOneMenu id="cboPais" value="#{contactoBean.pais}" converter="paisConverter"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true"
+                                 style="width: 200px;" required="true"> 
+                    <p:ajax event="change" listener="#{contactoBean.cambioPais}" update="cboEstado" />
+                    <f:selectItem itemLabel="#{msj['sel_pais']}" itemValue="" />
+                    <f:selectItems value="#{contactoBean.lstPais}" var="pais"
+                                   itemLabel="#{pais.nombre.toUpperCase()}"
+                                   itemValue="#{pais}"/>
+                </p:selectOneMenu>       
+                <p:outputLabel for="cboEstado" value="#{label['estado']}" />
+                <p:selectOneMenu id="cboEstado" value="#{contactoBean.estado}" converter="estadoConverter" 
+                                 filter="true" filterMatchMode="contains" filterNormalize="true"
+                                 style="width: 200px;" required="true">
+                    <p:ajax event="change" listener="#{contactoBean.cambioEstado}" update="cboCiudad" />
+                    <f:selectItem itemLabel="#{msj['sel_estado']}" itemValue="" />
+                    <f:selectItems value="#{contactoBean.lstEstado}" var="estado"
+                                   itemLabel="#{estado.nombre.toUpperCase()}"
+                                   itemValue="#{estado}"/>
+                </p:selectOneMenu>
+                <p:outputLabel for="cboCiudad" value="#{label['ciudad']}" />
+                <p:selectOneMenu id="cboCiudad" value="#{contactoBean.contacto.idCiudad}" converter="ciudadConverter"
+                                 required="true"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true"
+                                 style="width: 200px;">
+                    <f:selectItem itemLabel="#{msj['sel_ciudad']}" itemValue="" />
+                    <f:selectItems value="#{contactoBean.lstCiudad}" var="ciudad"
+                                   itemLabel="#{ciudad.nombre.toUpperCase()}"
+                                   itemValue="#{ciudad}"/>
+                </p:selectOneMenu>
+                <p:outputLabel for="txtTelOf" value="#{label.tel_of}" />
+                <pe:inputPhone id="txtTelOf" value="#{contactoBean.contacto.telefonoOficina}" initialCountry="mx" formatOnDisplay="true" lang="es" dir="ltr" maxlength="12" required="true" />
+                <p:outputLabel for="txtTelMov" value="#{label['tel_mov']}" />
+                <pe:inputPhone id="txtTelMov" value="#{contactoBean.contacto.telefonoMovil}" initialCountry="mx" formatOnDisplay="true" lang="es" dir="ltr" maxlength="12" required="false" />
+                <p:outputLabel for="txtUrl" value="URL" />
+                <p:inputText id="txtUrl" value="#{contactoBean.contacto.url}" maxlength="50" required="false"/>
+                <p:outputLabel for="txtEmail" value="#{label['email']}" />
+                <p:inputText id="txtEmail" value="#{contactoBean.contacto.correoElectronico}" maxlength="50" required="false">
+                    <f:validateRegex pattern="^$|^[_A-Za-z0-9-\+]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9]+)*(\.[A-Za-z]{2,})$"/>
+                </p:inputText>
+                <p:outputLabel value="#{label['es_dom_f']}" rendered="#{contactoBean.mostrarChecks}" />
+                <p:selectBooleanCheckbox id="ckhdomfiscal" value="#{contactoBean.contacto.esDomicilioFiscal}" rendered="#{contactoBean.mostrarChecks}" />
+                <p:outputLabel value="#{label['en_ticket']}" rendered="#{contactoBean.mostrarChecks}" />
+                <p:selectBooleanCheckbox id="chkticket" value="#{contactoBean.contacto.enTicket}" rendered="#{contactoBean.mostrarChecks}" />
+            </p:panelGrid>
+            <div style="width: 100%; text-align: right;">
+                <p:commandButton id="btnGuardarContacto" icon="pi pi-save" update="frmContacto" title="#{label.guardar}" process="@parent" actionListener="#{contactoBean.guardar}" />
+                <p:spacer width="3" />
+                <p:commandButton id="btnNuevoContacto" icon="pi pi-file-o" update="frmContacto" title="#{label.nuevo}" process="@parent" actionListener="#{contactoBean.nuevoContacto}" />         
+            </div>
+        </fieldset>
+    </h:form>
+</ui:composition>

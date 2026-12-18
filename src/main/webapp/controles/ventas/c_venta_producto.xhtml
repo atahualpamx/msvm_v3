@@ -1,0 +1,100 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_venta_producto" header="#{label.buscar} #{label.venta.toLowerCase()}" widgetVar="popventaproducto" 
+              width="85vw" fitViewport="true" responsive="true" modal="true"
+              closable="true" closeOnEscape="true" position="top" resizable="false" >
+        <p:panelGrid id="pnlBusquedaVenta" styleClass="grid-responsive ui-fluid p-formgrid p-grid" columns="4">
+
+            <h:panelGroup layout="block">
+                <p:outputLabel for="cboBusqMarcaVenta" value="#{label.marca}: " />
+                <p:selectOneMenu id="cboBusqMarcaVenta" value="#{ventaBean.marca}" converter="marcaConverter" required="false"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true">
+                    <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                    <f:selectItems value="#{ventaBean.lstMarca}" var="marca"
+                                   itemLabel="#{marca.nombre.toUpperCase()}"
+                                   itemValue="#{marca}"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block">
+                <p:outputLabel for="txtBusqModeloVenta" value="#{label.clave}: " />
+                <p:inputText id="txtBusqModeloVenta" value="#{ventaBean.modelo}" onkeypress="if (event.keyCode == 13) {
+                    return false;
+                }">
+                </p:inputText>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block">
+                <p:outputLabel for="cboBusqColorVenta" value="#{label.color}: " />
+                <p:selectOneMenu id="cboBusqColorVenta" value="#{ventaBean.color}" converter="colorConverter" required="false"
+                                 filter="true" filterMatchMode="contains" filterNormalize="true" >
+                    <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                    <f:selectItems value="#{ventaBean.lstColores}" var="color"
+                                   itemLabel="#{color.nombre.toUpperCase()}"
+                                   itemValue="#{color}"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block">
+                <p:outputLabel for="txtBusqTallaVenta" value="#{label.talla}: " />
+                <div style="display: flex; gap: 5px;">
+                    <p:inputText id="txtBusqTallaVenta" value="#{ventaBean.talla}" maxlength="4" style="flex-grow: 1;"
+                                 onkeypress="if (event.keyCode == 13) {
+                                     return false;
+                                 }">
+                    </p:inputText>
+                    <p:tooltip for="@next" value="#{label.buscar}" />
+                    <p:commandButton id="btnBuscarProductoVenta" icon="pi pi-search" title="#{label.buscar}"
+                                     process="@this pnlBusquedaVenta" actionListener="#{ventaBean.buscar_producto_venta}"
+                                     update="dtProductoVenta, growl_venta"
+                                     onkeypress="if (event.keyCode == 13) {
+                                         return false;
+                                     }" />
+                </div>
+            </h:panelGroup>
+        </p:panelGrid>
+        <p:dataTable id="dtProductoVenta" var="venta" value="#{ventaBean.lstVentas}" paginator="false" scrollable="true" scrollHeight="400" 
+                     selection="#{ventaBean.lstProductosSeleccionados}" styleClass="gridProducto centrar-filas" rowKey="#{venta.idVenta}" 
+                     emptyMessage="#{msj.sin_registros}">
+            <p:column headerText="#{label.fecha}" style="text-align: center;" groupRow="false" >
+                <h:outputText value="#{venta.idVenta.fechaVenta}" >
+                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="#{label.numero_nota}" style="text-align: center;">
+                <h:outputText value="#{venta.idVenta.consecutivo}" />
+            </p:column>
+            <p:column headerText="#{label.anio}" style="text-align: center;">
+                <h:outputText value="#{venta.idVenta.anio}" />
+            </p:column>
+            <p:column headerText="#{label.marca}" style="text-align: center;">
+                <h:outputText value="#{venta.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;">
+                <h:outputText value="#{venta.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;">
+                <h:outputText value="#{venta.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center;">
+                <h:outputText value="#{venta.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="" style="text-align: center;" >
+                <h:graphicImage id="mifoto" value="#{productoBean.mostrarImagen(venta.idProductoColorTipoMaterial.idProducto)}" 
+                                title="#{label['imagen']}" style="height: 50px;"  />
+            </p:column>
+            <p:column headerText="#{label.precio}">
+                <h:outputText value="#{venta.costoProducto}">
+                    <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                </h:outputText>
+            </p:column>
+            <p:column style="text-align: center;" width="25">
+                <p:commandButton title="#{label.seleccionar} #{label.venta.toLowerCase()}" icon="pi pi-check-square"
+                                 immediate="true" actionListener="#{ventaBean.selecionar_venta(venta.idVenta)}" update="d_devolucion"/>
+            </p:column>
+        </p:dataTable>
+    </p:dialog>
+</ui:composition>

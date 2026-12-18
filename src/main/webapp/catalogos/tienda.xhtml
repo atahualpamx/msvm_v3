@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DOCTYPE HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmTienda" style="background: #fff;">
+                <p:growl id="growl_tienda" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="#{label['tienda']}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right; ">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.tienda.toLowerCase()}" />
+                            <p:commandButton id="btnAddTienda" icon="pi pi-plus" title="#{label.agregar} #{label.tienda.toLowerCase()}" 
+                                             immediate="true" update="d_tienda growl_tienda"
+                                             actionListener="#{tiendaBean.nuevo_tienda}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             immediate="true" update="dtTienda" process="@this"
+                                             actionListener="#{tiendaBean.cargarTiendas}" />
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+                <p:dataTable reflow="true" id="dtTienda" var="item" value="#{tiendaBean.lstTienda}"
+                             paginator="true" rows="10" 
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label['nombre_tienda']}" >
+                        <h:outputText value="#{item.nombre}" />
+                    </p:column>
+                    <p:column headerText="#{label['numero_tienda']}" style="text-align: center;">
+                        <h:outputText value="#{item.numeroTienda}" />
+                    </p:column>
+                    <p:column headerText="#{label['contacto']}" >
+                        <h:outputText id="otContacto" value="#{contactoBean.obtenerContacto(item)}" escape="false" styleClass="truncate" />
+                        <p:tooltip for="otContacto" value="#{contactoBean.obtenerContacto(item)}" showEffect="clip" hideEffect="fold" escape="false" />
+                    </p:column>
+                    <p:column headerText="#{label.tienda_online}">
+                        <h:outputText value="#{item.esOnLine ? label.si : label.no}" />
+                    </p:column>
+                    <p:column headerText="" width="200" style="text-align: center;">   
+                        <p:tooltip for="@next" value="#{label.editar}" />
+                        <p:commandButton id="btnEditTienda" icon="pi pi-file-edit"  styleClass="ui-button-warning"
+                                         update="frmTienda:d_tienda" immediate="true" title="#{label.editar}"
+                                         actionListener="#{tiendaBean.editar_tienda(item)}" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.caja}" />
+                        <p:commandButton id="btnCajaTienda" icon="pi pi-dollar" immediate="true" title="#{label.caja}" 
+                                         actionListener="#{tiendaBean.admin_cajas(item)}" 
+                                         update="frmTienda:d_caja"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="Configurar terminales de pago" />
+                        <p:commandButton icon="pi pi-credit-card" title="Configurar Terminales de Pago" styleClass="ui-button-success"
+                                         actionListener="#{tiendaBean.editar_terminales(item)}" immediate="true"
+                                         update="frmTienda:d_terminales"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.configurar_impresoras}" />
+                        <p:commandButton icon="pi pi-print" title="#{label.configurar_impresoras}" actionListener="#{tiendaBean.editar_impresoras(item)}"
+                                         immediate="true" styleClass="ui-button-help"
+                                         update="frmTienda:d_impresoras"/>
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.borrar} #{label.tienda}" />
+                        <p:commandButton id="btnQuitarTienda" icon="pi pi-trash" actionListener="#{tiendaBean.borrar_tienda(item)}"
+                                         styleClass="ui-button-danger"
+                                         immediate="true" title="#{label.borrar} #{label.tienda}" update="dtTienda" >
+                            <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.tienda} #{item.nombre}?"
+                                       icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                            <p:spacer width="2" />
+                            <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>    
+
+                <!-- Tienda -->
+                <p:dialog id="d_tienda" widgetVar="poptienda" dynamic="true" position="center" header="#{label['tienda']}" resizable="false"
+                          width="30vw" fitViewport="true" modal="true" responsive="true">
+                    <p:ajax event="close" update="frmTienda" />
+                    <p:panelGrid id="pnlTienda" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <p:outputLabel for="txtNombreTienda" value="#{label['nombre_tienda']}" />
+                        <p:inputText id="txtNombreTienda" value="#{tiendaBean.tienda.nombre}" oninput="this.value = this.value.toUpperCase()" 
+                                     maxlength="50" required="true"/>                            
+                        <p:outputLabel for="txtNumeroTienda" value="#{label['numero_tienda']}" />
+                        <p:inputNumber id="txtNumeroTienda" value="#{tiendaBean.tienda.numeroTienda}" required="true" decimalPlaces="0" thousandSeparator=""/>
+
+                        <p:outputLabel for="chkTiendaOnline" value="#{label.tienda_online}" />
+                        <p:selectBooleanButton id="chkTiendaOnline" value="#{tiendaBean.tienda.esOnLine}" onLabel="#{label.si}" offLabel="#{label.no}" />
+
+                        <h:outputLabel for="txtContacto" value="#{label.contacto}" />
+                        <h:panelGroup>
+                            <h:outputText id="txtContacto" value="#{contactoBean.obtenerContacto(tiendaBean.tienda)}" escape="false" />
+                            <p:commandButton id="btnAddContacto" title="#{label['agregar_editar']} #{label['contacto']}" icon="pi pi-id-card" process="@this pnlTienda" 
+                                             update="d_contacto_" action="#{tiendaBean.agregarContacto}" rendered="#{tiendaBean.tienda.idTienda != null}" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    <div style="width: 100%; text-align: right;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton id="btnGuardarTienda" icon="pi pi-save" update="pnlTienda, frmTienda:growl_tienda"
+                                         process="@this pnlTienda"
+                                         title="#{label.guardar}" action="#{tiendaBean.guardar}" />
+                        <p:spacer width="2" rendered="#{!(tiendaBean.tienda.idTienda == null)}" />
+                        <p:tooltip for="@next" value="#{label.nuevo}" rendered="#{!(tiendaBean.tienda.idTienda == null)}" />
+                        <p:commandButton id="btnNuevoTienda" icon="pi pi-file-o" update="pnlTienda" immediate="true"
+                                         process="@this" rendered="#{!(tiendaBean.tienda.idTienda == null)}"
+                                         title="#{label.nuevo}" action="#{tiendaBean.nuevo_tienda}" />  
+                    </div>                                      
+                </p:dialog>
+
+                <!-- Contacto -->
+                <p:dialog id="d_contacto_" widgetVar="popcontacto" appendTo="@(body)" dynamic="true" position="center" header="#{label['contacto']}" resizable="false"
+                          width="70vw" fitViewport="true" responsive="true" modal="true">
+                    <p:ajax event="close" update="d_tienda" oncomplete="PF('poptienda').show();"/>
+                    <f:facet name="head">
+                        <h:outputText value="#{label['contacto']}" />
+                    </f:facet>
+                    <ui:include src="/controles/c_contacto.xhtml" />
+                </p:dialog>                
+
+                <!-- Listado de Cajas por tienda -->
+                <p:dialog id="d_caja" widgetVar="popcaja" appendTo="@(body)" dynamic="true" position="center" responsive="true" 
+                          header="#{label['caja']} (#{cajaBean.tienda.nombre})" resizable="false"
+                          width="58vw" fitViewport="true" modal="true">
+                    <div style="width: 100%; text-align: right">
+                        <p:tooltip for="@next" value="#{label.nuevo} #{label.caja.toLowerCase()}" />
+                        <p:commandButton id="btnAddCaja" icon="pi pi-plus" title="#{label.nuevo} #{label.caja.toLowerCase()}" actionListener="#{tiendaBean.nueva_caja}"
+                                         immediate="true" update="frmTienda:d_caja_new growl_tienda" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.transferir}" />
+                        <p:commandButton icon="pi pi-arrow-right-arrow-left" title="#{label.transferir}" immediate="true" update="frmTienda:d_transfer" 
+                                         styleClass="ui-button-help"
+                                         actionListener="#{cajaBean.nueva_transferencia}" />
+                    </div>
+                    <p:dataTable id="dtCajas" value="#{cajaBean.lstCaja}" var="caja" emptyMessage="#{msj.sin_registros}" resizableColumns="true" 
+                                 lazy="true">
+                        <p:column headerText="#{label.tipo_caja}">
+                            <h:outputText value="#{caja.idTipoCaja.nombre}" />
+                        </p:column>
+                        <p:column headerText="#{label.num_caja}" style="text-align: center;">
+                            <h:outputText value="#{caja.numeroCaja}" />
+                        </p:column>
+                        <p:column headerText="#{label.saldo}" style="text-align: center;">
+                            <h:outputText value="#{caja.saldo}" >
+                                <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="#{label.fecha}" style="text-align: center;">
+                            <h:outputText value="#{caja.fechaModificacion}">
+                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column style="text-align: center;" width="100">
+                            <p:tooltip for="@next" value="#{label.editar}" />
+                            <p:commandButton icon="pi pi-file-edit" title="#{label.editar}" immediate="true" update="frmTienda:d_caja_new" 
+                                             styleClass="ui-button-warning"
+                                             actionListener="#{cajaBean.editar_caja(caja)}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.movimientos_efectivo}" />
+                            <p:commandButton icon="pi pi-history" title="#{label.movimientos_efectivo}" 
+                                             update="frmTienda:d_movimientos_caja" 
+                                             process="@this"
+                                             actionListener="#{cajaMovimientosBean.mostrarMovimientos(caja)}" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.borrar}" />
+                            <p:commandButton icon="pi pi-trash" title="#{label.borrar}" immediate="true"
+                                             styleClass="ui-button-danger"/>
+                        </p:column>
+                    </p:dataTable>                    
+                </p:dialog>
+
+                <!-- Cajas -->
+                <p:dialog id="d_caja_new" widgetVar="popcajanew" appendTo="@(body)" dynamic="true" position="center" 
+                          header="#{label['caja']}" resizable="false"
+                          width="35vw" fitViewport="true" responsive="true" modal="true">
+                    <p:ajax event="close" listener="#{cajaBean.listarCajas()}" update="dtCajas" />
+                    <ui:include src="/empresa/caja/caja.xhtml" />
+                </p:dialog>
+
+                <!-- Transferencia -->
+                <p:dialog id="d_transfer" widgetVar="poptransfer" dynamic="true" position="center" header="#{label['transferir']}" 
+                          width="70vw" fitViewport="true" responsive="true" modal="true"
+                          appendTo="@(body)" resizable="false">
+                    <p:ajax event="close" listener="#{cajaBean.listarCajas()}" update="frmTienda:dtCajas" />                    
+                    <ui:include src="/controles/c_transferencia.xhtml" />             
+                </p:dialog>
+                <!-- Impresoras -->
+                <ui:include src="/controles/c_impresoras.xhtml" />
+                <!-- Terminales -->
+                <ui:include src="/empresa/caja/terminal.xhtml" />
+                <!-- Movimientos de Caja -->
+                <ui:include src="/empresa/caja/movimientos_caja.xhtml" />
+            </h:form>
+        </f:view>       
+    </ui:define>
+</ui:composition>

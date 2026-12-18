@@ -1,0 +1,108 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+    xmlns:f="http://java.sun.com/jsf/core">
+    
+    <p:dialog id="d_retiroEfectivo" widgetVar="popretiroEfectivo" position="center" closeOnEscape="true" dynamic="true" resizable="false"
+              width="75vw" fitViewport="true" responsive="true" modal="true"
+              header="#{label.retiro_dinero}" showEffect="blind" hideEffect="explode">        
+        <p:ajax event="close" listener="#{ventaBean.limpiar_sumas}" />        
+        <p:panelGrid id="pnlRetiro" columns="2" styleClass="corte-main-grid">            
+            <h:panelGroup layout="block" styleClass="conteo-efectivo-panel">
+                <h:outputText value="#{label.conteo_efectivo}" style="font-weight: bolder; font-size: large; display: block; margin-bottom: 10px;"/>
+                <p:fieldset legend="Billetes" style="margin-bottom: 10px;">
+                    <p:panelGrid columns="4" styleClass="corte-panel-denominacion">
+                        <p:outputLabel for="txt1000pr" value="$1000" style="font-weight: bolder;"/>   
+                        <p:inputNumber id="txt1000pr" size="3" value="#{retiroEfectivoBean.valor100p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" onfocus="this.select();" />
+                        <p:outputLabel for="txt500pr" value="$500" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt500pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor500p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt200pr" value="$200" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt200pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor200p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt100pr" value="$100" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt100pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor100p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt50pr" value="$50" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt50pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor50p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt20pr" value="$20" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt20pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor20p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                    </p:panelGrid>
+                </p:fieldset>
+                <p:fieldset legend="Monedas" style="margin-bottom: 10px;">
+                    <p:panelGrid columns="4" styleClass="corte-panel-denominacion">
+                        <p:outputLabel for="txt10pr" value="$10" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt10pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor10p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt5pr" value="$5" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt5pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor5p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt2pr" value="$2" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt2pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor2p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt1pr" value="$1" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt1pr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor1p}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt50cr" value="$0.50" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt50cr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor50c}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt20cr" value="$0.20" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt20cr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor20c}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt10cr" value="$0.10" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt10cr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor10c}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                        <p:outputLabel for="txt5cr" value="$0.05" style="font-weight: bolder;"/>
+                        <p:inputNumber id="txt5cr" class="denominacion" size="3" value="#{retiroEfectivoBean.valor5c}" decimalPlaces="0" decimalSeparator="" thousandSeparator=","
+                                       minValue="0" oninput="calcularTotalRetiro()" />
+                    </p:panelGrid>
+                </p:fieldset>
+                <p:panelGrid columns="2" style="width: 100%;" styleClass="total-corte">
+                    <p:outputLabel for="txtTotalCajaR" value="#{label.total_contado}" style="font-weight: bold; font-size: large;" />
+                    <p:outputLabel id="txtTotalCajaR" style="font-weight: bold; color: green; font-size: large;" >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </p:outputLabel>
+                </p:panelGrid>
+            </h:panelGroup>            
+            <h:panelGroup layout="block" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                <h:outputText value="#{label.caja}" style="font-weight: bolder; font-size: large; display: block; margin-bottom: 10px;"/>                
+                <p:panelGrid id="pnlRetiroEfectivo" columns="2" styleClass="corte-final-grid" columnClasses="etiqueta, control">                    
+                    <p:outputLabel for="@next" value="#{label.caja}: "  />
+                    <p:outputLabel value="#{retiroEfectivoBean.retiroEfectivo.idCaja.numeroCaja}" style="font-weight: bold; color: black; font-size: large !important;" />
+                    <p:outputLabel for="txtSaldoCaja" value="#{label.saldo}" />
+                    <p:outputLabel id="txtSaldoCaja" style="font-weight: bold; color: green; font-size: large;" value="#{retiroEfectivoBean.retiroEfectivo.idCaja.saldo}"  >
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="mx" />
+                    </p:outputLabel>
+                    
+                    <p:outputLabel for="txtMontoRetiroEfectivo" value="#{label.monto}" />
+                    <p:inputNumber id="txtMontoRetiroEfectivo" thousandSeparator="," decimalSeparator="." decimalPlaces="2" symbol="$" 
+                                   minValue="0" onfocus="this.select();" styleClass="ui-fluid"
+                                   maxValue="#{retiroEfectivoBean.retiroEfectivo.idCaja != null ? retiroEfectivoBean.retiroEfectivo.idCaja.saldo : 0}"
+                                   value="#{retiroEfectivoBean.retiroEfectivo.monto}" required="true"/>
+                    
+                    <p:outputLabel for="txtObservacionesRetiroEfectivo" value="#{label.observaciones}" />
+                    <p:inputTextarea id="txtObservacionesRetiroEfectivo" value="#{retiroEfectivoBean.retiroEfectivo.motivo}" maxlength="50" required="true" autoResize="false" styleClass="ui-fluid"/>
+                    
+                    <p:outputLabel for="txtUsuarioR" value="#{label.usuario}" />
+                    <p:inputText id="txtUsuarioR" value="#{retiroEfectivoBean.userName}" required="true" styleClass="ui-fluid"/>
+                    
+                    <p:outputLabel for="txtPassR" value="#{label.password}" />
+                    <p:password id="txtPassR" value="#{retiroEfectivoBean.password}" required="true" styleClass="ui-fluid" redisplay="true"
+                                    toggleMask="true"/>
+                </p:panelGrid>
+                
+                <div style="width: 100%; text-align: right; padding-top: 10px;">
+                    <p:tooltip for="@next" value="#{label.guardar}" />
+                    <p:commandButton id="btnGuardarRetiroEfectivo" icon="pi pi-save" title="#{label.guardar}" process="@this pnlRetiroEfectivo" 
+                                     onkeypress="if (event.keyCode == 13) { return false; }"
+                                     actionListener="#{retiroEfectivoBean.guardar_retiroEfectivo}" 
+                                     update="pnlRetiroEfectivo, pnlRetiro, frmVenta:growl_venta"  />
+                </div>
+            </h:panelGroup>
+        </p:panelGrid>
+    </p:dialog>
+</ui:composition>

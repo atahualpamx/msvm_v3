@@ -1,0 +1,514 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+    <!-- Administración del catálogo del almacén -->
+    <p:dialog id="d_almacen" widgetVar="popalmacen" dynamic="true" position="center" header="#{label['almacen']}" 
+              width="35vw" fitViewport="true" responsive="true" resizable="false">
+        <p:ajax event="close" update="dtAlmacen" listener="#{almacenBean.cargarAlmacenes}" />
+        <p:panelGrid id="pnlAlmacen" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtNombreAlmacen" value="#{label['almacen']}" />
+            <p:inputText id="txtNombreAlmacen" value="#{almacenBean.almacen.nombre}" oninput="this.value = this.value.toUpperCase()" 
+                         maxlength="50" required="true"/>
+            <p:outputLabel for="txtUbicacion" value="#{label['ub_almacen']}" />
+            <p:inputText id="txtUbicacion" value="#{almacenBean.almacen.ubicacion}" required="true" oninput="this.value = this.value.toUpperCase()" />
+            <p:outputLabel for="cboTienda" value="#{label['tienda']}" />
+            <p:selectOneMenu id="cboTienda" value="#{almacenBean.almacen.idTienda}" converter="tiendaConverter" required="true">
+                <p:ajax event="change" listener="#{almacenBean.cambioTienda}" update="cboEmpleado" />
+                <f:selectItem itemLabel="#{msj['sel_tienda']}" itemValue="" />
+                <f:selectItems value="#{almacenBean.lstTienda}" var="tienda"
+                               itemLabel="#{tienda.nombre.toUpperCase()}"
+                               itemValue="#{tienda}"/>
+            </p:selectOneMenu>
+            <p:outputLabel for="cboEmpleado" value="#{label['emp_encargado']}" />
+            <p:selectOneMenu id="cboEmpleado" value="#{almacenBean.almacen.idEmpleado}" converter="empleadoConverter" required="false">
+                <f:selectItem itemLabel="#{msj['sel_empleado']}" itemValue="" />
+                <f:selectItems value="#{almacenBean.lstEmpleado}" var="empleado"
+                               itemLabel="#{empleado.idPersona.primerApellido.toUpperCase()} 
+                               #{empleado.idPersona.segundoApellido.toUpperCase()} 
+                               #{empleado.idPersona.nombre.toUpperCase()}"
+                               itemValue="#{empleado}"/>
+            </p:selectOneMenu>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:tooltip for="@next" value="#{label.guardar}" />
+            <p:commandButton id="btnGuardarAlmacen" icon="pi pi-save" update="pnlAlmacen,growl_almacen"
+                             process="@this pnlAlmacen" title="#{label.guardar}" action="#{almacenBean.guardar}" />
+        </div>
+    </p:dialog>
+    <!-- Productos dentro del almacén -->
+    <p:dialog id="d_producto" widgetVar="popproducto" header="#{label.almacen}: #{almacenBean.almacen.nombre.toUpperCase()}" dynamic="true" closable="true" 
+              width="100vw" fitViewport="true" responsive="true" modal="false" position="top"
+              closeOnEscape="true" blockScroll="true" resizable="false" minimizable="true">
+        <p:ajax event="close" update="frmAlmacen:dtAlmacen,frmAlmacen:dtProducto" 
+                listener="#{almacenBean.cargarAlmacenes}" />
+        <p:ajax event="open" oncomplete="PF('wvProducto').clearFilters()" />
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton title="#{label.exportar}" icon="pi pi-file-excel" immediate="true" ajax="false" rendered="#{not empty almacenBean.lstAlmacenProducto}" >
+                <p:fileDownload value="#{almacenBean.descargar_reporte}"  />
+            </p:commandButton>
+        </div>
+        <p:dataTable reflow="true" id="dtProducto" var="prod" value="#{almacenBean.lazyPctm}" paginator="true" 
+                     lazy="true" selectionMode="single" rowKey="#{prod.idProductoColorTipoMaterial}"
+                     widgetVar="wvProducto" emptyMessage="#{msj.sin_registros}" rowsPerPageTemplate="10,15,20" 
+                     editable="true" editMode="cell"
+                     rows="10" styleClass="gridProducto" >
+            <p:ajax event="cellEdit" listener="#{almacenBean.onCellEdit}" update="growl_almacen,dtProducto" />
+            <p:ajax event="rowToggle" update="dtProducto, dtAlmProd" listener="#{almacenBean.onRowToggle}"/>
+            <p:column style="width:2rem" ariaHeaderText="Row Toggler">
+                <p:rowToggler/>
+            </p:column>
+            <p:column headerText="#{label.marca}" style="text-align: center;" 
+                      filterBy="#{prod.idProducto.idMarca.nombre}" 
+                      filterMatchMode="contains">
+                <h:outputText value="#{prod.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;" 
+                      filterBy="#{prod.idProducto.clave}" 
+                      filterMatchMode="contains">
+                <h:outputText value="#{prod.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;" >
+                <h:outputText value="#{prod.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;"
+                      filterBy="#{prod.idColor.nombre}" 
+                      filterMatchMode="contains">
+                <h:outputText value="#{prod.idColor.nombre.toUpperCase()}" />
+            </p:column>            
+            <p:column headerText="#{label.imagen}" style="text-align: center;" >
+                <h:graphicImage id="fotoProd" value="#{productoBean.mostrarImagen(prod.idProducto)}" title="#{label['imagen']}" style="height: 50px;"  />
+            </p:column>
+            <p:rowExpansion>
+                <p:dataTable reflow="true" id="dtAlmProd" var="ap" value="#{almacenBean.lstTmp}" >
+                    <f:facet name="header">
+                        <div style="width: 100%; text-align: right !important;">
+                            <p:tooltip for="@next" value="#{label.agregar} #{label.talla.toLowerCase()}" />
+                            <p:commandButton id="btnAddAp" title="#{label.agregar} #{label.talla.toLowerCase()}" icon="pi pi-plus" 
+                                             actionListener="#{almacenBean.agregar_talla()}" 
+                                             update="frmAlmacen:d_talla"
+                                             immediate="true" /> 
+                        </div>
+                    </f:facet>
+                    <p:columns value="#{almacenBean.lstEncabezados}" var="talla" style="text-align: center;">
+                        <f:facet name="header">
+                            <h:outputText value="#{almacenBean.obtener_encabezado(talla)}" />
+                        </f:facet>    
+                        <!-- Valor numérico formateado -->
+                        <h:outputText value="#{ap[talla]}" 
+                                      style="#{(ap[talla] le 0) ? 'color:red; font-weight:bolder !important;' : 'color:blue !important;'}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>    
+                        <p:spacer width="5" />    
+                        <!-- Botón de ajuste (se oculta en la columna Total) -->
+                        <p:tooltip for="@next" value="#{label.ajustar}" />
+                        <p:commandButton id="btnAjuste" icon="pi pi-cog" title="#{label.ajustar}" 
+                                         immediate="true" 
+                                         rendered="#{!(talla eq 'Total')}"
+                                         styleClass="ui-button-help"
+                                         actionListener="#{almacenBean.cargar_almacen_producto_edit(talla)}" 
+                                         update="frmAlmacen:d_almacen_producto">                            
+                        </p:commandButton>
+                    </p:columns>
+                </p:dataTable>
+            </p:rowExpansion>
+        </p:dataTable>
+    </p:dialog>
+    
+    <p:dialog id="d_talla" widgetVar="poptalla" dynamic="true" position="center" header="#{label.almacen} - #{label.talla}" resizable="false"
+              width="30vw" fitViewport="true" responsive="true" modal="true">
+        <p:ajax event="close" update="frmAlmacen:dtProducto" />
+        <p:panelGrid id="pnlTalla" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtProductoTalla" value="#{label['producto']}" />
+            <p:outputLabel id="txtProductoTalla" 
+                           value="#{almacenBean.almacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre
+                                    .concat(' (').concat(almacenBean.almacenProducto.idProductoColorTipoMaterial.idProducto.clave).concat(' )')}"  />
+
+            <p:outputLabel for="txtColorTalla" value="#{label['color']}" />
+            <p:outputLabel id="txtColorTalla" value="#{almacenBean.almacenProducto.idProductoColorTipoMaterial.idColor.nombre}" />
+
+            <p:outputLabel for="cboTalla" value="#{label['talla']}" />
+            <p:selectOneMenu id="cboTalla" value="#{almacenBean.almacenProducto.idTalla}" converter="tallaConverter" filter="true" filterMatchMode="contains" required="true">
+                <f:selectItem itemLabel="#{msj.sel_talla}" itemValue="" />
+                <f:selectItems value="#{almacenBean.lstTallas}" var="talla"
+                               itemLabel="#{talla.mex}"
+                               itemValue="#{talla}"/>
+            </p:selectOneMenu>
+
+            <p:outputLabel for="txtCantidadNueva" value="#{label.cantidad}" />
+            <p:inputNumber id="txtCantidadNueva" value="#{almacenBean.almacenProducto.existencia}" thousandSeparator="" decimalPlaces="0" decimalSeparator=""
+                           minValue="1" required="true" />
+            <p:spacer />
+            <div style="width: 100%; text-align: right !important;">
+                <p:tooltip for="@next" value="#{label.guardar}" />
+                <p:commandButton id="btnGuardarTalla" icon="pi pi-save" update="pnlTalla, growl_almacen"
+                                 process="@this pnlTalla" title="#{label.guardar}" action="#{almacenBean.guardar_talla()}" />
+            </div>
+        </p:panelGrid>
+    </p:dialog>
+    <p:dialog id="d_almacen_producto" widgetVar="popalmacen_producto" dynamic="true" position="center" 
+              header="#{label.almacen}: #{almacenBean.almacen.nombre.toUpperCase()}" resizable="false"
+              width="90vw" fitViewport="true" responsive="true" modal="true" closeOnEscape="true">
+        <p:ajax event="close" process="@this" immediate="true" listener="#{almacenBean.actualizarSubtabla}" update="frmAlmacen:dtProducto" />
+        <p:dataTable reflow="true" id="dtProductoAlmacen" var="prod" value="#{almacenBean.lstAlmacenProducto}" paginator="true"
+                     selectionMode="single" selection="#{almacenBean.almacenProductoSeleccionado}" rowKey="#{prod.idAlmacenProducto}"
+                     widgetVar="wvProductoAlmacen" emptyMessage="#{msj.sin_registros}" rowsPerPageTemplate="10,15,30" 
+                     editable="true" editMode="cell"
+                     rows="10" styleClass="gridProducto" >
+            <p:ajax event="cellEdit" listener="#{almacenBean.onCellEdit}" update="frmAlmacen:growl_almacen,frmAlmacen:dtProducto" />
+            <p:column headerText="#{label.marca}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_talla}" style="text-align: center;">
+                <h:outputText value="#{prod.idTalla.idTipoTalla.descripcion.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.tipo_material}" style="text-align: center;" >
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idTipoMaterial.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}" style="text-align: center;">
+                <h:outputText value="#{prod.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center;">
+                <h:outputText value="#{prod.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="#{label.cantidad}" style="text-align: center;" >
+                <h:outputText value="#{prod.existencia}" style="#{(prod.existencia le 0?'color:red;':'color:blue;')}">
+                    <f:convertNumber minFractionDigits="#{prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? 
+                                                          prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                     maxFractionDigits="#{prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? 
+                                                          prod.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Mínimo" width="100" style="text-align: center;">
+                <f:facet name="header">
+                    <h:outputText value="Mínimo"/>
+                    <p:spacer width="3" />
+                    <h:graphicImage name="images/Pencil-icon.png" />
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{prod.cantidadMinima ne null ? prod.cantidadMinima : '0'}" 
+                                      style="#{prod.cantidadMinima ne null and prod.existencia le prod.cantidadMinima ? 'color:red; font-weight:bold;' : ''}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputNumber value="#{prod.cantidadMinima}" thousandSeparator="" decimalPlaces="0" minValue="0" />
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="Máximo" width="100" style="text-align: center;">
+                <f:facet name="header">
+                    <h:outputText value="Máximo"/>
+                    <p:spacer width="3" />
+                    <h:graphicImage name="images/Pencil-icon.png" />
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{prod.cantidadMaxima ne null ? prod.cantidadMaxima : '0'}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputNumber value="#{prod.cantidadMaxima}" thousandSeparator="" decimalPlaces="0" minValue="0" />
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="#{label.codigo_barras}" width="150" style="text-align: center;" >
+                <f:facet name="header">
+                    <h:outputText value="#{label.codigo_barras}"/>
+                    <p:spacer width="5" />
+                    <h:graphicImage name="images/Pencil-icon.png" />
+                </f:facet>
+                <p:cellEditor>
+                    <f:facet name="output">
+                        <h:outputText value="#{prod.codigoBarras}" />
+                    </f:facet>
+                    <f:facet name="input">
+                        <p:inputText value="#{prod.codigoBarras}">
+                        </p:inputText>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column style="text-align: center;">
+                <p:tooltip for="@next" value="#{label.ajustar}" />
+                <p:commandButton icon="pi pi-wrench" title="#{label.ajustar}" immediate="true" actionListener="#{almacenBean.crear_ajuste(prod)}"
+                                 styleClass="ui-button-help"
+                                 update="frmAlmacen:d_ajuste" />
+                <p:spacer width="2" />
+                <p:tooltip for="@next" value="Re#{label.generar_codigo.toLowerCase()}" />
+                <p:commandButton icon="pi pi-refresh" title="Re#{label.generar_codigo.toLowerCase()}" immediate="true" actionListener="#{almacenBean.regenerar_codigo(prod)}" 
+                                 styleClass="ui-button-info"
+                                 update="frmAlmacen:dtProductoAlmacen,frmAlmacen:growl_almacen" />
+                <p:spacer width="2" /> 
+                <p:tooltip for="@next" value="#{label.ver_cardex}" />
+                <p:commandButton icon="pi pi-id-card" title="#{label.ver_cardex}" immediate="true" actionListener="#{almacenBean.ver_cardex(prod)}"
+                                 styleClass="ui-button-warning"
+                                 update="frmAlmacen:d_cardex" />
+                <p:spacer width="2" />
+                <p:tooltip for="@next" value="#{label.borrar}" />
+                <p:commandButton icon="pi pi-trash" title="#{label.borrar}" immediate="true" actionListener="#{almacenBean.quitar_producto_almacen(prod)}"
+                                 styleClass="ui-button-danger"
+                                 oncomplete="PF('wvProducto').filter()" update="frmAlmacen:dtProductoAlmacen,frmAlmacen:growl_almacen" >
+                    <p:confirm header="#{label.borrar}" message="#{msj.borrar} #{label.producto.toLowerCase()} #{label.seleccionado.toLowerCase()}?"
+                               icon="pi pi-exclamation-triangle" />
+                </p:commandButton>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                    <p:spacer width="2" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                </p:confirmDialog>
+            </p:column>
+        </p:dataTable>
+    </p:dialog>
+    
+    <!-- Ajuste del almacén -->
+    <p:dialog id="d_ajuste" widgetVar="popajuste" dynamic="true" position="center" 
+              header="#{label['ajustar']}: #{almacenBean.ajusteAlmacen.idAlmacenProducto.idAlmacen.nombre.toUpperCase()}" 
+              resizable="false" width="45vw" fitViewport="true" responsive="true" modal="true" closeOnEscape="true">
+
+        <p:ajax event="close" update="frmAlmacen:dtProductoAlmacen" oncomplete="PF('wvProducto').filter()" />
+
+        <p:panelGrid id="pnlAjuste" columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtNombreAlmacenAjuste" value="#{label['almacen']}:" />
+            <h:outputText id="txtNombreAlmacenAjuste" 
+                          value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.idAlmacen.nombre.toUpperCase()}" 
+                          styleClass="font-bold" />
+
+            <p:outputLabel for="txtProducto" value="#{label['producto']}:" />
+            <h:outputText id="txtProducto" 
+                          value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()} 
+                          (#{almacenBean.ajusteAlmacen.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()})" 
+                          styleClass="font-bold" />
+
+            <p:outputLabel for="txtColor" value="#{label['color']}:" />
+            <h:outputText id="txtColor" 
+                          value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+
+            <p:outputLabel for="txtTalla" value="#{label['talla']}:" />
+            <h:outputText id="txtTalla" 
+                          value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.idTalla.mex}" 
+                          styleClass="font-bold" />
+            <p:outputLabel value="Límites de Stock (Mín / Máx):" />
+            <h:panelGroup id="pnlLimitesRef">
+                <h:outputText value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMinima ne null ? almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMinima : 'N/A'}" 
+                              style="color: red; font-weight: bold;" />
+                <h:outputText value=" / " />
+                <h:outputText value="#{almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMaxima ne null ? almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMaxima : 'N/A'}" 
+                              style="color: green; font-weight: bold;" />
+            </h:panelGroup>
+
+            <p:outputLabel for="txtExistenciaActual" value="#{label['existencia_actual']}:" />
+            <h:outputText id="txtExistenciaActual" 
+                          value="#{almacenBean.ajusteAlmacen.cantidadAnterior}" 
+                          styleClass="font-bold" />
+
+            <p:outputLabel for="txtNuevaExistencia" value="#{label['nueva_existencia']}:" />
+            <p:inputNumber id="txtNuevaExistencia" 
+                           value="#{almacenBean.ajusteAlmacen.cantidadNueva}"  
+                           thousandSeparator="," 
+                           decimalPlaces="#{almacenBean.ajusteAlmacen.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? almacenBean.ajusteAlmacen.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                           decimalSeparator="." 
+                           minValue="0" 
+                           maxValue="#{(almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMaxima ne null and almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMaxima gt 0) ? almacenBean.ajusteAlmacen.idAlmacenProducto.cantidadMaxima : null}"
+                           required="true" />
+
+            <p:outputLabel for="txtMotivo" value="#{label['motivo']}:" />
+            <p:inputTextarea id="txtMotivo" 
+                             value="#{almacenBean.ajusteAlmacen.motivoAjuste}" 
+                             maxlength="100" 
+                             required="true" 
+                             rows="3" 
+                             placeholder="Escriba la razón del ajuste (ej. Mermas, conteo físico, descalce)..." />
+
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right; margin-top: 10px;">
+            <p:commandButton id="btnGuardarAjuste" 
+                             value="#{label.guardar}" 
+                             icon="pi pi-save" 
+                             styleClass="ui-button-success"
+                             update="pnlAjuste,frmAlmacen:growl_almacen,frmAlmacen:dtProductoAlmacen"
+                             process="@this pnlAjuste" 
+                             actionListener="#{almacenBean.guardar_ajuste}" 
+                             oncomplete="if (!args.validationFailed) PF('popajuste').hide();" />
+        </div>
+    </p:dialog>
+    <!-- Ventana para realizar el inventario -->
+    <p:dialog id="d_inventario" widgetVar="popinventario" dynamic="true" position="top" header="#{label['hacer_inventario']} #{almacenBean.almacen.nombre.toUpperCase()}" 
+              width="85vw" fitViewport="true" closeOnEscape="true" responsive="true" resizable="true" minimizable="true" >
+        <p:ajax event="close" />
+        <p:messages id="msg_inv" showDetail="true" closable="true" />
+        <p:panelGrid id="pnlInventario" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:panel header="#{label.ultimo_codigo}">
+                <p:dataList id="lstUltimosCodigos" value="#{almacenBean.lstUltimosCodigos}" var="cb" type="definition" emptyMessage="" 
+                            paginator="false" rows="5">
+                    <h:outputText value="#{cb}" />
+                </p:dataList>
+            </p:panel>
+            <h:panelGroup>
+                <p:panel header="#{label.codigo_barras}">
+                    <p:remoteCommand name="findProducto" actionListener="#{almacenBean.buscar_codigo(null)}" 
+                                     process="@this pnlInventario"
+                                     update="frmAlmacen:dtInventario,txtCodigoBarras,lstCodigoInexistente,myFocus,msg_inv,lstUltimosCodigos" />
+                    <p:focus id="myFocus" for="txtCodigoBarras" />
+                    <p:inputText id="txtCodigoBarras" value="#{almacenBean.codigoBarras}" placeholder="#{label.codigo_barras}" style="font-size:15px !important;"
+                                 onkeypress="if (event.keyCode == 13) {
+                                             if (document.activeElement.type == 'text') {
+                                                 findProducto();
+                                                 return false;
+                                             }
+                                         }">
+                    </p:inputText>
+                </p:panel>
+            </h:panelGroup>
+            <p:panel header="Desde archivo (.txt)">
+                <h:form id="frmUploadFile" enctype="multipart/form-data">
+                    <p:fileUpload id="fuTxt" listener="#{almacenBean.upload_archivo}" mode="simple" dragDropSupport="false"
+                                  onstart="PF('statusDialog').show()" oncomplete="PF('statusDialog').hide()" label="#{label.subir_archivo}"
+                                  update="frmAlmacen:dtInventario,frmAlmacen:lstUltimosCodigos,frmAlmacen:lstCodigoInexistente"
+                                  accept=".txt"
+                                  auto="true" multiple="false" skinSimple="true" process="@this" allowTypes="/(\.|\/)(txt)$/" />
+                </h:form>
+            </p:panel>
+            <p:panel header="#{msj.producto_inexistente}">
+                <p:dataList id="lstCodigoInexistente" value="#{almacenBean.lstCodigosInexistentes}" var="ci" type="definition" emptyMessage="" 
+                            paginator="true" rows="5" paginatorPosition="bottom">
+                    <h:outputText value="#{ci}" />
+                </p:dataList>
+            </p:panel>
+        </p:panelGrid>
+        <p:dataTable id="dtInventario" value="#{almacenBean.lstInventarioAlmacen}" emptyMessage="#{msj.sin_registros}" var="inv" 
+                     scrollable="true" scrollHeight="300" lazy="true" >
+            <p:column headerText="#{label.tienda}">
+                <h:outputText value="#{inv.idAlmacenProducto.idAlmacen.idTienda.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.almacen}">
+                <h:outputText value="#{inv.idAlmacenProducto.idAlmacen.nombre.toUpperCase()}" 
+                              style="#{(inv.idAlmacenProducto.idAlmacen.idAlmacen == almacenBean.almacen.idAlmacen ? 'color:blue;':'color:red;')}" />
+            </p:column>
+            <p:column headerText="#{label.marca}">
+                <h:outputText value="#{inv.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.clave}">
+                <h:outputText value="#{inv.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+            </p:column>
+            <p:column headerText="#{label.color}">
+                <h:outputText value="#{inv.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}"/>
+            </p:column>
+            <p:column headerText="#{label.talla}" style="text-align: center;" >
+                <h:outputText value="#{inv.idAlmacenProducto.idTalla.mex}" />
+            </p:column>
+            <p:column headerText="#{label.existencia_sistema}" style="text-align: center;" >
+                <h:outputText value="#{inv.cantidadEnAlmacen}" style="#{(inv.cantidadEnAlmacen le 0?'color:red;':'color:blue;')}" />
+            </p:column>
+            <p:column headerText="#{label.existencia_fisica}" style="text-align: center;" >
+                <h:outputText value="#{inv.cantidadEscaneo}" />
+            </p:column>
+            <p:column headerText="#{label.diferencia}" style="text-align: center;" >
+                <h:outputText value="#{(inv.cantidadEnAlmacen - inv.cantidadEscaneo)}" style="#{((inv.cantidadEnAlmacen - inv.cantidadEscaneo) le 0?'color:red;':'color:blue;')}" />
+            </p:column>
+            <p:column style="text-align: center;">
+                <p:tooltip for="@next" value="#{label.borrar}" />
+                <p:commandButton icon="pi pi-trash" title="#{label.borrar}" actionListener="#{almacenBean.borrar_registro_inventario(inv)}"
+                                 styleClass="ui-button-danger"
+                                 immediate="true" update="dtInventario,myFocus" />
+            </p:column>
+            <f:facet name="footer">
+                <div style="width: 100%; text-align: right;">
+                    <p:tooltip for="@next" value="#{label.actualizar_almacen}" />
+                    <p:commandButton icon="pi pi-refresh" title="#{label.actualizar_almacen}" actionListener="#{almacenBean.actualizar_almacen}"
+                                     process="dtInventario" update="frmAlmacen:growl_almacen" 
+                                     rendered="#{almacenBean.permitirActualizar}"/>
+                </div>
+            </f:facet>
+        </p:dataTable>
+    </p:dialog>
+    <!-- Cárdex del producto -->
+    <p:dialog id="d_cardex" widgetVar="popcardex" dynamic="true" position="top" resizable="false"
+              header="#{label.cardex} - #{almacenBean.cardex_producto}" closeOnEscape="true" 
+              width="90vw" fitViewport="true" responsive="true" modal="true" styleClass="cardex-dialog">
+
+        <p:tabView id="tvCardex" style="width: 100%;">
+
+            <!-- PESTAÑA: ENTRADAS -->
+            <p:tab title="#{label.entrada_prod}">
+                <p:dataTable id="dtCardexEntrada" value="#{almacenBean.lstCardexEntradaProducto}" var="cxe"
+                             paginator="true" rows="10" paginatorPosition="bottom" 
+                             size="small" stripedRows="true" reflow="true"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label.almacen}" style="text-align: center;" 
+                              filterBy="#{cxe.almacen}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxe.almacen}" />
+                    </p:column>
+                    <p:column headerText="#{label.tipo_entrada}" style="text-align: center;" 
+                              filterBy="#{cxe.tipoEntrada}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxe.tipoEntrada}" />
+                    </p:column>
+                    <p:column headerText="#{label.codigo_entrada}" style="text-align: center;" 
+                              filterBy="#{cxe.clave}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxe.clave}" styleClass="font-bold" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad}" style="text-align: right;" width="10%">
+                        <h:outputText value="#{cxe.cantidad}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.precio_compra}" style="text-align: right;" width="12%">
+                        <h:outputText value="#{cxe.costoProducto}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.fecha}" style="text-align: center;" width="18%">
+                        <h:outputText value="#{cxe.fechaRecepcion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" timeZone="America/Mexico_City" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.usuario}" style="text-align: center;" 
+                              filterBy="#{cxe.usuario}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxe.usuario.toUpperCase()}" />
+                    </p:column>
+                </p:dataTable>
+            </p:tab>
+            <!-- PESTAÑA: SALIDAS / VENTAS -->
+            <p:tab title="#{label.salida_producto}">
+                <p:dataTable id="dtCardexSalida" value="#{almacenBean.lstCardexSalidaProducto}" var="cxs"
+                             paginator="true" rows="10" paginatorPosition="bottom" 
+                             size="small" stripedRows="true" reflow="true"
+                             emptyMessage="#{msj.sin_registros}">
+                    <p:column headerText="#{label.almacen}" style="text-align: center;" 
+                              filterBy="#{cxs.almacen}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxs.almacen}" />
+                    </p:column>
+                    <p:column headerText="#{label.numero_nota}" style="text-align: center;" 
+                              filterBy="#{cxs.folio}" filterMatchMode="contains" width="15%">
+                        <h:outputText value="#{cxs.folio}" styleClass="font-bold" />
+                    </p:column>
+                    <p:column headerText="#{label.cantidad}" style="text-align: right;" width="10%">
+                        <h:outputText value="#{cxs.cantidad}">
+                            <f:convertNumber pattern="#,##0.##" locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.precio}" style="text-align: right;" width="12%">
+                        <h:outputText value="#{cxs.costoProducto}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.fecha}" style="text-align: center;" width="18%">
+                        <h:outputText value="#{cxs.fechaVenta}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" timeZone="America/Mexico_City" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="#{label.usuario}" style="text-align: center;" 
+                              filterBy="#{cxs.usuario}" filterMatchMode="contains" width="20%">
+                        <h:outputText value="#{cxs.usuario.toUpperCase()}" />
+                    </p:column>
+                </p:dataTable>
+            </p:tab>
+        </p:tabView>
+    </p:dialog>
+</ui:composition>

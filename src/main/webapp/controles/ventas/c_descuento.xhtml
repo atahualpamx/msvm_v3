@@ -1,0 +1,83 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">    
+    <p:dialog id="d_descuento" widgetVar="popdescuento" header="#{label.descuento}" dynamic="true" closable="true" closeOnEscape="true"
+              width="30vw" fitViewport="true" responsive="true" modal="true"
+              showEffect="blind" hideEffect="explode" position="center" resizable="false">
+        <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:selectOneMenu 
+                id="cboTipoDescuento" 
+                value="#{ventaBean.venta.idTipoDescuento}" 
+                converter="tipoDescuentoConverter"
+                required="#{ventaBean.venta.aplicaDescuento}" 
+                disabled="#{!ventaBean.venta.aplicaDescuento}"
+                autoWidth="true">
+                <p:ajax event="change" update="txtMontoDescuento" />
+                <f:selectItem itemLabel="#{msj['sel_tipo_descuento']}" itemValue="" />
+                <f:selectItems 
+                    value="#{ventaBean.lstTipoDescuento}" 
+                    var="tipoDescuento" 
+                    itemLabel="#{tipoDescuento.nombre.toUpperCase()}" 
+                    itemValue="#{tipoDescuento}" />
+            </p:selectOneMenu>
+            <h:panelGroup>
+                <p:outputLabel for="txtMontoDescuento" value="#{label.monto_descuento}" style="color: blue;" />
+                <p:spacer width="3" />
+                <p:inputNumber 
+                    id="txtMontoDescuento" 
+                    value="#{ventaBean.venta.montoDescuento}" 
+                    thousandSeparator="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? '' : ','}"
+                    decimalSeparator="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? '' : '.'}"
+                    decimalPlaces="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? 0 : 2}"
+                    disabled="#{!ventaBean.venta.aplicaDescuento}"
+                    maxValue="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? configuracionBean.configuracion.maxDescuentoPorcentaje : configuracionBean.configuracion.maxDescuentoMonto}"
+                    symbol="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? '%' : '$'}" 
+                    symbolPosition="#{ventaBean.venta.idTipoDescuento.simbolo eq '%' ? 's' : 'p'}"
+                    style="width: 80px;" 
+                    required="#{ventaBean.venta.aplicaDescuento}">
+                    <p:ajax event="blur" listener="#{ventaBean.calcularTotal}" update="frmVenta:pnlResumen" />
+                </p:inputNumber>
+            </h:panelGroup>
+            <p:selectBooleanCheckbox 
+                id="chkDctoOfertas" 
+                value="#{ventaBean.venta.permitirDescuentoOfertas}" 
+                itemLabel="#{label.descuento_ofertas}">
+                <p:ajax event="change" update="pnlDescuento, frmVenta:pnlResumen" listener="#{ventaBean.calcularTotal}" />
+            </p:selectBooleanCheckbox>
+            <h:panelGroup>
+                <p:selectBooleanCheckbox 
+                    id="chkIva" 
+                    value="#{ventaBean.venta.incluyeIva}" 
+                    itemLabel="#{label.incluye_iva}">
+                    <p:ajax event="change" update="pnlDescuento, txtIvaImp" />
+                </p:selectBooleanCheckbox>
+            </h:panelGroup>
+            <h:panelGroup>
+                <p:outputLabel for="txtIvaImp" value="#{label.porcentaje}" />
+                <p:spacer width="3" />
+                <p:inputNumber 
+                    id="txtIvaImp" 
+                    value="#{ventaBean.venta.porcentajeIva}" 
+                    thousandSeparator="" 
+                    decimalPlaces="0"
+                    disabled="#{!ventaBean.venta.incluyeIva}" 
+                    size="4" 
+                    maxValue="99"
+                    symbol="%" 
+                    symbolPosition="s" 
+                    decimalSeparator="" 
+                    required="#{ventaBean.venta.incluyeIva}">
+                    <p:ajax event="change" listener="#{ventaBean.calcularTotal}" update="frmVenta:pnlResumen" />
+                </p:inputNumber>
+            </h:panelGroup>
+            <h:panelGroup>
+                <div style="width:100%; text-align:right;">
+                    <p:tooltip for="@next" value="#{label.aplica_descuento}" />
+                    <p:commandButton id="btnApp" oncomplete="PF('popdescuento').hide();" icon="pi pi-check" />
+                </div>
+            </h:panelGroup>
+        </p:panelGrid>
+    </p:dialog>
+</ui:composition>

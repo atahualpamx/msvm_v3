@@ -1,0 +1,331 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmCotizaciones" style="background: #fff;">
+                <p:growl id="growl" showDetail="true" sticky="false" life="4000" />
+
+                <!-- CABECERA Y BÚSQUEDA -->
+                <p:panelGrid columns="2" class="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputText value="Gestión de Cotizaciones" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="width: 100%; text-align: right;">
+                            <p:tooltip for="@next" value="Nueva Cotización" />
+                            <p:commandButton id="btnNuevaCotizacion" icon="pi pi-plus" title="Nueva Cotización" 
+                                actionListener="#{cotizacionBean.nuevaCotizacion()}" 
+                                update=":frmModalCotizacion, :d_cotizacion" 
+                                oncomplete="PF('popCotizacion').show();" 
+                                styleClass="ui-button-success" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:inputText id="txtFiltro" value="#{cotizacionBean.filtroBusqueda}" 
+                                         placeholder="Buscar por cliente o folio..." style="width: 250px; vertical-align: middle;">
+                                <p:ajax event="keyup" update="tblCotizaciones" listener="#{cotizacionBean.buscarCotizaciones()}" />
+                            </p:inputText>
+                            <p:spacer width="2" />
+                            <p:commandButton id="btnBuscar" icon="pi pi-search" title="#{label.buscar}" 
+                                             actionListener="#{cotizacionBean.buscarCotizaciones()}" 
+                                             update="tblCotizaciones" styleClass="ui-button-secondary" />
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+
+                <!-- TABLA PRINCIPAL DE COTIZACIONES -->
+                <p:dataTable id="tblCotizaciones" var="cot" value="#{cotizacionBean.lstCotizaciones}" 
+                             paginator="true" rows="10" paginatorPosition="bottom"
+                             emptyMessage="#{msj.sin_registros}"
+                             reflow="true" styleClass="mitabla centrar-filas">
+
+                    <p:column headerText="Folio" style="text-align: center;" width="110">
+                        <h:outputText value="COT-#{cot.anio}-" style="font-weight: bold;" />
+                        <h:outputText value="#{cot.consecutivo}" style="font-weight: bold;">
+                            <f:convertNumber pattern="00000" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Fecha" style="text-align: center;" width="140">
+                        <h:outputText value="#{cot.fechaCotizacion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Cliente">
+                        <h:outputText value="#{cot.idCliente ne null ? cot.idCliente.idPersona.nombre.toUpperCase() : 'PÚBLICO GENERAL'}" />
+                    </p:column>
+                    <p:column headerText="Descripción / Proyecto">
+                        <h:outputText value="#{cot.descripcion}" />
+                    </p:column>
+                    <p:column headerText="Total" style="text-align: right;" width="120">
+                        <h:outputText value="#{cot.total}">
+                            <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Estatus" style="text-align: center;" width="130">
+                        <p:tag value="#{cot.idEstatusCotizacion.descripcion}" 
+                               severity="#{cot.idEstatusCotizacion.descripcion eq 'PENDIENTE' ? 'warning' : (cot.idEstatusCotizacion.descripcion eq 'APROBADA' ? 'info' : (cot.idEstatusCotizacion.descripcion eq 'VENTA GENERADA' ? 'success' : 'danger'))}" />
+                    </p:column>
+                    <p:column style="text-align: center;" width="200">
+                        <!-- Botón Editar Cotización -->
+                        <p:tooltip for="@next" value="Editar Cotización" />
+                        <p:commandButton icon="pi pi-pencil" title="Editar Cotización" 
+                                         actionListener="#{cotizacionBean.prepararEditarCotizacion(cot)}" 
+                                         update=":frmModalCotizacion, :d_cotizacion" 
+                                         oncomplete="PF('popCotizacion').show();" 
+                                         rendered="#{cot.idEstatusCotizacion.descripcion eq 'PENDIENTE'}" 
+                                         styleClass="ui-button-warning" />
+                        <p:spacer width="2" />
+
+                        <p:tooltip for="@next" value="Imprimir Cotización" />
+                        <p:commandButton icon="pi pi-file-pdf" title="Imprimir Cotización" 
+                                         update="d_preview"
+                                         actionListener="#{cotizacionBean.imprimirCotizacion(cot)}" 
+                                         styleClass="ui-button-secondary" />
+                        <p:spacer width="2" />
+
+                        <p:tooltip for="@next" value="Convertir a Venta" />
+                        <p:commandButton icon="pi pi-shopping-cart" title="Convertir a Venta" 
+                                         actionListener="#{cotizacionBean.prepararConvertirAVenta(cot)}" 
+                                         update=":frmModalConvertirVenta" 
+                                         rendered="#{cot.idEstatusCotizacion.descripcion eq 'PENDIENTE' or cot.idEstatusCotizacion.descripcion eq 'APROBADA'}" 
+                                         styleClass="ui-button-success" />
+                        <p:spacer width="2" />
+
+                        <p:tooltip for="@next" value="#{label.borrar}" />
+                        <p:commandButton icon="pi pi-trash" title="Cancelar Cotización" 
+                                         actionListener="#{cotizacionBean.cancelarCotizacion(cot)}" 
+                                         update="tblCotizaciones, :frmCotizaciones:growl" 
+                                         rendered="#{cot.idEstatusCotizacion.descripcion eq 'PENDIENTE'}" 
+                                         styleClass="ui-button-danger">
+                            <p:confirm header="#{label.borrar}" message="¿Desea cancelar la cotización COT-#{cot.anio}-#{cot.consecutivo}?" icon="pi pi-exclamation-triangle" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+                    <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                    <p:spacer width="2" />
+                    <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                </p:confirmDialog>
+            </h:form>
+
+            <!-- MODAL: CREAR / EDITAR COTIZACIÓN -->
+            <p:dialog id="d_cotizacion" widgetVar="popCotizacion" modal="true" resizable="false" position="center" dynamic="true"
+                header="#{cotizacionBean.cotizacion.idCotizacion eq null ? 'Nueva Cotización' : 'Editar Cotización COT-'.concat(cotizacionBean.cotizacion.anio).concat('-').concat(cotizacionBean.cotizacion.consecutivo)}" 
+                width="80vw" fitViewport="true" responsive="true" closeOnEscape="true">
+                <h:form id="frmModalCotizacion">
+                    <p:growl id="growlModal" showDetail="true" />
+                    <div class="ui-fluid p-formgrid p-grid">
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="cboCliente" value="Cliente:" style="font-weight: bold; margin-bottom: 0.5rem; display: block;" />
+                            <p:selectOneMenu id="cboCliente" value="#{cotizacionBean.cotizacion.idCliente}" 
+                                             converter="omnifaces.SelectItemsConverter" filter="true" filterMatchMode="contains">
+                                <f:selectItem itemLabel="#{label.seleccionar.toUpperCase()}" itemValue="#{null}" />
+                                <f:selectItems value="#{cotizacionBean.lstClientes}" var="cli" 
+                                               itemLabel="#{cli.idPersona.nombre.toUpperCase()} #{cli.idPersona.primerApellido.toUpperCase()} #{cli.idPersona.segundoApellido.toUpperCase()}" itemValue="#{cli}" />
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="p-field p-col-12 p-md-6" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="txtDesc" value="Descripción / Proyecto:" style="font-weight: bold; margin-bottom: 0.5rem; display: block;" />
+                            <p:inputText id="txtDesc" value="#{cotizacionBean.cotizacion.descripcion}" 
+                                         placeholder="Ej: Calzado deportivo / Pedido Especial" />
+                        </div>
+                    </div>
+                    <p:divider align="left" style="margin: 1rem 0;">
+                        <div class="p-d-inline-flex p-ai-center">
+                            <i class="pi pi-box" style="margin-right: 0.5rem;"></i>
+                            <b>Agregar Partida desde Inventario (Almacén)</b>
+                        </div>
+                    </p:divider>
+                    <div class="ui-fluid p-formgrid p-grid" style="display: flex; align-items: flex-end; margin-bottom: 1rem;">
+                        <!-- Artículo / Talla / Stock (5 Col) -->
+                        <div class="p-field p-col-12 p-md-5">
+                            <p:outputLabel value="#{label.producto} / #{label.talla} / #{label.existencia}}:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
+                            <p:selectOneMenu value="#{cotizacionBean.detalleTmp.idAlmacenProducto}" 
+                                             converter="omnifaces.SelectItemsConverter" filter="true" filterMatchMode="contains">
+                                <p:ajax event="change" listener="#{cotizacionBean.alSeleccionarAlmacenProducto()}" 
+                                        process="@this txtCantidadPartida" 
+                                        update="txtPrecioUnit, txtSubtotalPartida, txtCantidadPartida" />
+                                <f:selectItem itemLabel="- SELECCIONE ARTÍCULO Y TALLA -" itemValue="#{null}" />
+                                <f:selectItems value="#{cotizacionBean.lstAlmacenProducto}" var="ap" 
+                                               itemLabel="#{ap.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()} 
+                                               #{ap.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()} - #{label.talla}: #{ap.idTalla.mex} 
+                                               (#{label.color}: #{ap.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()} | #{label.existencia}: #{cotizacionBean.formatearStock(ap)})" 
+                                               itemValue="#{ap}" />
+                            </p:selectOneMenu>
+                        </div>
+                        <p:spacer width="2" />
+                        <div class="p-field p-col-6 p-md-2">
+                            <p:outputLabel value="#{label.cantidad}" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
+                            <p:inputNumber id="txtCantidadPartida" value="#{cotizacionBean.detalleTmp.cantidad}" 
+                                           thousandSeparator="" decimalPlaces="#{cotizacionBean.decimalesPermitidos}" decimalSeparator="" minValue="1" required="true">
+                                <p:ajax event="change" listener="#{cotizacionBean.calcularSubtotalDetalle()}" process="@this" update="txtSubtotalPartida" />
+                            </p:inputNumber>
+                        </div>
+                        <p:spacer width="2" />
+                        <div class="p-field p-col-6 p-md-2">
+                            <p:outputLabel value="Precio U.:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
+                            <p:inputNumber id="txtPrecioUnit" value="#{cotizacionBean.detalleTmp.precioUnitario}" 
+                                           symbol="$ " symbolPosition="p" decimalPlaces="2" decimalSeparator="." thousandSeparator="," minValue="0">
+                                <p:ajax event="change" listener="#{cotizacionBean.calcularSubtotalDetalle()}" update="txtSubtotalPartida" process="@this"/>
+                            </p:inputNumber>
+                        </div>
+                        <p:spacer width="2" />
+                        <div class="p-field p-col-6 p-md-2">
+                            <p:outputLabel value="Subtotal:" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
+                            <p:inputNumber id="txtSubtotalPartida" value="#{cotizacionBean.detalleTmp.subtotal}" 
+                                           symbol="$ " symbolPosition="p" decimalPlaces="2" decimalSeparator="." thousandSeparator="," readonly="true" />
+                        </div>
+                        <p:spacer width="2" />
+                        <div class="p-field p-col-6 p-md-2">
+                            <p:outputLabel value="#{label.incluye_iva}" style="font-weight: 600; margin-bottom: 0.3rem; display: block;" />
+                            <p:toggleSwitch id="tsIva" value="#{cotizacionBean.cotizacion.incluirIva}" offIcon="pi pi-times" onIcon="pi pi-check" />
+                        </div>
+                        <p:spacer width="2" />
+                        <div class="p-field p-col-12 p-md-1" style="text-align: right;">
+                            <p:tooltip for="@next" value="#{label.agregar_seleccion}" />
+                            <p:commandButton icon="pi pi-plus" actionListener="#{cotizacionBean.agregarPartida()}" value="#{label.agregar}"
+                                             update="tblDetalle, pnlTotales, frmModalCotizacion" 
+                                             styleClass="ui-button-success" title="#{label.agregar}" style="width: 100%;" />
+                        </div>
+                    </div>
+                    <!-- 3. TABLA DE DETALLE -->
+                    <p:dataTable id="tblDetalle" var="det" value="#{cotizacionBean.lstDetalle}" 
+                                 styleClass="mitabla centrar-filas" emptyMessage="#{msj.sin_registros}"
+                                 reflow="true" style="margin-bottom: 1rem;">
+                        <p:column headerText="Producto / Marca / Modelo">
+                            <h:outputText value="#{det.idAlmacenProducto ne null ? det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.concat(' - ').concat(det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave).toUpperCase() : (det.idProductoColorTipoMaterial ne null ? det.idProductoColorTipoMaterial.idProducto.descripcion.toUpperCase() : 'PERSONALIZADO')}" />
+                        </p:column>
+                        <p:column headerText="#{label.talla}" style="text-align: center;" width="90">
+                            <h:outputText value="#{det.idAlmacenProducto ne null ? det.idAlmacenProducto.idTalla.mex : '-'}" />
+                        </p:column>
+                        <p:column headerText="Cantidad" style="text-align: center;" width="90">
+                            <h:outputText value="#{det.cantidad}">
+                                <f:convertNumber 
+                                    minFractionDigits="#{det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                    maxFractionDigits="#{det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? det.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" 
+                                    locale="es_MX" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Precio Unitario" style="text-align: right;" width="130">
+                            <h:outputText value="#{det.precioUnitario}">
+                                <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Subtotal" style="text-align: right;" width="130">
+                            <h:outputText value="#{det.subtotal}">
+                                <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="#{label.borrar}" style="text-align: center;" width="70">
+                            <p:commandButton icon="pi pi-trash" actionListener="#{cotizacionBean.eliminarPartida(det)}" 
+                                             update="tblDetalle, :frmModalCotizacion:pnlTotales" 
+                                             styleClass="ui-button-danger" />
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- 4. TOTALES -->
+                    <h:panelGroup id="pnlTotales" layout="block" style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+                        <div style="width: 320px; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #dee2e6;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                <span style="font-weight: bold; color: #495057;"><h:outputLabel value="#{label.subtotal}:" /></span>
+                                <span>
+                                    <h:outputText value="#{cotizacionBean.cotizacion.subTotal}">
+                                        <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </h:outputText>
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                <span style="font-weight: bold; color: #495057;"><h:outputLabel value="#{label.descuento_promocion}:" /></span>
+                                <span>
+                                    <h:outputText value="#{cotizacionBean.cotizacion.montoDescuento}">
+                                        <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </h:outputText>
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                <span style="font-weight: bold; color: #495057;">IVA (16%):</span>
+                                <span>
+                                    <h:outputText value="#{cotizacionBean.cotizacion.montoIva}">
+                                        <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </h:outputText>
+                                </span>
+                            </div>
+                            <p:divider style="margin: 6px 0;" />
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: bold; font-size: 1.1rem; color: #212529;">Total:</span>
+                                <span style="font-weight: bold; font-size: 1.25rem; color: #22c55e;">
+                                    <h:outputText value="#{cotizacionBean.cotizacion.total}">
+                                        <f:convertNumber type="currency" currencySymbol="$" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                                    </h:outputText>
+                                </span>
+                            </div>
+                        </div>
+                    </h:panelGroup>
+
+                    <!-- 5. ACCIONES -->
+                    <div style="text-align: right; margin-top: 1.5rem;">
+                        <p:tooltip for="@next" value="#{label.guardar}" />
+                        <p:commandButton value="#{label.guardar}" icon="pi pi-save" 
+                                         actionListener="#{cotizacionBean.guardarCotizacion()}" 
+                                         update=":frmCotizaciones:tblCotizaciones, :frmCotizaciones:growl" 
+                                         styleClass="ui-button-primary" />
+                        <p:spacer width="2" />
+                        <p:tooltip for="@next" value="#{label.cancelar}" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" 
+                                         onclick="PF('popCotizacion').hide();" 
+                                         type="button" styleClass="ui-button-secondary" />
+                    </div>
+                </h:form>
+            </p:dialog>
+
+            <!-- MODAL CONVERTIR VENTA -->
+            <p:dialog id="d_convertir_venta" widgetVar="popConvertirVenta" modal="true" resizable="false" position="center"
+                      header="Confirmar Conversión a Venta" width="450" responsive="true">
+                <h:form id="frmModalConvertirVenta">
+                    <p:staticMessage severity="info" summary="Información:" 
+                                     detail="Esta acción registrará la venta directamente en caja y actualizará la cotización como VENTA GENERADA." 
+                                     style="width: 100%; margin-bottom: 15px;" />
+
+                    <p:panelGrid columns="2" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+                        <h:outputText value="Folio Cotización:" style="font-weight: bold;" />
+                        <h:outputText value="COT-#{cotizacionBean.cotizacionSel.anio}-#{cotizacionBean.cotizacionSel.consecutivo}" />
+
+                        <h:outputText value="Cliente:" style="font-weight: bold;" />
+                        <h:outputText value="#{cotizacionBean.cotizacionSel.idCliente ne null ? cotizacionBean.cotizacionSel.idCliente.idPersona.nombre : 'PÚBLICO GENERAL'}" />
+
+                        <h:outputText value="Total a Cobrar:" style="font-weight: bold;" />
+                        <h:outputText value="#{cotizacionBean.cotizacionSel.total}" style="font-weight: bold; color: green; font-size: 1.2rem;">
+                            <f:convertNumber type="currency" currencySymbol="$" locale="es_MX" />
+                        </h:outputText>
+                    </p:panelGrid>
+
+                    <div style="text-align: right; margin-top: 20px;">
+                        <p:commandButton value="Procesar y Cobrar" icon="pi pi-check-circle" 
+                                         actionListener="#{cotizacionBean.procesarVentaDesdeCotizacion()}" 
+                                         update=":frmCotizaciones:tblCotizaciones, :frmCotizaciones:growl" 
+                                         oncomplete="PF('popConvertirVenta').hide();" 
+                                         styleClass="ui-button-success" />
+                        <p:spacer width="3" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" 
+                                         onclick="PF('popConvertirVenta').hide();" 
+                                         type="button" styleClass="ui-button-secondary" />
+                    </div>
+                </h:form>
+            </p:dialog>
+            
+             <p:dialog id="d_preview" widgetVar="poppreview" position="center" closeOnEscape="true" dynamic="true" modal="true"
+                       header="#{cotizacionBean.title}"
+                        fitViewport="true" appendTo="@(body)" resizable="true"  responsive="true">
+                 <p:ajax event="close" listener="#{cotizacionBean.borrar_archivo_temporal}" update="frmCotizaciones" />
+                <p:media height="500" width="800" value="#{cotizacionBean.tmpFile}" player="pdf" cache="false" zoom="80" />
+            </p:dialog>
+        </f:view>
+    </ui:define>
+</ui:composition>

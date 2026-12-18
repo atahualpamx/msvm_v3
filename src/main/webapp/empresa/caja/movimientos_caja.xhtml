@@ -1,0 +1,116 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <p:dialog id="d_movimientos_caja" widgetVar="popMovimientosCaja" dynamic="true"
+              header="Consulta de Movimientos por Caja" modal="true" responsive="true" 
+              width="80vw" resizable="false" fitViewport="true">
+        <h:form id="frmMovimientosCaja">
+            <!-- Panel de Tarjetas / Resumen Rápido -->
+            <div class="p-grid p-mb-3" style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <p:card style="flex: 1; background: #e8f5e9; border-left: 5px solid #4caf50;">
+                    <div style="font-size: 0.9em; color: #2e7d32; font-weight: bold;">TOTAL INGRESOS Y ENTRADAS</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: #1b5e20;">
+                        <h:outputText value="#{cajaMovimientosBean.totalIngresos}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                        </h:outputText>
+                    </div>
+                </p:card>
+                <p:card style="flex: 1; background: #ffebee; border-left: 5px solid #f44336;">
+                    <div style="font-size: 0.9em; color: #c62828; font-weight: bold;">TOTAL EGRESOS Y SALIDAS</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: #b71c1c;">
+                        <h:outputText value="#{cajaMovimientosBean.totalEgresos}">
+                            <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                        </h:outputText>
+                    </div>
+                </p:card>
+            </div>
+            <!-- Filtros de Búsqueda -->
+            <p:panel header="Filtros de Búsqueda" toggleable="true" styleClass="p-mb-3">
+                <p:panelGrid id="pnlBusqueda" columns="4" 
+                             columnClasses="p-col-12 p-md-3, p-col-12 p-md-3, p-col-12 p-md-3, p-col-12 p-md-3"
+                             styleClass="ui-fluid">
+                    <h:panelGroup layout="block">
+                        <p:outputLabel for="calFechaDe" value="#{label.fecha}:" style="font-weight:bold; display:block;" />
+                        <p:datePicker id="calFechaDe" value="#{cajaMovimientosBean.lstRango}" maxdate="#{reporteVentaBean.fechaActual}" showIcon="true"
+                                    monthNavigator="true" yearNavigator="true" selectionMode="range" rangeSeparator="-"
+                                    readonlyInput="true" locale="es" pattern="dd/MM/yyyy"
+                                    autocomplete="off">
+                      </p:datePicker> 
+                    </h:panelGroup>
+                    <h:panelGroup layout="block">
+                        <p:outputLabel for="cmbTipoMov" value="#{label.movimientos_efectivo}:" style="font-weight:bold; display:block;" />
+                        <p:selectOneMenu id="cmbTipoMov" value="#{cajaMovimientosBean.tipoMovimientoSeleccionado}" 
+                                         required="false"
+                                         converter="tipoMovimientoConverter" filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                            <f:selectItems value="#{cajaMovimientosBean.lstTiposMovimiento}" var="tm" 
+                                           itemLabel="#{tm.nombre}" itemValue="#{tm}" />
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <div style="text-align: right; margin-top: 10px;">
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton icon="pi pi-search" 
+                                             actionListener="#{cajaMovimientosBean.buscarMovimientos}" 
+                                             process="@this pnlBusqueda"
+                                             update="dtMovimientos, frmMovimientosCaja" styleClass="ui-button-primary" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="Limpiar" />
+                            <p:commandButton icon="pi pi-filter-slash" 
+                                             actionListener="#{cajaMovimientosBean.limpiarFiltros}" 
+                                             update="frmMovimientosCaja" styleClass="ui-button-secondary" />
+                            <p:spacer width="2" />
+                            <p:tooltip for="@next" value="#{label.exportar}" />
+                            <p:commandButton id="btnExportarExcel" icon="pi pi-file-excel" styleClass="ui-button-success" 
+                                            ajax="false" immediate="true" process="@this"
+                                            rendered="false">
+                               <p:dataExporter type="xlsx" target="dtMovimientos" 
+                                               fileName="movimientos_caja"
+                                               pageOnly="false" />
+                           </p:commandButton>
+                        </div>
+                    </h:panelGroup>
+                </p:panelGrid>
+            </p:panel>
+            <!-- Tabla de Resultados -->
+            <p:dataTable id="dtMovimientos" value="#{cajaMovimientosBean.lstMovimientos}" var="mov"
+                         paginator="true" rows="15" paginatorPosition="bottom"
+                         emptyMessage="No se encontraron movimientos registrados con los filtros seleccionados."
+                         scrollable="true" scrollHeight="300" styleClass="ui-datatable-striped">
+                <p:column headerText="#{label.fecha}" sortBy="#{mov.fechaMovimiento}" style="text-align: center; width: 140px;">
+                    <h:outputText value="#{mov.fechaMovimiento}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.movimientos_efectivo}" style="text-align: center; width: 150px;">
+                    <p:tag value="#{mov.idTipoMovimiento.nombre}" 
+                           style="background: #{mov.idTipoMovimiento.nombre eq 'Ingreso' ? '#e8f5e9' : (mov.idTipoMovimiento.nombre eq 'Retiro' ? '#ffebee' : '#e3f2fd')}; 
+                                  color: #{mov.idTipoMovimiento.nombre eq 'Ingreso' ? '#2e7d32' : (mov.idTipoMovimiento.nombre eq 'Retiro' ? '#c62828' : '#1565c0')}; 
+                                  font-weight: bold;" />
+                </p:column>
+                <p:column headerText="#{label.saldo_anterior}" style="text-align: right; width: 110px;">
+                    <h:outputText value="#{mov.saldoAnterior}">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.saldo_final}" style="text-align: right; width: 110px;">
+                    <h:outputText value="#{mov.saldoNuevo}">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.diferencia}" style="text-align: right; width: 110px;">
+                    <h:outputText value="#{mov.saldoNuevo - mov.saldoAnterior}" 
+                                  style="font-weight: bold; color: #{(mov.saldoNuevo - mov.saldoAnterior) >= 0 ? '#2e7d32' : '#c62828'};">
+                        <f:convertNumber currencySymbol="$" type="currency" maxFractionDigits="2" minFractionDigits="2" locale="es_MX" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{label.usuario}">
+                    <h:outputText value="#{mov.idUsuario.idEmpleado.idPersona.nombre} #{mov.idUsuario.idEmpleado.idPersona.primerApellido}" rendered="#{mov.idUsuario != null}" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </p:dialog>
+</ui:composition>

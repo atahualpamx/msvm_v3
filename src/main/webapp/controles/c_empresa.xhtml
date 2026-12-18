@@ -1,0 +1,84 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pe="http://primefaces.org/ui/extensions"
+                xmlns:f="http://java.sun.com/jsf/core">
+    <h:form id="frmEmpresaEdit">
+        <p:growl id="growl_empresa" showDetail="false" sticky="false" />
+        <p:panelGrid id="pnlEmpresaEdit" columns="4" styleClass="grid-responsive ui-fluid p-formgrid p-grid">
+            <p:outputLabel for="txtRazonSocial" value="#{label['razon_social']}" />
+            <p:inputText id="txtRazonSocial" value="#{empresaBean.empresa.razonSocial}"  required="true" oninput="this.value = this.value.toUpperCase()" >
+            </p:inputText>
+
+            <p:outputLabel for="txtRfc" value="#{label['rfc']}" />
+            <p:inputText id="txtRfc" value="#{empresaBean.empresa.rfc}" maxlength="13" required="false" oninput="this.value = this.value.toUpperCase()" >
+            </p:inputText>
+            
+            <p:outputLabel for="txtDescripcion" value="#{label['descripcion']}" />
+            <p:inputText id="txtDescripcion" value="#{empresaBean.empresa.descripcion}" maxlength="200" required="true" oninput="this.value = this.value.toUpperCase()" >
+            </p:inputText>
+            
+            <p:outputLabel for="txtApiToken" value="#{label['token']}" />
+            <h:panelGroup>
+                <p:inputText id="txtApiToken" value="#{empresaBean.empresa.apiToken}" required="false" readonly="true"/>
+                <p:spacer width="2" />
+                <p:tooltip for="btntoken" value="#{label.token}" />
+                <p:commandButton id="btntoken" process="@this" actionListener="#{empresaBean.generarApiToken}" update="txtApiToken, btnCopy" icon="pi pi-key" immediate="true" />
+                <p:spacer width="2" />
+                <p:commandButton id="btnCopy" icon="pi pi-copy" rendered="#{not empty empresaBean.empresa.apiToken}" />
+                <pe:clipboard id="clipCopy" trigger="btnCopy" action="copy" target="txtApiToken" rendered="#{not empty empresaBean.empresa.apiToken}">
+                    <p:ajax event="success" listener="#{empresaBean.successListener}" update="growl_empresa"/>
+                    <p:ajax event="error" listener="#{empresaBean.errorListener}" update="growl_empresa"/>
+                </pe:clipboard>
+            </h:panelGroup>            
+            
+            <p:outputLabel value="#{label['logo']}" />
+            <h:panelGroup>
+                <h:graphicImage value="#{empresaBean.mostrarImagen(empresa)}" title="Logo" style="height: 50px;" />
+                <p:spacer width="2" />
+                <p:commandButton id="btnAddLogo" icon="pi pi-image" oncomplete="PF('poplogo').show();" title="#{label['agregar_editar']} #{label['logo']}"/>
+            </h:panelGroup>
+
+            <p:outputLabel for="txtRepresentante" value="#{label['representante']}" />
+            <h:panelGroup>
+                <p:outputLabel id="txtRepresentante" value="#{empresaBean.empresa.idPersona.nombre} 
+                           #{empresaBean.empresa.idPersona.primerApellido} #{empresaBean.empresa.idPersona.segundoApellido} " />
+                <h:panelGroup>
+                    <p:commandButton id="btnAddRepresentante" icon="pi pi-plus" actionListener="#{empresaBean.agregarRepresentante}" 
+                                     title="#{label['agregar_editar']} #{label['representante']}" 
+                                     process="@this"
+                                     rendered="#{!(empresaBean.empresa.idEmpresa == null)}"/>
+                    <p:message for="txtRepresentante" display="icon" />
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <p:outputLabel for="txtPolitica" value="#{label['politica_devolucion']}" />
+            <h:panelGroup>
+                <p:inputTextarea id="txtPolitica" rows="10" cols="30" counter="display" maxlength="500" value="#{empresaBean.empresa.politicaDevolucion}"
+                             counterTemplate="{0} #{label.car_restantes}" autoResize="false" />
+                <h:outputText id="display" />
+            </h:panelGroup>
+        </p:panelGrid>
+        <div style="width: 100%; text-align: right;">
+            <p:commandButton id="btnGuardarEmpresa" icon="pi pi-save" action="#{empresaBean.guardar}" process="@form" update="frmEmpresaEdit" 
+                             title="#{label.guardar}" />
+        </div>
+        <p:dialog id="d_Representante" widgetVar="poprepresentante" header="#{label['persona']}" dynamic="true" appendTo="@(body)" resizable="false"
+                  width="90vw" fitViewport="true" responsive="true"
+                  position="center" >
+            <p:ajax event="close" update="pnlEmpresaEdit" />
+            <ui:include src="/controles/c_persona.xhtml" >
+                <ui:param name="representante" value="true" />
+            </ui:include>
+        </p:dialog>
+        <p:dialog id="d_Logo" widgetVar="poplogo" header="#{label['logo']}" resizable="false">
+            <h:form enctype="multipart/form-data">
+                <p:fileUpload id="fuCompanyLogo" listener="#{empresaBean.upload}" mode="simple"  dragDropSupport="true" skinSimple="true"
+                              label="#{label['subir_archivo']}"
+                              accept=".jpeg, .jpg, .png"
+                              update="@(form[id$=frmEmpresaEdit])" auto="true" multiple="false" fileLimit="1" allowTypes="/(\.|\/)(gif|jpe?g|png)$/" />
+            </h:form>
+        </p:dialog>
+    </h:form>
+</ui:composition>

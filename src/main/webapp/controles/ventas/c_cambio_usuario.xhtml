@@ -1,0 +1,53 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">    
+    <p:dialog id="d_cambio_usuario" widgetVar="popcambiousuario" header="#{label['cambio_responsable']}" dynamic="true"
+              showEffect="blind" hideEffect="explode" resizable="false" position="center" width="40vw" fitViewport="true" responsive="true" modal="true">
+        <p:ajax event="close" update="@all" />
+        <p:panelGrid id="pnlUsuarioCaja" columns="1" styleClass="grid-responsive ui-fluid p-formgrid p-grid" style="margin-bottom: 10px;">
+            <p:panel header="#{label.usuario_actual}">
+                <p:panelGrid columns="2" layout="grid">
+                    <p:outputLabel for="lblUsuarioActual" value="#{label.usuario_actual}" />
+                    <p:outputLabel id="lblUsuarioActual" value="#{ventaBean.cajaCorteUsuario.idUsuarioAnterior.nombreUsuario}" />
+                    <p:outputLabel for="lblNumCaja" value="#{label.caja}" />
+                    <p:outputLabel id="lblNumCaja" value="#{ventaBean.cajaCorteUsuario.idCajaCorte.idCaja.numeroCaja}" />
+                </p:panelGrid>
+            </p:panel>
+            <p:panel header="#{label.new_user}">
+                <p:panelGrid columns="2" layout="grid">
+                    <p:outputLabel for="cboNuevoUsuario" value="#{label.nuevo} #{label.usuario.toLowerCase()}" />
+                    <p:selectOneMenu id="cboNuevoUsuario" value="#{ventaBean.cajaCorteUsuario.idUsuarioNuevo}" converter="usuarioConverter"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true" required="true">
+                        <f:selectItem itemLabel="#{msj['sel_usuario']}" itemValue="" />
+                        <f:selectItems value="#{ventaBean.lstUsuario}" var="usr"
+                                       itemLabel="#{usr.nombreUsuario.toUpperCase()}"
+                                       itemValue="#{usr}"/>
+                    </p:selectOneMenu>
+                </p:panelGrid>
+            </p:panel>
+            <p:panel header="#{label.auth}">
+                <p:panelGrid columns="2" layout="grid">
+                    <p:outputLabel for="lblUsrAut" value="#{label.usuario}" />
+                    <p:inputText id="lblUsrAut" value="#{ventaBean.usuarioAutorizas}" required="true" onkeypress="if (event.keyCode == 13) {
+                                return false;
+                            }">
+                    </p:inputText>
+                    <p:outputLabel for="txtPass" value="#{label.password}" />
+                    <p:password id="txtPass" value="#{ventaBean.password}" required="true" onkeypress="if (event.keyCode == 13) {
+                                return false;
+                            }" redisplay="true"
+                                    toggleMask="true">
+                    </p:password>
+                </p:panelGrid>
+            </p:panel>
+        </p:panelGrid>
+        <f:facet name="footer">
+            <div style="width: 100%; text-align: right;">
+                <p:commandButton icon="pi pi-save" title="#{label.guardar}" process="@this pnlUsuarioCaja" style="width: 30px;"
+                                 update="pnlUsuarioCaja, frmVenta:growl_venta" actionListener="#{ventaBean.guardar_responsable}" />
+            </div>
+        </f:facet>
+    </p:dialog>
+</ui:composition>
