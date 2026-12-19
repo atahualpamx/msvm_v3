@@ -211,7 +211,7 @@
                           closable="true" showEffect="fade" hideEffect="explode"
                           width="80vw" fitViewport="true" modal="true" responsive="true" position="center">
                     <p:ajax event="close" update="itMontoEnvio" listener="#{pedidosEnLineaBean.obtenerCostoEnvio}" />
-                    <ui:include id="c_cotizador" src="/controles/c_cotizadorenvio.xhtml" >
+                    <ui:include src="/controles/c_cotizadorenvio.xhtml" >
                     </ui:include>
                 </p:dialog>                
             </h:form>

@@ -118,7 +118,7 @@
                     </f:facet>
                     <!-- CASO A: Producto por Tallas (Calzado) -->
                     <h:panelGroup rendered="#{!entradaBean.producto.idUnidadMedida.permiteDecimales}">
-                        <ui:repeat id="myRep" value="#{entradaBean.lstTallaCustom}" var="size" varStatus="loop">
+                        <ui:repeat value="#{entradaBean.lstTallaCustom}" var="size" varStatus="loop">
                             <h:panelGroup>
                                 <p:outputLabel value="#{size.talla.mex}" />
                                 <p:spacer width="3" />
