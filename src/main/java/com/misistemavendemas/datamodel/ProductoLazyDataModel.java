@@ -200,7 +200,7 @@ public class ProductoLazyDataModel extends LazyDataModel<Producto> {
                 countQuery += ")";
             }
             countQuery += "AND p.clave LIKE CONCAT('%',:modelo,'%') ";
-            query = em.createQuery(countQuery, Producto.class);
+            query = em.createQuery(countQuery, Long.class);
             query.setParameter("idEmpresa", empresa);
             query.setParameter("idMarca", marca);
             query.setParameter("idLinea", linea);
@@ -213,4 +213,4 @@ public class ProductoLazyDataModel extends LazyDataModel<Producto> {
             return ((Long) query.getSingleResult()).intValue();
         }        
     }
-}
+}

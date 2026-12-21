@@ -69,9 +69,10 @@
                         <p:spacer width="2" />
                         <p:tooltip for="@next" value="#{label.contacto}" />
                         <p:commandButton id="btnAddContacto" actionListener="#{empresaBean.agregarContacto(item)}" icon="pi pi-id-card"
-                                         styleClass="ui-button-help"
+                                         styleClass="ui-button-help" immediate="true"
                                          update="frmEmpresa:d_contacto"
-                                         title="#{label['agregar_editar']} #{label['contacto']}" rendered="#{!(item.idEmpresa == null)}"/>
+                                         title="#{label['agregar_editar']} #{label['contacto']}" 
+                                         rendered="#{!(item.idEmpresa == null)}"/>
                         <p:spacer width="2" rendered="#{mercadoLibreBean.puedeConectar(item)}" />
                         <p:tooltip for="@next" value="Mercado Libre" rendered="#{mercadoLibreBean.puedeConectar(item)}" />
                         <p:commandButton id="btnMl" icon="pi pi-shopping-cart" immediate="true" process="@this"
