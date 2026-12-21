@@ -211,23 +211,25 @@ public class ConfiguracionBean implements Serializable {
     }
 
     public ConfiguracionBean() {
-        FacesContext fc = FacesContext.getCurrentInstance();
-        this.bundle = ResourceBundle.getBundle("mensaje", fc.getViewRoot().getLocale());
-        this.idioma = "es";
-        this.fechaLimite = MyUtil.convertirToDate(this.getConfigurationDateTime());
+        
     }
     
     @PostConstruct
-    public void init(){
+    public void init() {
         try {
+            FacesContext fc = FacesContext.getCurrentInstance();
+            ExternalContext ec = fc.getExternalContext();
+            this.bundle = ResourceBundle.getBundle("mensaje", fc.getViewRoot().getLocale());
+            this.idioma = "es";
+            this.fechaLimite = MyUtil.convertirToDate(this.getConfigurationDateTime());
+
             this.lstIdiomas = new LinkedHashMap<>();
             //this.lstIdiomas.put("Español", new Locale("es", "MX"));
             this.lstIdiomas.put("Español", "es");
             this.lstIdiomas.put("English", Locale.ENGLISH);
             actualizarLocale(new Locale(this.idioma));
             /* Se carga usuario desde la sesión */
-            FacesContext fc = FacesContext.getCurrentInstance();
-            ExternalContext ec = fc.getExternalContext();
+
             ec.getSession(true);
             ec.getFlash().setKeepMessages(true);
             HttpSession session = (HttpSession) ec.getSession(false);

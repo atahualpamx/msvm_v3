@@ -490,6 +490,7 @@ public class MenuBean implements Serializable {
                     item.setId(String.valueOf(hijo.getIdMenu()));
                     item.setValue(label);
                     item.setCommand(hijo.getUrl());
+                    item.setAjax(false);
                     item.setImmediate(true);
                     item.setIcon(hijo.getIcono());
                     model.getElements().add(item);
@@ -537,6 +538,7 @@ public class MenuBean implements Serializable {
                     item.setId(String.valueOf(hijo.getIdMenu()));
                     item.setValue(label);
                     item.setCommand(hijo.getUrl());
+                    item.setAjax(false);
                     item.setImmediate(true);
                     item.setIcon(hijo.getIcono());
                     subMenu.getElements().add(item);
