@@ -140,9 +140,10 @@ public class ApiConsultaService {
         m.put("canceladas", em.createQuery("SELECT COUNT(v) FROM Venta v WHERE v.idTienda IN :ts AND v.fechaVenta >= :d "
                 + "AND v.fechaVenta < :h AND v.compraFinalizada = true AND v.baja = true", Long.class)
                 .setParameter("ts", ts).setParameter("d", rango[0]).setParameter("h", rango[1]).getSingleResult());
-        m.put("porFormaPago", agrupar("SELECT COALESCE(v.idFormaPago.descripcion, 'Sin forma de pago'), COUNT(v), COALESCE(SUM(v.total), 0) "
-                + "FROM Venta v WHERE v.idTienda IN :ts AND v.fechaVenta >= :d AND v.fechaVenta < :h AND v.compraFinalizada = true "
-                + "AND v.baja = false GROUP BY v.idFormaPago.descripcion ORDER BY SUM(v.total) DESC", ts, rango));
+//        m.put("porFormaPago", agrupar("SELECT COALESCE(v.idFormaPago.descripcion, 'Sin forma de pago'), COUNT(v), COALESCE(SUM(v.total), 0) "
+//                + "FROM Venta v WHERE v.idTienda IN :ts AND v.fechaVenta >= :d AND v.fechaVenta < :h AND v.compraFinalizada = true "
+//                + "AND v.baja = false GROUP BY v.idFormaPago.descripcion ORDER BY SUM(v.total) DESC", ts, rango));
+        m.put("porFormaPago", calcularPorFormaPago(ts, rango));
         m.put("porTienda", agrupar("SELECT v.idTienda.nombre, COUNT(v), COALESCE(SUM(v.total), 0) FROM Venta v WHERE v.idTienda IN :ts "
                 + "AND v.fechaVenta >= :d AND v.fechaVenta < :h AND v.compraFinalizada = true AND v.baja = false "
                 + "GROUP BY v.idTienda.nombre ORDER BY SUM(v.total) DESC", ts, rango));
@@ -150,6 +151,69 @@ public class ApiConsultaService {
                 + "AND v.fechaVenta >= :d AND v.fechaVenta < :h AND v.compraFinalizada = true AND v.baja = false "
                 + "GROUP BY FUNCTION('DATE', v.fechaVenta) ORDER BY FUNCTION('DATE', v.fechaVenta)", ts, rango));
         return m;
+    }
+
+    /**
+     * Totales por forma de pago, separando el efectivo. montoEfectivo es lo que el cliente ENTREGÓ (puede ser más que la
+     * deuda, la diferencia es cambio) y otroMonto es lo cobrado con la forma de pago. Cada venta suma a cada medio que usó
+     * (una venta mixta cuenta en "Efectivo" y en su otra forma), así que la suma de "num" puede superar numVentas.
+     */
+    private List<Map<String, Object>> calcularPorFormaPago(List<Tienda> ts, Date[] rango) {
+        List<Object[]> filas = em.createQuery(
+                // LEFT JOIN: con v.idFormaPago.descripcion (join interno) se perdían las ventas sin forma de pago
+                "SELECT COALESCE(fp.descripcion, 'Efectivo'), v.total, v.montoEfectivo, v.otroMonto, "
+                + "v.cuponDevolucion, v.montoDevolucion, v.marcarComoApartado, v.montoAbonado "
+                + "FROM Venta v LEFT JOIN v.idFormaPago fp WHERE v.idTienda IN :ts AND v.fechaVenta >= :d AND v.fechaVenta < :h "
+                + "AND v.compraFinalizada = true AND v.baja = false", Object[].class)
+                .setParameter("ts", ts).setParameter("d", rango[0]).setParameter("h", rango[1]).getResultList();
+
+        // [0] = número de ventas que usaron ese medio, [1] = monto acumulado
+        Map<String, double[]> acum = new LinkedHashMap<>();
+        for (Object[] f : filas) {
+            String forma = f[0] == null ? "Efectivo" : ((String) f[0]).trim();
+            double cupon = Boolean.TRUE.equals(f[4]) ? num(f[5]) : 0d;
+            double abono = Boolean.TRUE.equals(f[6]) ? num(f[7]) : 0d;
+            double[] r = repartoPago(num(f[1]), num(f[2]), num(f[3]), cupon + abono, esEfectivo(forma));
+            sumar(acum, "Efectivo", r[0]);
+            sumar(acum, esEfectivo(forma) ? "Otro" : forma, r[1]);
+        }
+        return acum.entrySet().stream()
+                .sorted((x, y) -> Double.compare(y.getValue()[1], x.getValue()[1]))
+                .map(e -> mapa("etiqueta", e.getKey(), "num", (long) e.getValue()[0],
+                "total", Math.round(e.getValue()[1] * 100d) / 100d))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    private static void sumar(Map<String, double[]> acum, String medio, double monto) {
+        if (monto > 0.004d) {
+            double[] a = acum.computeIfAbsent(medio, k -> new double[2]);
+            a[0] += 1;
+            a[1] += monto;
+        }
+    }
+
+    private static boolean esEfectivo(String forma) {
+        return forma == null || "efectivo".equalsIgnoreCase(forma.trim());
+    }
+
+    private static double num(Object o) {
+        return o instanceof Number ? ((Number) o).doubleValue() : 0d;
+    }
+
+    /**
+     * Reparte una venta entre efectivo y otra forma de pago.
+     * @param otrosPagos cupón de devolución + abono (ya cubiertos, no son efectivo ni la forma de pago)
+     * @return {efectivo aplicado (sin el cambio), monto en la otra forma de pago, cambio entregado}
+     */
+    static double[] repartoPago(double total, double efectivoEntregado, double otroMonto, double otrosPagos, boolean formaEsEfectivo) {
+        double otro = Math.max(0d, otroMonto);
+        double deudaEfectivo = Math.max(0d, total - otro - otrosPagos);   // lo que falta cubrir con efectivo
+        double efectivo = efectivoEntregado > 0d ? Math.min(efectivoEntregado, deudaEfectivo)
+                : (formaEsEfectivo ? deudaEfectivo : 0d);
+        double cambio = Math.max(0d, efectivoEntregado - efectivo);
+        double otraForma = otro > 0d ? Math.min(otro, Math.max(0d, total))
+                : (formaEsEfectivo ? 0d : Math.max(0d, total - efectivo - otrosPagos));
+        return new double[]{Math.round(efectivo * 100d) / 100d, Math.round(otraForma * 100d) / 100d, Math.round(cambio * 100d) / 100d};
     }
 
     // ------------------------------------------------------------------ almacén
@@ -325,9 +389,26 @@ public class ApiConsultaService {
     }
 
     private Map<String, Object> resumenVenta(Venta v) {
+        String forma = v.getIdFormaPago() != null ? v.getIdFormaPago().getDescripcion() : "Efectivo";
+        double cupon = Boolean.TRUE.equals(v.getCuponDevolucion()) ? num(v.getMontoDevolucion()) : 0d;
+        double abono = Boolean.TRUE.equals(v.getMarcarComoApartado()) ? num(v.getMontoAbonado()) : 0d;
+        double[] r = repartoPago(num(v.getTotal()), num(v.getMontoEfectivo()), num(v.getOtroMonto()), cupon + abono, esEfectivo(forma));
+        // Desglose del pago: el efectivo aparece junto a la forma de pago (venta mixta: "Efectivo + Tarjeta Débito")
+        List<Map<String, Object>> pagos = new ArrayList<>();
+        if (r[0] > 0d) {
+            pagos.add(mapa("formaPago", "Efectivo", "monto", r[0]));
+        }
+        if (r[1] > 0d) {
+            pagos.add(mapa("formaPago", esEfectivo(forma) ? "Otro" : forma, "monto", r[1]));
+        }
+        StringBuilder etiqueta = new StringBuilder();
+        for (Map<String, Object> p : pagos) {
+            etiqueta.append(etiqueta.length() == 0 ? "" : " + ").append(p.get("formaPago"));
+        }
         return mapa("idVenta", v.getIdVenta(), "folio", v.getAnio() + "-" + v.getConsecutivo(),
                 "fecha", fechaHora(v.getFechaVenta()), "tienda", v.getIdTienda() != null ? v.getIdTienda().getNombre() : null,
-                "total", v.getTotal(), "formaPago", v.getIdFormaPago() != null ? v.getIdFormaPago().getDescripcion() : "Efectivo",
+                "total", v.getTotal(), "formaPago", etiqueta.length() > 0 ? etiqueta.toString() : forma,
+                "pagos", pagos, "efectivo", r[0], "cambio", r[2],
                 "usuario", v.getIdUsuario() != null ? v.getIdUsuario().getNombreUsuario() : null,
                 "cancelada", v.getBaja(), "apartado", Boolean.TRUE.equals(v.getMarcarComoApartado()));
     }
