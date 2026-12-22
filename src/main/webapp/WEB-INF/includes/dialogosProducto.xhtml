@@ -9,36 +9,21 @@
     <!-- Modal Producto Principal (para llamadas desde otras vistas) -->
     <p:dialog id="d_producto" widgetVar="popproducto" dynamic="true" position="center" header="#{label.producto}"
               resizable="false" width="80vw" fitViewport="true" responsive="true" modal="false">       
-        <p:ajax event="close" 
-                rendered="#{empty usaListenerEntrada}" 
-                listener="#{productoBean.limpiarProducto}" 
-                update=":#{formId}:dtProducto, @(.actualizar-producto)"/>        
-        <p:ajax event="close" 
-                rendered="#{usaListenerEntrada}" 
-                listener="#{entradaBean.cambio_marca}" 
-                update="@(.actualizar-producto)"/>
-        
+        <p:ajax event="close" listener="#{productoBean.onCloseDialogoProducto(usaListenerEntrada, formId)}" />
+
         <ui:include src="/WEB-INF/includes/formularioProducto.xhtml">
             <ui:param name="esDialogo" value="true" />
             <ui:param name="idForm" value="#{formId}" />
         </ui:include>
     </p:dialog>
-    
+
     <!-- Material / Color -->
     <p:dialog id="d_materialColor" widgetVar="popmaterialcolor" dynamic="true" resizable="false" 
               position="center" responsive="true" width="45vw" fitViewport="true" modal="true"
               header="#{label.tipo_material} / #{label.color}">
         <p:ajax event="close" update="@(.subtabla), dtColorMaterialCons" listener="#{productoBean.cargarProductoColorTipoMaterial}" />
-        
-        <p:ajax event="close" 
-                rendered="#{empty usaListenerEntrada}" 
-                listener="#{productoBean.cargarProductoColorTipoMaterial}" 
-                update="@(.subtabla)"/>
-        <p:ajax event="close" 
-                rendered="#{usaListenerEntrada}" 
-                listener="#{entradaBean.cambio_producto}" 
-                update="@(.subtabla)"/>
-        
+        <p:ajax event="close" listener="#{productoBean.onCloseMaterialColor(usaListenerEntrada)}" />
+
         <h:panelGroup id="pnlTipoMaterialColor" layout="block" styleClass="ui-fluid formgrid grid p-3">
             <!-- Campo Tipo de Material -->
             <div class="field col-12 mb-3">
@@ -130,7 +115,7 @@
         <p:ajax event="close" listener="#{productoBean.cargar_catalogo_tipoacabado}" update="@(.actualizar-acabado)"/>
         <ui:include src="/controles/catalogos/c_acabado.xhtml" />
     </p:dialog>
-    
+
     <!-- Color -->
     <p:dialog id="d_color" widgetVar="popcolor" header="#{label['color']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" modal="true" resizable="false" responsive="true">
         <p:ajax event="close" listener="#{productoBean.cargar_colores}" update=":#{formId}:pnlTipoMaterialColor"/>
@@ -146,15 +131,7 @@
     <!-- Marca -->
     <p:dialog id="d_marca" widgetVar="popmarca" header="#{label['marca']}" dynamic="true" appendTo="@(body)" width="40vw" fitViewport="true" 
               modal="true" resizable="false" responsive="true">
-        <p:ajax event="close" 
-                rendered="#{empty usaListenerEntrada}" 
-                listener="#{productoBean.cargar_catalogo_marca}" 
-                update="@(.actualizar-marca)"/>
-        <p:ajax event="close" 
-                rendered="#{usaListenerEntrada}" 
-                listener="#{entradaBean.cargar_marcas}" 
-                update="@(.actualizar-marca)"/>
-        <ui:include src="/controles/catalogos/c_marca.xhtml" />
+        <p:ajax event="close" listener="#{productoBean.onCloseMarca(usaListenerEntrada)}" />
     </p:dialog>
 
     <!-- Línea -->
@@ -172,10 +149,15 @@
     <!-- Diálogo Cargar Imagen -->
     <p:dialog id="d_Imagen" widgetVar="popimagen" header="#{label['imagen']}" resizable="false" width="20vw" fitViewport="true" responsive="true" modal="true">
         <h:form id="frmUploadFile" enctype="multipart/form-data">
-            <p:fileUpload id="fuImage" listener="#{productoBean.upload_picture}" mode="simple" skinSimple="true" dragDropSupport="true"
+            <p:fileUpload id="fuImage"
+                          listener="#{productoBean.upload_picture}"
+                          mode="simple"
+                          skinSimple="true"
                           label="#{label.cargar} #{label.imagen.toLowerCase()}"
-                          update=":#{formId}:pnlProducto, :#{formId}:growl_producto" auto="true" multiple="false" 
-                          accept=".jpeg, .jpg, .png" fileLimit="1" allowTypes="/(\.|\/)(jpeg|jpg|png)$/" />
+                          update=":#{formId}:pnlProducto, :#{formId}:growl_producto"
+                          auto="true"
+                          multiple="false"
+                          accept=".jpeg,.jpg,.png,image/jpeg,image/png" />
         </h:form>
     </p:dialog>
 
@@ -194,10 +176,14 @@
                     </p:toggleSwitch>
                 </div>
                 <div class="field col-12">
-                    <p:fileUpload listener="#{productoBean.handleFileUpload}" mode="advanced" auto="true" accept=".pdf" multiple="false"
+                    <p:fileUpload listener="#{productoBean.handleFileUpload}"
+                                  mode="simple"
+                                  skinSimple="true"
+                                  auto="true"
+                                  accept=".pdf,application/pdf"
+                                  multiple="false"
                                   label="#{label.cargar} catálogo"
-                                  update=":#{formId}:growl_producto, :#{formId}:dtProducto" allowTypes="/(\.|\/)(pdf)$/"   
-                                  uploadLabel="Subir" cancelLabel="Cancelar" chooseButtonTitle="Seleccionar catálogo" 
+                                  update=":#{formId}:growl_producto, :#{formId}:dtProducto"
                                   oncomplete="PF('dlgUploadPdf').hide();" />
                 </div>
             </div>

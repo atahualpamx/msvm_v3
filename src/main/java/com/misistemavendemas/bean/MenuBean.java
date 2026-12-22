@@ -24,7 +24,6 @@ import com.misistemavendemas.entities.Tienda;
 import com.misistemavendemas.socket.SocketCliente;
 import com.misistemavendemas.task.TaskManager;
 import com.misistemavendemas.util.FacesUtil;
-import com.misistemavendemas.util.MyUtil;
 import com.misistemavendemas.util.PasswordUtil;
 import com.misistemavendemas.util.TxUtil;
 import java.io.BufferedReader;
@@ -490,7 +489,6 @@ public class MenuBean implements Serializable {
                     item.setId(String.valueOf(hijo.getIdMenu()));
                     item.setValue(label);
                     item.setCommand(hijo.getUrl());
-                    item.setAjax(false);
                     item.setImmediate(true);
                     item.setIcon(hijo.getIcono());
                     model.getElements().add(item);
@@ -538,7 +536,6 @@ public class MenuBean implements Serializable {
                     item.setId(String.valueOf(hijo.getIdMenu()));
                     item.setValue(label);
                     item.setCommand(hijo.getUrl());
-                    item.setAjax(false);
                     item.setImmediate(true);
                     item.setIcon(hijo.getIcono());
                     subMenu.getElements().add(item);

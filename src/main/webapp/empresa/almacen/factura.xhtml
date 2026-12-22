@@ -260,10 +260,14 @@
     <!-- Factura -->
     <p:dialog id="d_Factura" widgetVar="popfactura" header="#{label['factura']}" width="300" resizable="false" responsive="true" >
         <h:form enctype="multipart/form-data">
-            <p:fileUpload id="fuFactura" listener="#{entradaBean.uploadFactura}" mode="advanced" dragDropSupport="true" skinSimple="true"
-                          chooseButtonTitle="#{label.seleccionar}" label="#{label.seleccionar}"
-                          update="frmEntradaProducto:growl_entradaProducto" auto="true" multiple="false" 
-                          fileLimit="1" allowTypes="/(\.|\/)(jpeg|jpg|png|pdf)$/" />
+            <p:fileUpload id="fuFactura"
+              listener="#{entradaBean.uploadFactura}"
+              mode="simple"
+              label="#{label.seleccionar}"
+              update="frmEntradaProducto:growl_entradaProducto"
+              auto="true"
+              multiple="false"
+              accept=".jpeg,.jpg,.png,.pdf,image/jpeg,image/png,application/pdf" />
         </h:form>
     </p:dialog>
 </ui:composition>

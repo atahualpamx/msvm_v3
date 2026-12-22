@@ -1296,7 +1296,7 @@ public class VentaBean implements Serializable {
 
             this.lstVentaPromocion = new ArrayList<>();
         } catch (Exception ee) {
-            LOG.log(Level.SEVERE, "Error en el metodo init(): {0}", ee.getMessage());
+            LOG.log(Level.SEVERE, "Error en el metodo init()", ee);
         }
     }
 
@@ -2045,7 +2045,7 @@ public class VentaBean implements Serializable {
             this.totalProductos = 0;
             this.valorDescuento = 0d;
             this.valorIva = 0.0;
-            this.lstVentaProducto = null;
+            this.lstVentaProducto = new ArrayList<>();
             this.email = null;
             this.enviarTicketPorCorreo = false;
 

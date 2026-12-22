@@ -65,6 +65,7 @@ import org.primefaces.model.file.UploadedFile;
 @ViewScoped
 @Named("productoBean")
 public class ProductoBean implements Serializable {
+
     @Inject
     private TipoAcabadoBean tipoAcabadoBean;
     @Inject
@@ -81,6 +82,8 @@ public class ProductoBean implements Serializable {
     private ConfiguracionBean configuracionBean;
     @Inject
     private UnidadMedidaBean unidadMedidaBean;
+    @Inject
+    private EntradaBean entradaBean;
     private static final Logger LOG = Logger.getLogger(ProductoBean.class.getCanonicalName());
     @jakarta.inject.Inject
     private com.misistemavendemas.services.BitacoraService bitacoraService;
@@ -1436,18 +1439,18 @@ public class ProductoBean implements Serializable {
                 return;
             }
             try {
-               
+
                 String nombreOriginal = Path.of(file.getFileName()).getFileName().toString();
                 String nombreFisico = MyUtil.renombrarArchivoConUUID(nombreOriginal);
 
                 String subCarpetaRelativa = String.format("%d/catalogo", this.empresa.getIdEmpresa());
                 String pathFileBase = MyUtil.getVariableAmbiente("path_file");
                 Path pathAbsolutoNuevo = Path.of(pathFileBase, subCarpetaRelativa, nombreFisico);
-                
-                if(this.catalogoOferta){
+
+                if (this.catalogoOferta) {
                     this.catalogoExclusivo = false;
                 }
-                
+
                 // 1. Filtrar la búsqueda por empresa Y por la bandera booleana "exclusivo"
                 List<Catalogo> listaExistentes = em.createQuery(
                         "SELECT c FROM Catalogo c WHERE c.idEmpresa = :empresa AND c.exclusivo = :exclusivo AND c.oferta = :oferta", Catalogo.class)
@@ -1460,7 +1463,7 @@ public class ProductoBean implements Serializable {
 
                 // 2. Eliminar el archivo físico previo correspondiente a dicho tipo
                 if (catalogoExistente != null && catalogoExistente.getRutaArchivo() != null) {
-                    Path pathViejo = Path.of(pathFileBase,catalogoExistente.getRutaArchivo());
+                    Path pathViejo = Path.of(pathFileBase, catalogoExistente.getRutaArchivo());
                     try {
                         Files.deleteIfExists(pathViejo);
                     } catch (Exception ex) {
@@ -1489,17 +1492,17 @@ public class ProductoBean implements Serializable {
                     mycat.setIdEmpresa(this.empresa);
                 }
 
-                mycat.setNombreArchivo(nombreOriginal); 
+                mycat.setNombreArchivo(nombreOriginal);
                 mycat.setRutaArchivo(pathAbsolutoNuevo.toString());
                 mycat.setExclusivo(this.catalogoExclusivo);
                 mycat.setOferta(this.catalogoOferta);
-                mycat.setFechaCreacion(new Date()); 
+                mycat.setFechaCreacion(new Date());
                 mycat.setActivo(Boolean.TRUE);
 
                 if (catalogoExistente == null) {
                     em.persist(mycat);
                 }
-                
+
                 em.flush();
                 uTx.commit();
 
@@ -1531,8 +1534,8 @@ public class ProductoBean implements Serializable {
             return "visor.xhtml";
         }
     }
-    
-     public String getLinkCatalogoPrivado() {
+
+    public String getLinkCatalogoPrivado() {
         try {
             String payload = this.empresa.getIdEmpresa() + "|" + "1";
             String tokenUnico = EncryptDecryptUtil.encriptar(payload);
@@ -1542,8 +1545,8 @@ public class ProductoBean implements Serializable {
             return "visor.xhtml";
         }
     }
-     
-     public String getLinkCatalogoOferta() {
+
+    public String getLinkCatalogoOferta() {
         try {
             String payload = this.empresa.getIdEmpresa() + "|" + "2";
             String tokenUnico = EncryptDecryptUtil.encriptar(payload);
@@ -1552,5 +1555,36 @@ public class ProductoBean implements Serializable {
         } catch (Exception ex) {
             return "visor.xhtml";
         }
+    }
+
+    public void onCloseDialogoProducto(Boolean usaListenerEntrada, String formId) {
+        PrimeFaces.Ajax ajax = PrimeFaces.current().ajax();
+        if (Boolean.TRUE.equals(usaListenerEntrada)) {
+            entradaBean.cambio_marca();
+            ajax.update("@(.actualizar-producto)");
+        } else {
+            limpiarProducto();
+            if (formId != null && !formId.isBlank()) {
+                ajax.update(":" + formId + ":dtProducto");
+            }
+            ajax.update("@(.actualizar-producto)");
+        }
+    }
+
+    public void onCloseMaterialColor(Boolean usaListenerEntrada) {
+        cargarProductoColorTipoMaterial();
+        if (Boolean.TRUE.equals(usaListenerEntrada)) {
+            entradaBean.cambio_producto();
+        }
+        PrimeFaces.current().ajax().update("@(.subtabla)", "dtColorMaterialCons");
+    }
+
+    public void onCloseMarca(Boolean usaListenerEntrada) {
+        if (Boolean.TRUE.equals(usaListenerEntrada)) {
+            entradaBean.cargar_marcas();
+        } else {
+            cargar_catalogo_marca();
+        }
+        PrimeFaces.current().ajax().update("@(.actualizar-marca)");
     }
 }

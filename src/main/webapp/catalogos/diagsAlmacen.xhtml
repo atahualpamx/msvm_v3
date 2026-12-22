@@ -368,11 +368,20 @@
             </h:panelGroup>
             <p:panel header="Desde archivo (.txt)">
                 <h:form id="frmUploadFile" enctype="multipart/form-data">
-                    <p:fileUpload id="fuTxt" listener="#{almacenBean.upload_archivo}" mode="simple" dragDropSupport="false"
-                                  onstart="PF('statusDialog').show()" oncomplete="PF('statusDialog').hide()" label="#{label.subir_archivo}"
-                                  update="frmAlmacen:dtInventario,frmAlmacen:lstUltimosCodigos,frmAlmacen:lstCodigoInexistente"
-                                  accept=".txt"
-                                  auto="true" multiple="false" skinSimple="true" process="@this" allowTypes="/(\.|\/)(txt)$/" />
+                    <p:fileUpload id="fuTxt"
+                                listener="#{almacenBean.upload_archivo}"
+                                mode="simple"
+                                onstart="PF('statusDialog').show()"
+                                oncomplete="PF('statusDialog').hide()"
+                                label="#{label.subir_archivo}"
+                                update="frmAlmacen:dtInventario,frmAlmacen:lstUltimosCodigos,frmAlmacen:lstCodigoInexistente"
+                                accept=".txt,text/plain"
+                                auto="true"
+                                multiple="false"
+                                skinSimple="true"
+                                process="@this">
+                      <p:validateFile allowTypes="/(\.|\/)(txt)$/" />
+                  </p:fileUpload>
                 </h:form>
             </p:panel>
             <p:panel header="#{msj.producto_inexistente}">
