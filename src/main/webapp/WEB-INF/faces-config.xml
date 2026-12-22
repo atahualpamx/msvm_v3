@@ -18,6 +18,9 @@
             <var>label</var>
         </resource-bundle>
     </application>
+    <factory>
+        <exception-handler-factory>com.misistemavendemas.faces.LogExceptionHandlerFactory</exception-handler-factory>
+    </factory>
     <navigation-rule>
         <from-view-id>*</from-view-id>
         <navigation-case>
