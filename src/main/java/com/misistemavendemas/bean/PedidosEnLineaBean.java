@@ -403,7 +403,7 @@ public class PedidosEnLineaBean implements Serializable {
 
             String fileName = "myticket".concat(String.valueOf(pel.getIdPedidoEnLinea())).concat(".pdf");
             String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             url = host + ":" + port + "/" + url + nombre_reporte;
             InputStream in = null;

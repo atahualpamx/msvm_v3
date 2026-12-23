@@ -3927,7 +3927,7 @@ public class VentaBean implements Serializable {
 
                 String fileName = "myticket".concat(String.valueOf(this.devolucion)).concat(".pdf");
                 String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-                path = path.concat("tmp/");
+                path = path.concat("/tmp/");
                 path = path.concat(fileName);
                 url = host + ":" + port + "/" + url + nombre_reporte;
                 InputStream in = new URL(url).openStream();

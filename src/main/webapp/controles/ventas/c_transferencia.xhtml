@@ -94,7 +94,7 @@
         <p:dataTable id="dtProductoTransfer" var="trans" value="#{transferenciaBean.lstTransferenciaDetalleTmp}" 
                      paginator="true" widgetVar="wvtrans" scrollable="true" scrollHeight="350" 
                      selection="#{transferenciaBean.lstProductosSeleccionados}" rows="20"
-                     styleClass="centrar-filas mt-2" rowKey="#{trans.idAlmacenProducto}" 
+                     styleClass="centrar-filas mt-2 dtProductoTransfer" rowKey="#{trans.idAlmacenProducto}" 
                      emptyMessage="#{msj.sin_registros}">
             <p:column headerText="#{label.marca}" style="text-align: center;">
                 <h:outputText value="#{trans.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />

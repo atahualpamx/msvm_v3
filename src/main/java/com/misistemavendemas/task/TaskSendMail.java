@@ -160,7 +160,7 @@ public class TaskSendMail{
 
             String fileName = "myticket".concat(String.valueOf(this.venta.getIdVenta())).concat(".pdf");
             path = ec.getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             url = host + ":" + port + "/" + url + nombre_reporte;
             InputStream in = new URL(url).openStream();

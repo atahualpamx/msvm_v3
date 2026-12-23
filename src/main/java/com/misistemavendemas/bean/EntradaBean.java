@@ -1595,7 +1595,7 @@ public class EntradaBean implements Serializable {
             if (bytesBinarios != null) {
                 MimeTypes allTypes = MimeTypes.getDefaultMimeTypes();
                 MimeType ext = allTypes.forName(ent.getMimetype());
-                path = path.concat("tmp/");
+                path = path.concat("/tmp/");
 
                 String name = "temp".concat(String.valueOf(ent.getIdEntrada())).concat(ext.getExtension());
                 fileName = path.concat(name);

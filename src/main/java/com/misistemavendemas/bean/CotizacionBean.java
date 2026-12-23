@@ -628,7 +628,7 @@ public class CotizacionBean implements Serializable {
             this.title = "COT-"+String.valueOf(cot.getAnio())+"-"+String.format("%05d",cot.getConsecutivo());
             String fileName = this.title.concat(".pdf");
             String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             InputStream in = new URL(fullUrl).openStream();
             Files.copy(in, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);

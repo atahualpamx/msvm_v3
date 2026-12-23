@@ -1232,7 +1232,7 @@ public class AlmacenBean implements Serializable {
 
             String fileName = "almacen_".concat(alm.getNombre()).concat(".xlsx");
             String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             InputStream in = new URL(url).openStream();
             Files.copy(in, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);

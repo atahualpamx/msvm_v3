@@ -249,7 +249,7 @@ public final class TaskEnviarResumen{
             
             String fileName = "resumen_".concat(String.valueOf(this.cajaCorte.getIdCajaCorte())).concat(".pdf");
             path = ec.getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             url = host.concat(":")
                     .concat(port)
