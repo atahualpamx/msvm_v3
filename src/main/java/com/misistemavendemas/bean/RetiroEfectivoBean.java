@@ -33,6 +33,7 @@ import com.misistemavendemas.entities.TipoMovimiento;
 import com.misistemavendemas.entities.Usuario;
 import com.misistemavendemas.util.FacesUtil;
 import com.misistemavendemas.util.MyUtil;
+import com.misistemavendemas.util.PasswordUtil;
 import java.util.Calendar;
 import org.primefaces.PrimeFaces;
 
@@ -287,13 +288,13 @@ public class RetiroEfectivoBean implements Serializable {
 
     public void guardar_retiroEfectivo() {
         try {
-            String passmd = MyUtil.toMD5(this.password);
+            /** TODO: Verificar en los lugares donde se usa la encriptación por MD5 y actualizar */
+            String clave = this.password;
             this.query = this.em.createQuery("SELECT u FROM Usuario u WHERE u.nombreUsuario = :login "
-                    + "AND u.password = :password AND u.baja = false AND u.idEmpresa = :empresa", Usuario.class);
-            this.query.setParameter("login", this.userName)
-                    .setParameter("password", passmd)
+                    + "AND u.baja = false AND u.idEmpresa = :empresa", Usuario.class)
+                    .setParameter("login", this.userName)
                     .setParameter("empresa", this.empresa);
-            if (!this.query.getResultList().isEmpty()) {
+            if (!this.query.getResultList().isEmpty() && PasswordUtil.verificar(clave, usuario.getPassword())) {
                 Usuario usrR = new Usuario();
                 usrR = (Usuario) this.query.setMaxResults(1).getSingleResult();
                 PrimeFaces current = PrimeFaces.current();
