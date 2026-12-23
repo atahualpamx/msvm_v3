@@ -5,7 +5,7 @@
                 xmlns:f="jakarta.faces.core">
     <p:dialog id="d_producto" widgetVar="popproducto" header="#{label.producto}" dynamic="true" closable="true" minimizable="true"
               width="99vw" fitViewport="true" responsive="true" modal="false"
-              blockScroll="true" showEffect="blind" closeOnEscape="true" position="top" resizable="false" >
+ showEffect="blind" closeOnEscape="true" position="top" resizable="false" >
         <p:messages id="msj_prod" showDetail="true" closable="true" />
         <p:ajax event="close" update="myFocus, dtProducto" listener="#{ventaBean.limpiarTablaProductos}" />
         <p:panelGrid columns="1" styleClass="grid-responsive ui-fluid formgrid grid">

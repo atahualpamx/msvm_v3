@@ -199,7 +199,7 @@
     </p:dialog>
     <!-- Preview y confirmación de transferencia -->
     <p:dialog id="d_transferencia_recibida" widgetVar="poptransferenciarecibida" position="top" dynamic="true" closable="true" minimizable="true"
-              blockScroll="true" showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
+ showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
               header="#{label.tranfer_recibida}" >
         <p:ajax event="close" listener="#{transferenciaBean.borrar_campos()}" update="@(.dt-transferencia-recibida)" />
         <p:panelGrid id="pnlTransRec" columns="1" styleClass="grid-responsive ui-fluid formgrid grid">                            

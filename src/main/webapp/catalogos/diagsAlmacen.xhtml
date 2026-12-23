@@ -41,7 +41,7 @@
     <!-- Productos dentro del almacén -->
     <p:dialog id="d_producto" widgetVar="popproducto" header="#{label.almacen}: #{almacenBean.almacen.nombre.toUpperCase()}" dynamic="true" closable="true" 
               width="100vw" fitViewport="true" responsive="true" modal="false" position="top"
-              closeOnEscape="true" blockScroll="true" resizable="false" minimizable="true">
+              closeOnEscape="true" resizable="false" minimizable="true">
         <p:ajax event="close" update="frmAlmacen:dtAlmacen,frmAlmacen:dtProducto" 
                 listener="#{almacenBean.cargarAlmacenes}" />
         <p:ajax event="open" oncomplete="PF('wvProducto').clearFilters()" />

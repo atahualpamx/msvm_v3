@@ -191,7 +191,7 @@
     <!-- Ventas hechas al cliente seleccionado -->    
     <p:dialog id="d_productocliente" widgetVar="popproductocliente" position="top" dynamic="true" closable="true" minimizable="true"
               width="70vw" fitViewport="true" modal="false"
-              blockScroll="true" showEffect="blind" closeOnEscape="true" resizable="false" 
+ showEffect="blind" closeOnEscape="true" resizable="false" 
               header="#{label.cliente}: #{ventaBean.venta.idCliente.idPersona.nombre}" responsive="true">
         <p:dataTable reflow="true" id="dtUltimasCompras" value="#{ventaBean.lstUltimasCompras}" var="uc" emptyMessage="#{msj.sin_registros}" styleClass="centrar-filas">
             <p:column headerText="#{label.numero_nota}" style="text-align: center;" groupRow="true">
@@ -227,7 +227,7 @@
 
     <!-- Productos de cliente -->
     <p:dialog id="d_productocliente_cons" widgetVar="popproductoclientecons" position="top" dynamic="true" closable="true" minimizable="true"
-              blockScroll="true" showEffect="blind" closeOnEscape="true" resizable="false" width="1200" 
+ showEffect="blind" closeOnEscape="true" resizable="false" width="1200" 
               header="#{label.cliente}: #{ventaBean.venta.idCliente.idPersona.nombre}" responsive="true">
         <p:dataTable reflow="true" id="dtUltimasComprasProductos" value="#{ventaBean.lstUltimasComprasProducto}" var="ucp" emptyMessage="#{msj.sin_registros}" tableStyle="width:1000px;" >
             <p:column headerText="#{label.cantidad}" style="text-align: center;" groupRow="true">
