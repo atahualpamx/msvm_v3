@@ -173,7 +173,7 @@ public class AlmacenProductoLazyDataModel extends LazyDataModel<AlmacenProducto>
                 strQuery += "AND p.idAlmacen.idTienda = :idTienda ";
             }
             
-            queryc = this.em.createQuery(strQuery, Integer.class);
+            queryc = this.em.createQuery(strQuery, Long.class);
             queryc.setParameter("idEmpresa", this.empresa);
             queryc.setParameter("idMarca", this.marca);
             queryc.setParameter("idLinea", this.linea);
@@ -188,6 +188,6 @@ public class AlmacenProductoLazyDataModel extends LazyDataModel<AlmacenProducto>
             if (!this.verOtrasTiendas) {
                 queryc.setParameter("idTienda", this.tienda);
             }
-        return ((Long) queryc.getSingleResult()).intValue();
+        return ((Number) queryc.getSingleResult()).intValue();
     }
 }
