@@ -155,7 +155,7 @@
                                                  detail="Tiene #{dashboardBean.totalProductosCriticos} productos en stock mínimo o desabastecidos." 
                                                  style="width: 100%; margin-bottom: 10px;"
                                                  rendered="#{dashboardBean.totalProductosCriticos gt 0}" />
-                                <p:dataTable reflow="true" var="ap" value="#{dashboardBean.lstProductosCriticos}" 
+                                <p:dataTable id="dtStock" reflow="true" var="ap" value="#{dashboardBean.lstProductosCriticos}" 
                                              paginator="true" rows="7" paginatorPosition="bottom"
                                              emptyMessage="Todo el inventario está en niveles óptimos."
                                              styleClass="mitabla centrar-filas">

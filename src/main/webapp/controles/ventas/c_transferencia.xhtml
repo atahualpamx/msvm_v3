@@ -122,7 +122,8 @@
                     <p:commandButton id="btnTransferTmp" icon="pi pi-arrow-right-arrow-left" 
                                      value="#{label.transferir} (#{transferenciaBean.totalSeleccionadosTmp})" 
                                      styleClass="ui-button-success" process="@this pnlTrans"
-                                     update="pnlTrans growl_transf" actionListener="#{transferenciaBean.guardar_seleccionados}" />
+                                     update="pnlTrans dtProductoTransfer growl_transf msj_transfer"
+                                     actionListener="#{transferenciaBean.guardar_seleccionados}" />
                 </div>
             </f:facet>
         </p:dataTable>
@@ -184,22 +185,23 @@
                                decimalSeparator="."
                                decimalPlaces="#{prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? prod_res.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}">
                     <f:attribute name="idAlmacenProducto" value="#{prod_res}" />
-                    <p:ajax event="blur" listener="#{transferenciaBean.agregar_seleccionado}" update="@this, msj_transfer, dtProductoResultado" />
+                    <p:ajax event="blur" listener="#{transferenciaBean.agregar_seleccionado}" update="@this msj_transfer, dtProductoResultado" />
                 </p:inputNumber>
             </p:column>
             <f:facet name="footer">
                 <div class="flex justify-content-end">
-                    <p:commandButton id="btnAgregarTmp" icon="pi pi-arrow-down" 
-                                     value="#{label.agregar_seleccion} (#{transferenciaBean.totalSeleccionadosTmp})" 
-                                     process="@this dtProductoResultado" styleClass="ui-button-success" immediate="true"
-                                     update="dtProductoTransfer, pnlBcarProd" actionListener="#{transferenciaBean.agregar_seleccionados}" />
+                    <p:commandButton id="btnAgregarTmp" icon="pi pi-arrow-down"
+                                     value="#{label.agregar_seleccion} (#{transferenciaBean.totalSeleccionadosTmp})"
+                                     process="@this dtProductoResultado" styleClass="ui-button-success"
+                                     update="@this pnlBcarProd msj_transfer @(.dtProductoTransfer)"
+                                     actionListener="#{transferenciaBean.agregar_seleccionados}" />
                 </div>
             </f:facet>
         </p:dataTable>
     </p:dialog>
     <!-- Preview y confirmación de transferencia -->
     <p:dialog id="d_transferencia_recibida" widgetVar="poptransferenciarecibida" position="top" dynamic="true" closable="true" minimizable="true"
- showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
+              showEffect="blind" closeOnEscape="true" resizable="false" width="90vw" fitViewport="true" responsive="true" modal="false"
               header="#{label.tranfer_recibida}" >
         <p:ajax event="close" listener="#{transferenciaBean.borrar_campos()}" update="@(.dt-transferencia-recibida)" />
         <p:panelGrid id="pnlTransRec" columns="1" styleClass="grid-responsive ui-fluid formgrid grid">                            

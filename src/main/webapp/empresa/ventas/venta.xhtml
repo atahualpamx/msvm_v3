@@ -144,7 +144,8 @@
                         <p:tooltip for="btnTransferenciaProducto" value="#{label.transferir} #{label.producto.toLowerCase()}" />
                         <p:commandButton id="btnTransferenciaProducto" title="#{label.transferir} #{label.producto.toLowerCase()}" icon="pi pi-arrows-h" immediate="true" 
                                          styleClass="ui-button-warning"
-                                         actionListener="#{transferenciaBean.nueva_transferencia()}" update="frmVenta:d_transferencia" rendered="#{ventaBean.existeCorte}" />
+                                         actionListener="#{transferenciaBean.nueva_transferencia()}" update="frmVenta:d_transferencia" 
+                                         rendered="#{ventaBean.existeCorte}" />
                         <!-- Botón de Cotizaciones en la Toolbar de Ventas -->
                         <p:spacer width="3" />
                         <p:tooltip for="btnCotizaciones" value="Gestión / Cargar Cotizaciones" />

@@ -137,6 +137,10 @@
                             <version>1.6.3</version>
                         </path>
                     </annotationProcessorPaths>
+                    <debug>true</debug>
+                    <compilerArgs>
+                        <arg>-Xlint</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>

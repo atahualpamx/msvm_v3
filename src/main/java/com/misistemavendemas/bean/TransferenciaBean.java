@@ -343,8 +343,10 @@ public class TransferenciaBean implements Serializable {
             this.transferencia.setIdTiendaOrigen(this.tienda);
             this.transferencia.setIdUsuario(this.usuario);
             this.transferencia.setObservaciones("");
-            this.lstTransferenciaDetalleTmp = null;
-            this.lstProductosSeleccionados = null;
+            this.totalSeleccionadosTmp = 0;
+            this.lstTransferenciaDetalleTmp = new ArrayList<>();
+            this.lstProductosSeleccionados = new ArrayList<>();
+            this.lstAlmacenProductoResultadoTrans = new ArrayList<>();
             cargar_catalogos();
             PrimeFaces.current().executeScript("PF('poptransferencia').show()");
         }catch(Exception ee){
@@ -518,11 +520,15 @@ public class TransferenciaBean implements Serializable {
             if (this.marca == null && this.linea == null && (this.modelo == null || this.modelo.equals(""))) {
                 FacesUtil.addErrorMessage(null, this.bundleMessage.getString("error_parametro"), "");
             } else {
-                String strQuery = "SELECT p FROM AlmacenProducto p WHERE p.baja = false AND p.idAlmacen.idTienda = :idTienda "
+                String strQuery = "SELECT p FROM AlmacenProducto p "
+                        + "WHERE p.baja = false "
+                        + "AND p.existencia > 0 "
+                        + "AND p.idAlmacen.idTienda = :idTienda "
                         + "AND (:idMarca IS NULL OR p.idProductoColorTipoMaterial.idProducto.idMarca = :idMarca) "
                         + "AND (:idLinea IS NULL OR p.idProductoColorTipoMaterial.idProducto.idLinea = :idLinea) "
                         + "AND p.idProductoColorTipoMaterial.idProducto.clave LIKE CONCAT('%',:modelo,'%') "
-                        + "ORDER BY p.idProductoColorTipoMaterial.idProducto.clave, p.idProductoColorTipoMaterial.idProducto.idMarca.nombre, "
+                        + "ORDER BY p.idProductoColorTipoMaterial.idProducto.clave, "
+                        + "p.idProductoColorTipoMaterial.idProducto.idMarca.nombre, "
                         + "p.idProductoColorTipoMaterial.idColor.nombre, p.idTalla.mex";
                 this.query = this.em.createQuery(strQuery, AlmacenProducto.class);
                 this.query.setParameter("idTienda", this.tienda);
@@ -531,10 +537,14 @@ public class TransferenciaBean implements Serializable {
                 this.query.setParameter("modelo", this.modelo == null ? "" : this.modelo);
                 
                 this.lstAlmacenProductoResultadoTrans = new ArrayList<>();
-                this.lstAlmacenProductoResultadoTrans = this.query.setMaxResults(100).getResultList();
                 
-                PrimeFaces current = PrimeFaces.current();
-                current.executeScript("PF('popresultado').show();");
+                if(this.query.getResultList().isEmpty()){
+                    FacesUtil.addErrorMessage(null, this.bundleMessage.getString("sin_registros"), "");
+                }else{
+                    this.lstAlmacenProductoResultadoTrans = this.query.getResultList();
+                    PrimeFaces current = PrimeFaces.current();
+                    current.executeScript("PF('popresultado').show();");
+                }                
             }
         } catch (Exception ee) {
             LOG.log(Level.SEVERE, ee.getMessage());

@@ -2,7 +2,6 @@ package com.misistemavendemas.bean;
 
 import com.misistemavendemas.entities.AlmacenProducto;
 import com.misistemavendemas.entities.EmpleadoTienda;
-import com.misistemavendemas.entities.Empresa;
 import com.misistemavendemas.entities.Tienda;
 import com.misistemavendemas.entities.Usuario;
 import java.io.Serializable;
@@ -34,6 +33,7 @@ public class DashboardBean implements Serializable {
     @PostConstruct
     public void init() {
         try {
+            this.lstProductosCriticos = new ArrayList<>();
             Usuario usuario = (Usuario) FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get("amxUsr");
             if (usuario != null) {
                 Query query = this.em.createQuery("SELECT t FROM EmpleadoTienda t WHERE t.idEmpleado = :empleado "

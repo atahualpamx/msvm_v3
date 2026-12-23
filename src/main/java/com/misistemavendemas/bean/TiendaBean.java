@@ -356,9 +356,9 @@ public class TiendaBean implements Serializable {
         try {
             this.query = this.em.createQuery("SELECT p FROM Tienda p WHERE p.baja = false "
                     + "AND p.idEmpresa = :idEmpresa "
-            //        + "AND p.idTienda <> :idTienda "
+                    + "AND p.idTienda <> :idTienda "
                     + "ORDER BY p.nombre", Tienda.class);
-            //this.query.setParameter("idTienda", tienda.getIdTienda());
+            this.query.setParameter("idTienda", tienda.getIdTienda());
             this.query.setParameter("idEmpresa", this.empresa);
             return this.query.getResultList();
         } catch (Exception ee) {

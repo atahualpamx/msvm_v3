@@ -3226,7 +3226,7 @@ public class VentaBean implements Serializable {
                 url = host + ":" + port + "/" + url + nombre_reporte;
                 String fileName = "corte_".concat(String.valueOf(cc.getNumeroCorte())).concat(".pdf");
                 String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-                path = path.concat("tmp/");
+                path = path.concat("/tmp/");
                 path = path.concat(fileName);
                 InputStream in = new URL(url).openStream();
                 Files.copy(in, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
@@ -3262,7 +3262,7 @@ public class VentaBean implements Serializable {
 
             String fileName = "myticket".concat(String.valueOf(vent.getIdVenta())).concat(".pdf");
             String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-            path = path.concat("tmp/");
+            path = path.concat("/tmp/");
             path = path.concat(fileName);
             url = host + ":" + port + "/" + url + nombre_reporte;
             InputStream in = new URL(url).openStream();
