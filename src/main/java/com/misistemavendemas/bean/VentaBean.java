@@ -4714,6 +4714,19 @@ public class VentaBean implements Serializable {
         }
         return true;
     }
+    
+    // <editor-fold defaultstate="collapsed" desc="Actualizar caja">
+    public void actualizar_saldo_caja() {
+        try {
+            Query q = em.createQuery("SELECT c FROM Caja c WHERE c.idCaja = :idCaja", Caja.class)
+                    .setParameter("idCaja", this.cajaCorte.getIdCaja().getIdCaja());
+            this.cajaCorte.setIdCaja((Caja) q.getSingleResult());
+            this.caja = (Caja) q.getSingleResult();
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error al asignar la caja", e);
+        }
+    }
+    // </editor-fold>
 
     // <editor-fold defaultstate="collapsed" desc="Cobro punto de venta">
     /**

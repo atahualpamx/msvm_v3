@@ -216,8 +216,6 @@ public class GastoBean implements Serializable {
             PrimeFaces current = PrimeFaces.current();
             uTx.begin();
             this.em.persist(this.gasto);
-//            this.em.flush();
-//            uTx.commit();
             FacesUtil.addSuccessMessage(null, this.bundle.getString("registro_satisfactorio"), "");
             current.executeScript("PF('popgasto').hide();");
 
@@ -231,10 +229,7 @@ public class GastoBean implements Serializable {
             caja.setSaldo(saldoNuevo);
             caja.setFechaModificacion(MyUtil.convertirToDate(configuracionBean.getConfigurationDateTime()));
             caja.setIdUsuario(this.usuario);
-//            uTx.begin();
             this.em.merge(caja);
-//            this.em.flush();
-//            uTx.commit();
 
             /**
              * Se registra el movimiento de caja, es este caso, siempre será 3
@@ -252,7 +247,6 @@ public class GastoBean implements Serializable {
             cm.setSaldoAnterior(saldoAnterior);
             cm.setSaldoNuevo(saldoNuevo);
             cm.setIdCaja(caja);
-//            uTx.begin();
             em.persist(cm);
             em.flush();
             uTx.commit();

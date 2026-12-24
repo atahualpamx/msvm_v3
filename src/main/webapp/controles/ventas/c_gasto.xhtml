@@ -6,6 +6,7 @@
     <p:dialog id="d_gasto" widgetVar="popgasto" position="center" closeOnEscape="true" dynamic="true" resizable="false"              
               header="#{label.gasto}" showEffect="blind" hideEffect="explode"
               width="50vw" fitViewport="true" responsive="true" modal="true">
+        <p:ajax event="close" listener="#{ventaBean.actualizar_saldo_caja()}" async="true" />
         <p:panelGrid id="pnlGasto" columns="2" styleClass="grid-responsive ui-fluid formgrid grid">
             <p:outputLabel for="cboTipoGasto" value="#{label.tipo_gasto}" />
             <h:panelGroup>
