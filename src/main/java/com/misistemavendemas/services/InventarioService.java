@@ -1,6 +1,7 @@
 package com.misistemavendemas.services;
 
 import com.misistemavendemas.entities.AjusteAlmacen;
+import com.misistemavendemas.entities.Almacen;
 import com.misistemavendemas.entities.AlmacenProducto;
 import com.misistemavendemas.entities.Entrada;
 import com.misistemavendemas.entities.EntradaProducto;
@@ -106,6 +107,91 @@ public class InventarioService {
             acumular(m, d.getIdAlmacenProducto().getIdAlmacenProducto(), salida ? c.negate() : c);
         }
         return m;
+    }
+
+    // ------------------------------------------------------------------ Traslado entre almacenes
+
+    /**
+     * Traslado entre dos almacenes de la MISMA tienda: baja la existencia del almacén origen y la
+     * sube en el destino, en la misma transacción. Si el producto/talla no existe en el destino lo
+     * crea (copia mínimo, máximo y código de barras del origen). Los renglones son los
+     * TransferenciaDetalle activos de la transferencia, que ya deben estar guardados (persist+flush).
+     * La existencia del origen nunca puede quedar negativa en un traslado, aunque
+     * AMX_PERMITIR_STOCK_NEGATIVO lo permita para ventas.
+     */
+    public void trasladarEntreAlmacenes(Transferencia transferencia, Almacen origen, Almacen destino,
+            Usuario usuario) {
+        if (origen == null || destino == null) {
+            throw new IllegalArgumentException("Debe indicar el almacén origen y el destino");
+        }
+        if (origen.getIdAlmacen().equals(destino.getIdAlmacen())) {
+            throw new IllegalArgumentException("El almacén origen y el destino deben ser distintos");
+        }
+        if (origen.getIdTienda() == null || destino.getIdTienda() == null
+                || !origen.getIdTienda().getIdTienda().equals(destino.getIdTienda().getIdTienda())) {
+            throw new IllegalArgumentException("Los dos almacenes deben pertenecer a la misma tienda");
+        }
+        List<TransferenciaDetalle> lst = em.createQuery("SELECT t FROM TransferenciaDetalle t "
+                + "WHERE t.idTransferencia = :t AND t.baja = false", TransferenciaDetalle.class)
+                .setParameter("t", transferencia).getResultList();
+        if (lst.isEmpty()) {
+            throw new IllegalArgumentException("El traslado no tiene productos");
+        }
+        Date ahora = new Date();
+        Map<Integer, BigDecimal> salidas = new TreeMap<>();
+        Map<Integer, BigDecimal> m = new TreeMap<>();
+        for (TransferenciaDetalle td : lst) {
+            AlmacenProducto ap = td.getIdAlmacenProducto();
+            BigDecimal c = nz(td.getCantidad());
+            if (c.signum() <= 0) {
+                throw new IllegalArgumentException("La cantidad a trasladar debe ser mayor a cero");
+            }
+            if (!ap.getIdAlmacen().getIdAlmacen().equals(origen.getIdAlmacen())) {
+                throw new IllegalArgumentException("El producto " + ap.getIdAlmacenProducto()
+                        + " no pertenece al almacén origen");
+            }
+            AlmacenProducto dest = buscarOCrearDestino(ap, destino, ahora);
+            acumular(salidas, ap.getIdAlmacenProducto(), c);
+            acumular(m, ap.getIdAlmacenProducto(), c.negate());
+            acumular(m, dest.getIdAlmacenProducto(), c);
+        }
+        em.flush();
+        for (Map.Entry<Integer, BigDecimal> e : salidas.entrySet()) {   // TreeMap: orden por id
+            AlmacenProducto ap = bloquear(e.getKey());
+            if (nz(ap.getExistencia()).compareTo(e.getValue()) < 0) {
+                throw new ExistenciaInsuficienteException("Existencia insuficiente (id " + e.getKey()
+                        + "): hay " + nz(ap.getExistencia()) + " y se requieren " + e.getValue());
+            }
+        }
+        aplicar(m, "TRASLADO", transferencia.getIdTransferencia(), usuario);
+    }
+
+    private AlmacenProducto buscarOCrearDestino(AlmacenProducto origen, Almacen destino, Date ahora) {
+        List<AlmacenProducto> r = em.createQuery("SELECT a FROM AlmacenProducto a "
+                + "WHERE a.baja = false AND a.idProductoColorTipoMaterial = :pctm "
+                + "AND a.idTalla = :talla AND a.idAlmacen = :almacen ORDER BY a.idAlmacenProducto",
+                AlmacenProducto.class)
+                .setParameter("pctm", origen.getIdProductoColorTipoMaterial())
+                .setParameter("talla", origen.getIdTalla())
+                .setParameter("almacen", destino)
+                .setMaxResults(1).getResultList();
+        if (!r.isEmpty()) {
+            return r.get(0);
+        }
+        AlmacenProducto ap = new AlmacenProducto();
+        ap.setBaja(Boolean.FALSE);
+        ap.setFechaActualizacion(ahora);
+        ap.setIdAlmacen(destino);
+        ap.setIdProductoColorTipoMaterial(origen.getIdProductoColorTipoMaterial());
+        ap.setIdTalla(origen.getIdTalla());
+        ap.setCantidadMinima(nz(origen.getCantidadMinima()));
+        ap.setCantidadMaxima(nz(origen.getCantidadMaxima()));
+        ap.setExistencia(BigDecimal.ZERO);
+        ap.setCodigoBarras(vacio(origen.getCodigoBarras()) ? MyUtil.generarCodigoBarras(ap, em)
+                : origen.getCodigoBarras().trim());
+        em.persist(ap);
+        em.flush();                                 // necesita el id para poder bloquearlo
+        return ap;
     }
 
     // ------------------------------------------------------------------ Entradas

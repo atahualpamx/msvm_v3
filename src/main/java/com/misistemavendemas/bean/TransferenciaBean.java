@@ -608,7 +608,7 @@ public class TransferenciaBean implements Serializable {
             Date fecha1 = sdf2.parse(sdf1.format(this.lstRangoRecibido.get(0)).concat(" ").concat("00:00"));
             Date fecha2 = sdf2.parse(sdf1.format(this.lstRangoRecibido.get(1)).concat(" ").concat("23:59"));
             this.query = this.em.createQuery("SELECT t FROM Transferencia t WHERE t.baja = false AND t.fechaTransferencia BETWEEN :fecha1 AND :fecha2 "
-                    + "AND t.idTiendaDestino = :idTienda ORDER BY t.fechaTransferencia DESC", Transferencia.class);
+                    + "AND t.idTiendaDestino = :idTienda AND t.idTiendaOrigen <> t.idTiendaDestino ORDER BY t.fechaTransferencia DESC", Transferencia.class);
             this.query.setParameter("idTienda", this.tienda)
                     .setParameter("fecha1", fecha1)
                     .setParameter("fecha2", fecha2);
@@ -631,7 +631,7 @@ public class TransferenciaBean implements Serializable {
             Date fecha1 = sdf2.parse(sdf1.format(this.lstRangoEnviado.get(0)).concat(" ").concat("00:00"));
             Date fecha2 = sdf2.parse(sdf1.format(this.lstRangoEnviado.get(1)).concat(" ").concat("23:59"));
             this.query = this.em.createQuery("SELECT t FROM Transferencia t WHERE t.baja = false AND t.fechaTransferencia BETWEEN :fecha1 AND :fecha2 "
-                    + "AND t.idTiendaOrigen = :idTienda ORDER BY t.fechaTransferencia DESC", Transferencia.class);
+                    + "AND t.idTiendaOrigen = :idTienda AND t.idTiendaOrigen <> t.idTiendaDestino ORDER BY t.fechaTransferencia DESC", Transferencia.class);
             this.query.setParameter("idTienda", this.tienda)
                     .setParameter("fecha1", fecha1)
                     .setParameter("fecha2", fecha2);

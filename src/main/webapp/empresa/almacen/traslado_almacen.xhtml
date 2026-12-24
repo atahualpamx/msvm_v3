@@ -1,0 +1,255 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                template="/WEB-INF/template/amxtemplate.xhtml">
+    <ui:define name="metadata">
+    </ui:define>
+    <ui:define name="content">
+        <f:view>
+            <h:form id="frmTraslado" style="background: #fff;">
+                <p:growl id="growl_traslado" showDetail="false" sticky="false" />
+                <p:panelGrid columns="2" styleClass="modulos">
+                    <h:panelGroup>
+                        <h2><h:outputLabel value="#{label.traslado_almacenes}" /></h2>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:button outcome="TRANSFERENCIA" icon="pi pi-arrow-left" value="#{label.transferencia}" />
+                    </h:panelGroup>
+                </p:panelGrid>
+
+                <p:tabView id="tvTraslado">
+                    <!-- NUEVO TRASLADO -->
+                    <p:tab title="#{label.nuevo_traslado}">
+                        <h:panelGroup rendered="#{!trasladoAlmacenBean.autorizado}">
+                            <p:message severity="error" text="#{msj.traslado_sin_permiso}" />
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{trasladoAlmacenBean.sinAlmacenesSuficientes}">
+                            <p:message severity="warn" text="#{msj.traslado_un_almacen}" />
+                        </h:panelGroup>
+
+                        <h:panelGroup id="pnlTraslado" layout="block" rendered="#{trasladoAlmacenBean.autorizado and !trasladoAlmacenBean.sinAlmacenesSuficientes}">
+                            <div class="grid">
+                                <div class="field col-12 md:col-4">
+                                    <p:outputLabel for="cboOrigen" value="#{label.almacen_origen}" />
+                                    <p:selectOneMenu id="cboOrigen" value="#{trasladoAlmacenBean.almacenOrigen}" converter="almacenConverter"
+                                                     filter="true" filterMatchMode="contains">
+                                        <f:selectItem itemLabel="#{msj.sel_almacen}" itemValue="" noSelectionOption="true" />
+                                        <f:selectItems value="#{trasladoAlmacenBean.lstAlmacen}" var="alm"
+                                                       itemLabel="#{alm.nombre.toUpperCase()}" itemValue="#{alm}" />
+                                        <p:ajax listener="#{trasladoAlmacenBean.cambiarOrigen}"
+                                                update="cboDestino dtResultado dtCarrito pnlTotal" />
+                                    </p:selectOneMenu>
+                                </div>
+                                <div class="field col-12 md:col-4">
+                                    <p:outputLabel for="cboDestino" value="#{label.almacen_destino}" />
+                                    <p:selectOneMenu id="cboDestino" value="#{trasladoAlmacenBean.almacenDestino}" converter="almacenConverter"
+                                                     filter="true" filterMatchMode="contains">
+                                        <f:selectItem itemLabel="#{msj.sel_almacen}" itemValue="" noSelectionOption="true" />
+                                        <f:selectItems value="#{trasladoAlmacenBean.lstAlmacenDestino}" var="almd"
+                                                       itemLabel="#{almd.nombre.toUpperCase()}" itemValue="#{almd}" />
+                                    </p:selectOneMenu>
+                                </div>
+                            </div>
+
+                            <p:divider />
+
+                            <div class="grid">
+                                <div class="field col-12 md:col-3">
+                                    <p:outputLabel for="cboMarca" value="#{label.marca}" />
+                                    <p:selectOneMenu id="cboMarca" value="#{trasladoAlmacenBean.marca}" converter="marcaConverter"
+                                                     filter="true" filterMatchMode="contains">
+                                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                                        <f:selectItems value="#{trasladoAlmacenBean.lstMarca}" var="mar"
+                                                       itemLabel="#{mar.nombre.toUpperCase()}" itemValue="#{mar}" />
+                                    </p:selectOneMenu>
+                                </div>
+                                <div class="field col-12 md:col-3">
+                                    <p:outputLabel for="cboLinea" value="#{label.linea}" />
+                                    <p:selectOneMenu id="cboLinea" value="#{trasladoAlmacenBean.linea}" converter="lineaConverter"
+                                                     filter="true" filterMatchMode="contains">
+                                        <f:selectItem itemLabel="#{label.todo}" itemValue="" />
+                                        <f:selectItems value="#{trasladoAlmacenBean.lstLinea}" var="lin"
+                                                       itemLabel="#{lin.nombre.toUpperCase()}" itemValue="#{lin}" />
+                                    </p:selectOneMenu>
+                                </div>
+                                <div class="field col-12 md:col-3">
+                                    <p:outputLabel for="txtModelo" value="#{label.clave}" />
+                                    <p:inputText id="txtModelo" value="#{trasladoAlmacenBean.modelo}"
+                                                 onkeydown="if (event.keyCode === 13) { return false; }" />
+                                </div>
+                                <div class="field col-12 md:col-3" style="align-self: end;">
+                                    <p:commandButton id="btnBuscar" icon="pi pi-search" value="#{label.buscar}"
+                                                     process="@this cboOrigen cboMarca cboLinea txtModelo"
+                                                     update="dtResultado :frmTraslado:growl_traslado"
+                                                     actionListener="#{trasladoAlmacenBean.buscar}" />
+                                </div>
+                            </div>
+
+                            <!-- RESULTADO DE LA BÚSQUEDA EN EL ALMACÉN ORIGEN -->
+                            <p:dataTable id="dtResultado" var="r" value="#{trasladoAlmacenBean.lstResultado}" reflow="true"
+                                         paginator="true" rows="10" emptyMessage="#{msj.sin_registros}" styleClass="centrar-filas">
+                                <p:column headerText="#{label.marca}" style="text-align: center;">
+                                    <h:outputText value="#{r.almacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.clave}" style="text-align: center;">
+                                    <h:outputText value="#{r.almacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.color}" style="text-align: center;">
+                                    <h:outputText value="#{r.almacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;">
+                                    <h:outputText value="#{r.almacenProducto.idTalla.mex}" />
+                                </p:column>
+                                <p:column headerText="#{label.existencia_actual}" style="text-align: center; font-weight: bold;">
+                                    <h:outputText value="#{r.almacenProducto.existencia}" style="color: blue;">
+                                        <f:convertNumber minFractionDigits="0" maxFractionDigits="4" />
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="#{label.cantidad}" style="text-align: center;">
+                                    <p:inputNumber size="6" value="#{r.cantidad}" minValue="0" thousandSeparator="," decimalSeparator="."
+                                                   decimalPlaces="#{r.almacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.permiteDecimales ? r.almacenProducto.idProductoColorTipoMaterial.idProducto.idUnidadMedida.decimalesMostrados : 0}" />
+                                </p:column>
+                                <p:column width="60" style="text-align: center;">
+                                    <p:tooltip for="@next" value="#{label.agregar}" />
+                                    <p:commandButton icon="pi pi-plus" title="#{label.agregar}" styleClass="ui-button-success"
+                                                     process="@this dtResultado" update="dtResultado dtCarrito pnlTotal :frmTraslado:growl_traslado"
+                                                     actionListener="#{trasladoAlmacenBean.agregar(r)}" />
+                                </p:column>
+                            </p:dataTable>
+
+                            <p:divider />
+
+                            <!-- PRODUCTOS A TRASLADAR -->
+                            <h3><h:outputText value="#{label.productos_traslado}" /></h3>
+                            <p:dataTable id="dtCarrito" var="c" value="#{trasladoAlmacenBean.lstCarrito}" reflow="true"
+                                         emptyMessage="#{msj.sin_registros}" styleClass="centrar-filas">
+                                <p:column headerText="#{label.marca}" style="text-align: center;">
+                                    <h:outputText value="#{c.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.clave}" style="text-align: center;">
+                                    <h:outputText value="#{c.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.color}" style="text-align: center;">
+                                    <h:outputText value="#{c.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                                </p:column>
+                                <p:column headerText="#{label.talla}" style="text-align: center; font-weight: bold;">
+                                    <h:outputText value="#{c.idAlmacenProducto.idTalla.mex}" />
+                                </p:column>
+                                <p:column headerText="#{label.cantidad}" style="text-align: center; font-weight: bold;">
+                                    <h:outputText value="#{c.cantidad}">
+                                        <f:convertNumber minFractionDigits="0" maxFractionDigits="4" />
+                                    </h:outputText>
+                                </p:column>
+                                <p:column width="60" style="text-align: center;">
+                                    <p:tooltip for="@next" value="#{label.quitar}" />
+                                    <p:commandButton icon="pi pi-trash" title="#{label.quitar}" styleClass="ui-button-danger"
+                                                     process="@this" update="dtCarrito pnlTotal"
+                                                     actionListener="#{trasladoAlmacenBean.quitar(c)}" />
+                                </p:column>
+                            </p:dataTable>
+
+                            <h:panelGroup id="pnlTotal" layout="block" style="text-align: right; margin: 8px 0;">
+                                <h:outputText value="#{label.total_piezas}: " style="font-weight: bold;" />
+                                <h:outputText value="#{trasladoAlmacenBean.totalPiezas}" style="font-weight: bold;">
+                                    <f:convertNumber minFractionDigits="0" maxFractionDigits="4" />
+                                </h:outputText>
+                            </h:panelGroup>
+
+                            <div class="grid">
+                                <div class="field col-12 md:col-8">
+                                    <p:outputLabel for="txtObs" value="#{label.observaciones}" />
+                                    <p:inputTextarea id="txtObs" value="#{trasladoAlmacenBean.observaciones}" rows="2" maxlength="120"
+                                                     style="width: 100%;" />
+                                </div>
+                                <div class="field col-12 md:col-4" style="align-self: end; text-align: right;">
+                                    <p:commandButton id="btnGuardar" icon="pi pi-check" value="#{label.guardar_traslado}"
+                                                     styleClass="ui-button-success"
+                                                     process="@this cboOrigen cboDestino txtObs"
+                                                     update="pnlTraslado :frmTraslado:growl_traslado :frmTraslado:tvTraslado:dtHistorial"
+                                                     actionListener="#{trasladoAlmacenBean.guardar}">
+                                        <p:confirm header="#{label.traslado_almacenes}" message="#{msj.traslado_confirmar}" icon="pi pi-exclamation-triangle" />
+                                    </p:commandButton>
+                                </div>
+                            </div>
+                            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                                <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
+                                <p:spacer width="2" />
+                                <p:commandButton value="#{label.no}" type="button" styleClass="ui-confirmdialog-no ui-button-danger" icon="pi pi-times" />
+                            </p:confirmDialog>
+                        </h:panelGroup>
+                    </p:tab>
+
+                    <!-- HISTORIAL -->
+                    <p:tab title="#{label.historial_traslados}">
+                        <div style="width: 100%; text-align: right;">
+                            <p:outputLabel for="calFechaTraslado" value="#{label.fecha}: " />
+                            <p:datePicker id="calFechaTraslado" value="#{trasladoAlmacenBean.lstRango}" showIcon="true"
+                                          maxdate="#{trasladoAlmacenBean.fechaActual}" readonlyInput="true"
+                                          monthNavigator="true" yearNavigator="true" rangeSeparator="-"
+                                          selectionMode="range" pattern="dd/MM/yyyy" />
+                            <p:spacer width="3" />
+                            <p:tooltip for="@next" value="#{label.buscar}" />
+                            <p:commandButton id="btnBuscarHistorial" icon="pi pi-search" title="#{label.buscar}"
+                                             process="@this calFechaTraslado" update="dtHistorial"
+                                             actionListener="#{trasladoAlmacenBean.buscarHistorial}" />
+                        </div>
+                        <p:dataTable id="dtHistorial" var="t" value="#{trasladoAlmacenBean.lstHistorial}" reflow="true"
+                                     paginator="true" rows="10" emptyMessage="#{msj.sin_registros}">
+                            <p:column headerText="#{label.fecha}">
+                                <h:outputText value="#{t.fechaTransferencia}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="#{label.empleado_entrega}">
+                                <h:outputText value="#{t.idEmpleadoEnvia.idPersona.nombre.toUpperCase()}" />
+                            </p:column>
+                            <p:column headerText="#{label.observaciones}">
+                                <h:outputText value="#{t.observaciones}" />
+                            </p:column>
+                            <p:column width="50" style="text-align: center;">
+                                <p:tooltip for="@next" value="#{label.ver_detalle}" />
+                                <p:commandButton icon="pi pi-eye" title="#{label.ver_detalle}" process="@this"
+                                                 update=":frmTraslado:d_detalle_traslado" actionListener="#{trasladoAlmacenBean.verDetalle(t)}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                </p:tabView>
+
+                <!-- DETALLE DE UN TRASLADO -->
+                <p:dialog id="d_detalle_traslado" widgetVar="wvDetalleTraslado" header="#{label.traslado_detalle}" modal="true"
+                          dynamic="true" responsive="true" fitViewport="true" closeOnEscape="true" resizable="false">
+                    <h:outputText value="#{trasladoAlmacenBean.trasladoVisto.observaciones}" style="font-weight: bold;" />
+                    <p:dataTable var="d" value="#{trasladoAlmacenBean.lstDetalleVisto}" reflow="true"
+                                 emptyMessage="#{msj.sin_registros}" styleClass="centrar-filas">
+                        <p:column headerText="#{label.marca}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.idMarca.nombre.toUpperCase()}" />
+                        </p:column>
+                        <p:column headerText="#{label.clave}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenProducto.idProductoColorTipoMaterial.idProducto.clave.toUpperCase()}" />
+                        </p:column>
+                        <p:column headerText="#{label.color}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenProducto.idProductoColorTipoMaterial.idColor.nombre.toUpperCase()}" />
+                        </p:column>
+                        <p:column headerText="#{label.talla}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenProducto.idTalla.mex}" />
+                        </p:column>
+                        <p:column headerText="#{label.cantidad}" style="text-align: center; font-weight: bold;">
+                            <h:outputText value="#{d.cantidad}">
+                                <f:convertNumber minFractionDigits="0" maxFractionDigits="4" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="#{label.almacen_origen}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenProducto.idAlmacen.nombre.toUpperCase()}" />
+                        </p:column>
+                        <p:column headerText="#{label.almacen_destino}" style="text-align: center;">
+                            <h:outputText value="#{d.idAlmacenDestino.nombre.toUpperCase()}" />
+                        </p:column>
+                    </p:dataTable>
+                </p:dialog>
+            </h:form>
+        </f:view>
+    </ui:define>
+</ui:composition>
