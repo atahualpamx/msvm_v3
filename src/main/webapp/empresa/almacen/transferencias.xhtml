@@ -15,9 +15,6 @@
                     <h:panelGroup>
                        <h2><h:outputLabel id="otTransferencia" value="#{label.transferencia}" /></h2>
                     </h:panelGroup>
-                    <h:panelGroup style="text-align: right;">
-                        <p:button outcome="/empresa/almacen/traslado_almacen" icon="pi pi-arrows-h" value="#{label.traslado_almacenes}" />
-                    </h:panelGroup>
                 </p:panelGrid> 
                 <p:tabView id="tvTransferencias" >
                     <p:tab title="#{label.tranfer_recibida}">
@@ -34,6 +31,9 @@
                             <p:commandButton id="btnBuscarRecibidas" icon="pi pi-search" title="#{label.buscar}" 
                                              update="dtTransferenciaRecibida" process="@this calFechaTransRec"
                                              actionListener="#{transferenciaBean.buscar_recibidas()}" /> 
+                            <p:spacer width="3"/>
+                            <p:tooltip value="#{label.traslado_almacenes}" />
+                            <p:button outcome="/empresa/almacen/traslado_almacen" icon="pi pi-arrows-h"  />
                         </div>
                         <p:dataTable reflow="true" id="dtTransferenciaRecibida" var="tr" value="#{transferenciaBean.lstTransferenciasRecibidas}"
                                      paginator="true" rows="10" emptyMessage="#{msj.sin_registros}">
@@ -90,6 +90,9 @@
                             <p:commandButton id="btnBuscarEnviadas" icon="pi pi-search" title="#{label.buscar}" 
                                              update="dtTransferenciaEnviada" process="@this calFechaTransEnv"
                                              actionListener="#{transferenciaBean.buscar_enviadas()}" /> 
+                            <p:spacer width="3"/>
+                            <p:tooltip value="#{label.traslado_almacenes}" />
+                            <p:button outcome="/empresa/almacen/traslado_almacen" icon="pi pi-arrows-h"  />
                         </div>
                         <p:dataTable reflow="true" id="dtTransferenciaEnviada" var="te" value="#{transferenciaBean.lstTransferenciasEnviadas}"
                                      paginator="true" rows="10" emptyMessage="#{msj.sin_registros}">
