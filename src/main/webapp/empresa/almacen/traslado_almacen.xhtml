@@ -24,10 +24,10 @@
                     <!-- NUEVO TRASLADO -->
                     <p:tab title="#{label.nuevo_traslado}">
                         <h:panelGroup rendered="#{!trasladoAlmacenBean.autorizado}">
-                            <p:message severity="error" text="#{msj.traslado_sin_permiso}" />
+                            <h:outputText value="#{msj.traslado_sin_permiso}" style="color: #b91c1c; font-weight: bold;" />
                         </h:panelGroup>
                         <h:panelGroup rendered="#{trasladoAlmacenBean.sinAlmacenesSuficientes}">
-                            <p:message severity="warn" text="#{msj.traslado_un_almacen}" />
+                            <h:outputText value="#{msj.traslado_un_almacen}" style="color: #b45309; font-weight: bold;" />
                         </h:panelGroup>
 
                         <h:panelGroup id="pnlTraslado" layout="block" rendered="#{trasladoAlmacenBean.autorizado and !trasladoAlmacenBean.sinAlmacenesSuficientes}">
