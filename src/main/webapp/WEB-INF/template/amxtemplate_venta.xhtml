@@ -38,7 +38,7 @@
                             </h:panelGroup>
                         </p:panelGrid>
                     </p:notificationBar>
-                    <o:socket channel="mychannel" onmessage="socketListener" scope="session" user="#{pushBean.tienda.idTienda}" />
+                    <o:socket channel="mychannel" onmessage="socketListener" scope="session" user="#{pushBean.tienda != null ? pushBean.tienda.idTienda : null}" />
                     <p:remoteCommand name="fnMandarMensaje" actionListener="#{pushBean.mandaMensaje()}" />
                 </h:form>
                 <!-- CONTENT -->
