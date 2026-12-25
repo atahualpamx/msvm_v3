@@ -52,7 +52,7 @@
                 <h:panelGroup>
                     <p:remoteCommand name="findProductoDev" actionListener="#{ventaBean.buscar_producto_devolucion}" 
                                      process="@this txtCodigoBarrasDev"
-                                     update="dtNota,txtCodigoBarrasDev,myFocusDev" />
+                                     update="growl_venta,dtNota,txtCodigoBarrasDev,myFocusDev" />
                     <p:focus id="myFocusDev" for="txtCodigoBarrasDev" />
                     <p:tooltip for="txtCodigoBarrasDev" value="Escanié la etiqueta del producto a devolver" />
                     <p:inputText id="txtCodigoBarrasDev" value="#{ventaBean.codigoBarrasDevolucion}" placeholder="#{label.codigo_barras} de la etiqueta a devolver" 
@@ -115,12 +115,14 @@
                 </p:column>
                 <p:column headerText="#{label.cantidad}" style="text-align: center;">
                     <p:graphicImage name="/images/prohibido.png" width="20" rendered="#{itemNota.oferta}" />
-                    <p:inputNumber id="idventaprod_#{itemNota.idVentaProducto.toString()}_" decimalPlaces="0" size="4" thousandSeparator="" decimalSeparator="" maxValue="#{itemNota.cantidad}" 
+                    <p:inputNumber id="idventaprod_#{itemNota.idVentaProducto.toString()}_" decimalPlaces="0" size="4" thousandSeparator="" decimalSeparator="" maxValue="#{ventaBean.disponibleDevolucion(itemNota)}" 
                                    minValue="0"
-                                   rendered="#{!itemNota.oferta}" >
+                                   rendered="#{!itemNota.oferta and ventaBean.disponibleDevolucion(itemNota) gt 0}" >
                         <f:attribute name="idVentaProducto" value="#{itemNota}" />
                         <p:ajax event="change" listener="#{ventaBean.agregar_a_devolucion}" update="growl_venta" />
                     </p:inputNumber>
+                    <h:outputText value="&#8212;" title="#{label.devolucion}" style="color: gray;"
+                                  rendered="#{!itemNota.oferta and ventaBean.disponibleDevolucion(itemNota) le 0}" />
                 </p:column>
                 <f:facet name="footer">
                     <div style="width:100%;text-align: right;">

@@ -3,11 +3,14 @@ package com.misistemavendemas.services;
 import com.misistemavendemas.entities.AjusteAlmacen;
 import com.misistemavendemas.entities.Almacen;
 import com.misistemavendemas.entities.AlmacenProducto;
+import com.misistemavendemas.entities.Devolucion;
+import com.misistemavendemas.entities.DevolucionDetalle;
 import com.misistemavendemas.entities.Entrada;
 import com.misistemavendemas.entities.EntradaProducto;
 import com.misistemavendemas.entities.InventarioAlmacenProducto;
 import com.misistemavendemas.entities.PedidoEnLinea;
 import com.misistemavendemas.entities.PedidoEnLineaDetalle;
+import com.misistemavendemas.entities.TipoEntrada;
 import com.misistemavendemas.entities.Transferencia;
 import com.misistemavendemas.entities.TransferenciaDetalle;
 import com.misistemavendemas.entities.Usuario;
@@ -15,7 +18,10 @@ import com.misistemavendemas.entities.Venta;
 import com.misistemavendemas.entities.VentaProducto;
 import com.misistemavendemas.util.MyUtil;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -209,6 +215,88 @@ public class InventarioService {
             acumular(m, ap.getIdAlmacenProducto(), nz(ep.getCantidad()));
         }
         aplicar(m, "ENTRADA", entrada.getIdEntrada(), usuario);
+    }
+
+    /**
+     * Regresa al inventario las piezas de una devolución. Corre en la transacción del llamador
+     * (si falla, se revierte junto con el cupón). Crea una Entrada (tipo "D") por cada almacén
+     * de origen y suma la existencia. Las piezas marcadas como defecto NO regresan al stock.
+     *
+     * @return número de piezas que regresaron al inventario
+     */
+    public BigDecimal ingresarPorDevolucion(Devolucion devolucion, Usuario usuario) {
+        List<DevolucionDetalle> detalles = em.createQuery("SELECT d FROM DevolucionDetalle d "
+                + "WHERE d.idDevolucion = :dev AND d.baja = false", DevolucionDetalle.class)
+                .setParameter("dev", devolucion).getResultList();
+
+        Map<Almacen, List<DevolucionDetalle>> porAlmacen = new LinkedHashMap<>();
+        for (DevolucionDetalle dd : detalles) {
+            if (Boolean.TRUE.equals(dd.getDefecto()) || dd.getCantidad() == null || dd.getCantidad() <= 0) {
+                continue;
+            }
+            Almacen alm = dd.getIdVentaProducto().getIdAlmacenProducto().getIdAlmacen();
+            porAlmacen.computeIfAbsent(alm, k -> new ArrayList<>()).add(dd);
+        }
+        if (porAlmacen.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        TipoEntrada tipo = em.createQuery("SELECT t FROM TipoEntrada t WHERE t.baja = false "
+                + "AND t.idEmpresa = :emp AND t.codigo = :codigo", TipoEntrada.class)
+                .setParameter("emp", devolucion.getIdEmpresa())
+                .setParameter("codigo", "D")
+                .setMaxResults(1).getResultList().stream().findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                "No existe el tipo de entrada con código 'D' (devolución) para la empresa"));
+
+        Date ahora = new Date();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(ahora);
+        int anio = cal.get(Calendar.YEAR);
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Map.Entry<Almacen, List<DevolucionDetalle>> e : porAlmacen.entrySet()) {
+            Integer max = em.createQuery("SELECT MAX(x.consecutivo) FROM Entrada x WHERE x.baja = false "
+                    + "AND x.idEmpresa = :emp AND x.idTipoEntrada = :tipo AND x.anio = :anio", Integer.class)
+                    .setParameter("emp", devolucion.getIdEmpresa())
+                    .setParameter("tipo", tipo)
+                    .setParameter("anio", anio).getSingleResult();
+
+            Entrada entrada = new Entrada();
+            entrada.setIdEmpresa(devolucion.getIdEmpresa());
+            entrada.setIdAlmacen(e.getKey());
+            entrada.setIdTipoEntrada(tipo);
+            entrada.setAnio(anio);
+            entrada.setConsecutivo(max == null ? 1 : max + 1);
+            entrada.setFechaRecepcion(ahora);
+            entrada.setFechaMovimiento(ahora);
+            entrada.setMontoSubtotal(0d);
+            entrada.setMontoTotal(0d);
+            entrada.setIncluyeIVA(false);
+            entrada.setIncluyeDescuento(false);
+            entrada.setACredito(false);
+            entrada.setIdUsuario(usuario);
+            entrada.setMigrado(true);
+            entrada.setBaja(false);
+            em.persist(entrada);
+
+            List<EntradaProducto> eps = new ArrayList<>();
+            for (DevolucionDetalle dd : e.getValue()) {
+                EntradaProducto ep = new EntradaProducto();
+                ep.setIdEntrada(entrada);
+                ep.setIdProductoColorTipoMaterial(dd.getIdVentaProducto().getIdProductoColorTipoMaterial());
+                ep.setIdTalla(dd.getIdVentaProducto().getIdTalla());
+                ep.setCantidad(BigDecimal.valueOf(dd.getCantidad()));
+                ep.setCostoProducto(0d);
+                ep.setBaja(false);
+                em.persist(ep);
+                eps.add(ep);
+                total = total.add(ep.getCantidad());
+            }
+            em.flush();
+            ingresarPorEntrada(entrada, eps, usuario);
+        }
+        return total;
     }
 
     private AlmacenProducto buscarOCrear(Entrada entrada, EntradaProducto ep, Date ahora) {

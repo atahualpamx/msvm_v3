@@ -34,7 +34,6 @@ import com.misistemavendemas.entities.VentaProducto;
 import com.misistemavendemas.task.TaskAdministrarCaja;
 import com.misistemavendemas.task.TaskBajaVentaProducto;
 import com.misistemavendemas.task.TaskCaja;
-import com.misistemavendemas.task.TaskEntradaDevolucion;
 import com.misistemavendemas.services.InventarioService;
 import com.misistemavendemas.services.CancelacionVentaService;
 import com.misistemavendemas.task.TaskVentaProducto;
@@ -67,6 +66,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.servlet.http.HttpSession;
@@ -3013,7 +3013,6 @@ public class VentaBean implements Serializable {
             this.devolucion.setIdVenta(this.venta);
             this.venta.setCambioComoCupon(true);
             this.devolucion.setAnio(cal.get(Calendar.YEAR));
-            this.devolucion.setConsecutivo(devolucion_ultimo_numero(cal.get(Calendar.YEAR)));
             this.devolucion.setAplicado(false);
             this.devolucion.setFechaDevolucion(MyUtil.convertirToDate(configuracionBean.getConfigurationDateTime()));
             this.devolucion.setMontoTotal(this.cambio);
@@ -3520,10 +3519,15 @@ public class VentaBean implements Serializable {
             this.devolucion.setIdTienda(this.tienda);
             this.devolucion.setIdVenta(this.venta);
             this.devolucion.setAnio(cal.get(Calendar.YEAR));
-            this.devolucion.setConsecutivo(devolucion_ultimo_numero(cal.get(Calendar.YEAR)));
             this.devolucion.setAplicado(false);
             this.devolucion.setFechaDevolucion(MyUtil.convertirToDate(configuracionBean.getConfigurationDateTime()));
             this.devolucion.setMontoTotal(0d);
+            this.lstSeleccionDevolucion = new ArrayList<>();
+            this.lstNota = new ArrayList<>();
+            this.devueltoPrevio = new HashMap<>();
+            this.codeBarBusqueda = "";
+            this.codigoBarrasDevolucion = "";
+            this.folio = 0;
             this.anio = cal.get(Calendar.YEAR);
             cargar_catalogo_devolucion();
             PrimeFaces.current().executeScript("PF('popdevolucion').show();");
@@ -3532,22 +3536,96 @@ public class VentaBean implements Serializable {
         }
     }
 
-    private int devolucion_ultimo_numero(int year) {
-        int consecutivo = 1;
+    private static final Object LOCK_DEVOLUCION = new Object();
+    private Map<Integer, Long> devueltoPrevio = new HashMap<>();
+
+    /** Siguiente folio de devolución del año. Llamar dentro de la transacción y bajo LOCK_DEVOLUCION. */
+    private int siguienteConsecutivoDevolucion(int year) {
+        Object max = this.em.createQuery("SELECT MAX(d.consecutivo) FROM Devolucion d WHERE d.anio = :anio")
+                .setParameter("anio", year).getSingleResult();
+        return max == null ? 1 : ((Number) max).intValue() + 1;
+    }
+
+    /** Piezas ya devueltas (cupones generados) por renglón de la venta. */
+    private void cargarDevueltoPrevio(Venta v) {
+        this.devueltoPrevio = new HashMap<>();
         try {
-            this.query = this.em.createQuery("SELECT d FROM Devolucion d WHERE d.anio = :anio "
-                    + "ORDER BY d.consecutivo DESC", Devolucion.class);
-            this.query.setParameter("anio", year);
-            if (!this.query.getResultList().isEmpty()) {
-                Devolucion d = new Devolucion();
-                d = (Devolucion) this.query.setMaxResults(1).getSingleResult();
-                consecutivo = d.getConsecutivo() + 1;
+            List<Object[]> rows = this.em.createQuery("SELECT d.idVentaProducto.idVentaProducto, SUM(d.cantidad) "
+                    + "FROM DevolucionDetalle d WHERE d.baja = false AND d.idDevolucion.idVenta = :venta "
+                    + "AND d.idDevolucion.fechaLimiteCobro IS NOT NULL "
+                    + "GROUP BY d.idVentaProducto.idVentaProducto", Object[].class)
+                    .setParameter("venta", v).getResultList();
+            for (Object[] r : rows) {
+                this.devueltoPrevio.put(((Number) r[0]).intValue(), ((Number) r[1]).longValue());
             }
         } catch (Exception ee) {
-            LOG.log(Level.SEVERE, ee.getMessage());
+            LOG.log(Level.SEVERE, "Error al consultar devoluciones previas: " + ee.getMessage(), ee);
         }
-        return consecutivo;
     }
+
+    /** Piezas que todavía se pueden devolver de un renglón de la venta (vendidas - ya devueltas). */
+    public int disponibleDevolucion(VentaProducto vp) {
+        if (vp == null || vp.getCantidad() == null || vp.getIdVentaProducto() == null) {
+            return 0;
+        }
+        long devuelto = this.devueltoPrevio.getOrDefault(vp.getIdVentaProducto(), 0L);
+        return (int) Math.max(0L, vp.getCantidad().longValue() - devuelto);
+    }
+
+    /** Precio neto (ya con descuento de la nota) tal como se mostró en la tabla de la nota. */
+    private double costoNetoDevolucion(VentaProducto vp) {
+        if (this.lstNota != null) {
+            for (VentaProducto n : this.lstNota) {
+                if (n != null && n.getIdVentaProducto() != null && n.getIdVentaProducto().equals(vp.getIdVentaProducto())) {
+                    return n.getCostoProducto() != null ? n.getCostoProducto() : 0.0;
+                }
+            }
+        }
+        return vp.getCostoProducto() != null ? vp.getCostoProducto() : 0.0;
+    }
+
+    private void recalcularTotalDevolucion() {
+        double total = 0.0;
+        if (this.lstSeleccionDevolucion != null) {
+            for (DevolucionDetalle d : this.lstSeleccionDevolucion) {
+                if (d != null && d.getCantidad() != null) {
+                    total += d.getCantidad() * (d.getCostoProducto() != null ? d.getCostoProducto() : 0.0);
+                }
+            }
+        }
+        if (this.devolucion != null) {
+            this.devolucion.setMontoTotal(Math.round(total * 100.0) / 100.0);
+        }
+    }
+
+    /** Persiste/actualiza los renglones en la transacción activa y da de baja los que ya no están. */
+    private List<DevolucionDetalle> sincronizarDetalles(Devolucion dev) {
+        List<DevolucionDetalle> guardados = new ArrayList<>();
+        for (DevolucionDetalle d : this.lstSeleccionDevolucion) {
+            d.setIdDevolucion(dev);
+            if (d.getIdDevolucionDetalle() == null) {
+                this.em.persist(d);
+                guardados.add(d);
+            } else {
+                guardados.add(this.em.merge(d));
+            }
+        }
+        this.em.flush();
+        java.util.Set<Integer> ids = new java.util.HashSet<>();
+        for (DevolucionDetalle d : guardados) {
+            ids.add(d.getIdDevolucionDetalle());
+        }
+        List<DevolucionDetalle> enBd = this.em.createQuery("SELECT d FROM DevolucionDetalle d "
+                + "WHERE d.idDevolucion = :dev AND d.baja = false", DevolucionDetalle.class)
+                .setParameter("dev", dev).getResultList();
+        for (DevolucionDetalle d : enBd) {
+            if (!ids.contains(d.getIdDevolucionDetalle())) {
+                d.setBaja(true);
+            }
+        }
+        return guardados;
+    }
+
 
     public void buscar_ticket() {
         try {
@@ -3580,6 +3658,7 @@ public class VentaBean implements Serializable {
                 this.lstNota = new ArrayList<>();
                 Venta vVenta = lstTmp.get(0).getIdVenta();
                 this.devolucion.setIdVenta(vVenta);
+                cargarDevueltoPrevio(vVenta);
 
                 if (Boolean.TRUE.equals(vVenta.getAplicaDescuento())) {
 
@@ -3691,196 +3770,167 @@ public class VentaBean implements Serializable {
             if (this.lstSeleccionDevolucion == null) {
                 this.lstSeleccionDevolucion = new ArrayList<>();
             }
-            int cantidad = 0;
-            this.query = this.em.createQuery("SELECT v FROM VentaProducto v "
-                    + "WHERE v.idAlmacenProducto.codigoBarras = :codigo AND v.idVenta = :venta", VentaProducto.class);
-            this.query.setParameter("codigo", this.codigoBarrasDevolucion);
-            this.query.setParameter("venta", this.devolucion.getIdVenta());
-            if (!this.query.getResultList().isEmpty()) {
-                /**
-                 * Se busca si ya existe el producto en la devolución y se suma
-                 * *
-                 */
-                VentaProducto vp = (VentaProducto) this.query.getSingleResult();
-
-                Query q = this.em.createQuery("SELECT d FROM DevolucionDetalle d "
-                        + "WHERE d.idVentaProducto = :ventaProducto AND d.baja = false", DevolucionDetalle.class);
-                q.setParameter("ventaProducto", vp);
-                if (!q.getResultList().isEmpty()) {
-                    DevolucionDetalle d = new DevolucionDetalle();
-                    d = (DevolucionDetalle) q.getSingleResult();
-                    cantidad = d.getCantidad() + 1;
-                }
-                DevolucionDetalle dd = new DevolucionDetalle();
-                dd.setBaja(false);
-                dd.setCantidad(cantidad);
-                dd.setIdDevolucion(this.devolucion);
-                dd.setIdVentaProducto(vp);
-                if (vp.getOferta()) {
-                    dd.setCostoProducto(vp.getCostoProducto());
-                } else if (!vp.getOferta() && vp.getIdVenta().getAplicaDescuento()) {
-                    if (vp.getIdVenta().getIdTipoDescuento() != null) {
-                        if (vp.getIdVenta().getIdTipoDescuento().getSimbolo().equals("$")) {
-                            double tot_prods
-                                    = (double) this.em.createNativeQuery("SELECT SUM(vp.cantidad) FROM VentaProducto vp "
-                                            + "WHERE vp.idVenta = ? AND vp.baja = 0")
-                                            .setParameter("1", vp.getIdVenta().getIdVenta()).getSingleResult();
-                            double monto_dcto = Math.round(vp.getIdVenta().getMontoDescuento() / tot_prods);
-                            double costo_prod = Math.round(vp.getCostoProducto() - monto_dcto);
-                            dd.setCostoProducto(costo_prod);
-                        } else {
-                            double descuento = vp.getIdVenta().getMontoDescuento();
-                            double precioprod = vp.getCostoProducto();
-                            double calc_desc = (precioprod - (precioprod * (descuento / 100)));
-                            dd.setCostoProducto(calc_desc);
-                        }
-                    }
-                } else {
-                    dd.setCostoProducto(vp.getCostoProducto());
-                }
-                dd.setDefecto(false);
-                dd.setObservaciones("");
-                double sumaTotal = vp.getCostoProducto() + this.devolucion.getMontoTotal();
-                this.devolucion.setMontoTotal(sumaTotal);
-                this.lstSeleccionDevolucion.add(dd);
-
-                PrimeFaces.current().executeScript("PrimeFaces.info('Se agregó el código: " + this.codigoBarrasDevolucion + "')");
-                this.codigoBarrasDevolucion = "";
+            String codigo = this.codigoBarrasDevolucion == null ? "" : this.codigoBarrasDevolucion.trim();
+            if (codigo.isEmpty() || this.devolucion == null || this.devolucion.getIdVenta() == null) {
+                return;
             }
+            List<VentaProducto> candidatos = this.em.createQuery("SELECT v FROM VentaProducto v "
+                    + "WHERE v.idAlmacenProducto.codigoBarras = :codigo AND v.idVenta = :venta AND v.baja = false",
+                    VentaProducto.class)
+                    .setParameter("codigo", codigo)
+                    .setParameter("venta", this.devolucion.getIdVenta()).getResultList();
+            if (candidatos.isEmpty()) {
+                FacesUtil.addWarningMessage(null, this.bundleLabel.getString("devolucion"), this.bundleMessage.getString("sin_registros"));
+                this.codigoBarrasDevolucion = "";
+                return;
+            }
+            // Se toma el primer renglón de la nota (no oferta) al que aún le queden piezas por devolver.
+            for (VentaProducto vp : candidatos) {
+                if (Boolean.TRUE.equals(vp.getOferta())) {
+                    continue;
+                }
+                DevolucionDetalle existente = null;
+                for (DevolucionDetalle d : this.lstSeleccionDevolucion) {
+                    if (d.getIdVentaProducto() != null && d.getIdVentaProducto().equals(vp)) {
+                        existente = d;
+                        break;
+                    }
+                }
+                int enLista = existente == null || existente.getCantidad() == null ? 0 : existente.getCantidad();
+                if (enLista + 1 > disponibleDevolucion(vp)) {
+                    continue;
+                }
+                if (existente != null) {
+                    existente.setCantidad(enLista + 1);
+                } else {
+                    DevolucionDetalle dd = new DevolucionDetalle();
+                    dd.setBaja(false);
+                    dd.setCantidad(1);
+                    dd.setIdDevolucion(this.devolucion);
+                    dd.setIdVentaProducto(vp);
+                    dd.setCostoProducto(costoNetoDevolucion(vp));
+                    dd.setDefecto(false);
+                    dd.setObservaciones("");
+                    this.lstSeleccionDevolucion.add(dd);
+                }
+                recalcularTotalDevolucion();
+                PrimeFaces.current().executeScript("PrimeFaces.info('Se agreg\u00f3 el c\u00f3digo: " + codigo.replace("'", "") + "')");
+                this.codigoBarrasDevolucion = "";
+                return;
+            }
+            FacesUtil.addWarningMessage(null, this.bundleLabel.getString("devolucion"), this.bundleMessage.getString("devolucion_cantidad_excedida"));
+            this.codigoBarrasDevolucion = "";
         } catch (Exception ee) {
-            LOG.log(Level.SEVERE, ee.getMessage());
+            LOG.log(Level.SEVERE, "Error al buscar producto para devoluci\u00f3n: " + ee.getMessage(), ee);
         }
     }
+
 
     public void agregar_a_devolucion(AjaxBehaviorEvent event) {
         try {
             if (event == null || event.getComponent() == null) {
                 return;
             }
-
             if (this.lstSeleccionDevolucion == null) {
                 this.lstSeleccionDevolucion = new ArrayList<>();
             }
 
             InputNumber in = (InputNumber) event.getComponent();
             VentaProducto vp = (VentaProducto) in.getAttributes().get("idVentaProducto");
-
             if (vp == null) {
                 return;
             }
 
-            // Conversión segura de la cantidad a BigDecimal
             Object value = in.getValue();
-            BigDecimal cantidad = BigDecimal.ZERO;
-
-            if (value instanceof BigDecimal) {
-                cantidad = (BigDecimal) value;
-            } else if (value instanceof Number) {
-                cantidad = BigDecimal.valueOf(((Number) value).doubleValue());
+            int solicitada = 0;
+            if (value instanceof Number) {
+                solicitada = ((Number) value).intValue();
             } else if (value != null) {
                 try {
-                    cantidad = new BigDecimal(value.toString());
+                    solicitada = new BigDecimal(value.toString()).intValue();
                 } catch (NumberFormatException e) {
-                    cantidad = BigDecimal.ZERO;
+                    solicitada = 0;
                 }
             }
 
-            boolean esCantidadValida = cantidad != null && cantidad.compareTo(BigDecimal.ZERO) > 0;
+            // Tope: vendidas menos ya devueltas (la validación del navegador no basta).
+            int disponible = disponibleDevolucion(vp);
+            if (Boolean.TRUE.equals(vp.getOferta())) {
+                disponible = 0;
+            }
+            if (solicitada > disponible) {
+                solicitada = disponible;
+                FacesUtil.addWarningMessage(null, this.bundleLabel.getString("devolucion"), this.bundleMessage.getString("devolucion_cantidad_excedida"));
+            }
 
-            // Búsqueda de un detalle de devolución existente para este VentaProducto
-            Optional<DevolucionDetalle> existenteOpt = this.lstSeleccionDevolucion.stream()
-                    .filter(d -> d != null
-                    && d.getIdVentaProducto() != null
-                    && d.getIdVentaProducto().equals(vp))
-                    .findFirst();
-
-            if (esCantidadValida) {
-                double costoCalculado = vp.getCostoProducto() != null ? vp.getCostoProducto() : 0.0;
-                Venta venta = vp.getIdVenta();
-
-                boolean esOferta = Boolean.TRUE.equals(vp.getOferta());
-                boolean aplicaDescuento = venta != null && Boolean.TRUE.equals(venta.getAplicaDescuento());
-
-                if (!esOferta && aplicaDescuento && venta.getIdTipoDescuento() != null) {
-                    String simbolo = venta.getIdTipoDescuento().getSimbolo();
-                    double montoDescuento = venta.getMontoDescuento() != null ? venta.getMontoDescuento() : 0.0;
-
-                    if ("$".equals(simbolo)) {
-                        // Consulta segura del total de productos en la venta
-                        Object resSum = this.em.createNativeQuery(
-                                "SELECT SUM(vp.cantidad) FROM VentaProducto vp WHERE vp.idVenta = ? AND vp.baja = 0")
-                                .setParameter(1, venta.getIdVenta())
-                                .getSingleResult();
-
-                        double totProds = 0.0;
-                        if (resSum instanceof Number) {
-                            totProds = ((Number) resSum).doubleValue();
-                        }
-
-                        if (totProds > 0.0) {
-                            double montoDctoUnitario = montoDescuento / totProds;
-                            costoCalculado = Math.max(0.0, costoCalculado - montoDctoUnitario);
-                        }
-                    } else if ("%".equals(simbolo)) {
-                        double calcDesc = costoCalculado - (costoCalculado * (montoDescuento / 100.0));
-                        costoCalculado = Math.max(0.0, calcDesc);
-                    }
+            DevolucionDetalle existente = null;
+            for (DevolucionDetalle d : this.lstSeleccionDevolucion) {
+                if (d != null && d.getIdVentaProducto() != null && d.getIdVentaProducto().equals(vp)) {
+                    existente = d;
+                    break;
                 }
+            }
 
-                if (existenteOpt.isPresent()) {
-                    // Actualizar detalle existente
-                    DevolucionDetalle dd = existenteOpt.get();
-                    dd.setCantidad(cantidad.intValue()); // Asigna la instancia BigDecimal o entero según la entidad
-                    dd.setCostoProducto(costoCalculado);
+            if (solicitada > 0) {
+                double costo = costoNetoDevolucion(vp);   // ya incluye el descuento de la nota
+                if (existente != null) {
+                    existente.setCantidad(solicitada);
+                    existente.setCostoProducto(costo);
                 } else {
-                    // Crear nuevo detalle de devolución
                     DevolucionDetalle dd = new DevolucionDetalle();
                     dd.setBaja(false);
-                    dd.setCantidad(cantidad.intValue());
+                    dd.setCantidad(solicitada);
                     dd.setIdDevolucion(this.devolucion);
                     dd.setIdVentaProducto(vp);
-                    dd.setCostoProducto(costoCalculado);
+                    dd.setCostoProducto(costo);
                     dd.setDefecto(false);
                     dd.setObservaciones("");
                     this.lstSeleccionDevolucion.add(dd);
                 }
-            } else {
-                // Remueve el producto de la devolución si la cantidad es 0 o menor
-                existenteOpt.ifPresent(dd -> this.lstSeleccionDevolucion.remove(dd));
+            } else if (existente != null) {
+                this.lstSeleccionDevolucion.remove(existente);
             }
-
-            double totalDevolucion = this.lstSeleccionDevolucion.stream()
-                    .filter(d -> d != null && d.getCantidad() != null)
-                    .mapToDouble(d -> d.getCantidad().doubleValue() * (d.getCostoProducto() != null ? d.getCostoProducto() : 0.0))
-                    .sum();
-
-            if (this.devolucion != null) {
-                this.devolucion.setMontoTotal(totalDevolucion);
-            }
-
+            recalcularTotalDevolucion();
         } catch (Exception ee) {
-            LOG.log(Level.SEVERE, "Error al agregar producto a devolución: " + ee.getMessage(), ee);
+            LOG.log(Level.SEVERE, "Error al agregar producto a devoluci\u00f3n: " + ee.getMessage(), ee);
         }
     }
 
-    public void guardar_devolucion_detalle() {
-        try {
-            PrimeFaces current = PrimeFaces.current();
-            uTx.begin();
-            this.em.persist(this.devolucion);
 
-            for (DevolucionDetalle d : this.lstSeleccionDevolucion) {
-                this.em.persist(d);
+    public void guardar_devolucion_detalle() {
+        PrimeFaces current = PrimeFaces.current();
+        try {
+            if (this.devolucion == null || this.lstSeleccionDevolucion == null || this.lstSeleccionDevolucion.isEmpty()) {
+                FacesUtil.addWarningMessage(null, this.bundleLabel.getString("devolucion"), this.bundleMessage.getString("devolucion_sin_piezas"));
+                return;
             }
-            this.em.flush();
-            uTx.commit();
+            recalcularTotalDevolucion();
+            synchronized (LOCK_DEVOLUCION) {
+                uTx.begin();
+                Devolucion dev;
+                if (this.devolucion.getIdDevolucion() == null) {
+                    // El folio se asigna aqu\u00ed, dentro del candado y de la transacci\u00f3n.
+                    this.devolucion.setConsecutivo(siguienteConsecutivoDevolucion(this.devolucion.getAnio()));
+                    this.em.persist(this.devolucion);
+                    dev = this.devolucion;
+                } else {
+                    dev = this.em.merge(this.devolucion);
+                }
+                List<DevolucionDetalle> guardados = sincronizarDetalles(dev);
+                uTx.commit();
+                this.devolucion = dev;
+                this.lstSeleccionDevolucion = guardados;
+            }
             this.codeBarBusqueda = "";
             current.executeScript("PF('popdevolucion').hide();");
             current.executeScript("PF('popdevoluciondetalle').show();");
         } catch (Exception ee) {
-            LOG.log(Level.SEVERE, ee.getMessage());
+            TxUtil.rollback(uTx);
+            LOG.log(Level.SEVERE, "Error al guardar la devoluci\u00f3n: " + ee.getMessage(), ee);
+            FacesUtil.addErrorMessage(null, this.bundleLabel.getString("devolucion"), this.bundleMessage.getString("devolucion_error_inventario"));
         }
     }
+
 
     public void onDetalleDevolucionCellEdit(CellEditEvent event) {
         Object oldValue = event.getOldValue();
@@ -3910,74 +3960,101 @@ public class VentaBean implements Serializable {
 
     public void generar_cupon_devolucion() {
         try {
-            if (detalle_devolucion_completo()) {
-                Calendar cal = Calendar.getInstance();
-                cal.add(Calendar.DATE, this.configuracionBean.getConfiguracion().getMaxDiasCambios());
-                this.devolucion.setFechaLimiteCobro(cal.getTime());
-                uTx.begin();
-                this.em.merge(this.devolucion);
-                this.em.flush();
-                uTx.commit();
-                this.bitacoraService.registrarAlta("DEVOLUCION_CUPON", "Devolucion", this.devolucion.getIdDevolucion(), com.misistemavendemas.auditoria.AuditoriaUtil.foto(this.devolucion));
-
-                String host = MyUtil.getVariableAmbiente("main_host");
-                String port = MyUtil.getVariableAmbiente("jasper_port");
-                String url = MyUtil.getVariableAmbiente("path_reporte");
-                String nombre_reporte = "&reportUnit=/reportes/cupon_devolucion&ID_DEVOLUCION=" + this.devolucion.getIdDevolucion();
-
-                String fileName = "myticket".concat(String.valueOf(this.devolucion)).concat(".pdf");
-                String path = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/");
-                path = path.concat("/tmp/");
-                path = path.concat(fileName);
-                url = host + ":" + port + "/" + url + nombre_reporte;
-                InputStream in = new URL(url).openStream();
-                Files.copy(in, Paths.get(path), StandardCopyOption.REPLACE_EXISTING);
-                this.tmpFile = "/tmp/" + fileName;
-                this.tmpFileToPrint = url;
-                LOG.log(Level.INFO, this.tmpFile);
-
-                PrimeFaces current = PrimeFaces.current();
-                current.executeScript("PF('popdevoluciondetalle').hide();");
-                current.executeScript("PF('poppreview').show();");
-                this.folio = 0;
-                this.codigoBarras = "";
-                this.codeBarBusqueda = "";
-                this.anio = 0;
-
-                /**
-                 * Se genera una entrada de tipo Devolución*
-                 */
-                new TaskEntradaDevolucion(em, uTx, usuario, devolucion, this.inventarioService);
-
-                if (configuracionBean.getConfiguracion().getMostrarPdfTicket()) {
-                    current.executeScript("PF('poppreview').show();");
-                } else {
-                    AmxPrintConf impr = new AmxPrintConf();
-                    impr.setComputerId(this.tiendaDispositivo.getComputadoraId());
-                    impr.setPrinterId(this.tiendaDispositivo.getImpresoraTicketId());
-                    impr.setFileToPrint(this.tmpFileToPrint);
-                    List<AmxPrintConf> lst = new ArrayList<>();
-                    lst.add(impr);
-                    this.impresionBean.setImpresion(lst);
-                    this.impresionBean.enviar_impresion();
-                }
-            } else {
+            if (!detalle_devolucion_completo()) {
                 FacesUtil.addWarningMessage(null, bundleLabel.getString("devolucion"), bundleMessage.getString("sin_motivo"));
+                return;
+            }
+            if (this.devolucion == null || this.devolucion.getIdDevolucion() == null
+                    || this.lstSeleccionDevolucion == null || this.lstSeleccionDevolucion.isEmpty()) {
+                FacesUtil.addWarningMessage(null, bundleLabel.getString("devolucion"), bundleMessage.getString("devolucion_sin_piezas"));
+                return;
+            }
+
+            Calendar cal = Calendar.getInstance();
+            cal.add(Calendar.DATE, this.configuracionBean.getConfiguracion().getMaxDiasCambios());
+            boolean recienGenerado = false;
+            try {
+                uTx.begin();
+                // Candado sobre la devoluci\u00f3n: evita que un doble clic regrese dos veces el stock.
+                Devolucion dev = this.em.find(Devolucion.class, this.devolucion.getIdDevolucion(), LockModeType.PESSIMISTIC_WRITE);
+                if (dev.getFechaLimiteCobro() == null) {
+                    List<DevolucionDetalle> guardados = sincronizarDetalles(dev);
+                    recalcularTotalDevolucion();
+                    dev.setMontoTotal(this.devolucion.getMontoTotal());
+                    dev.setFechaLimiteCobro(cal.getTime());
+                    this.em.flush();
+                    // Mismo commit: cup\u00f3n + entrada de inventario (lo marcado como defecto no regresa al stock).
+                    this.inventarioService.ingresarPorDevolucion(dev, this.usuario);
+                    recienGenerado = true;
+                    uTx.commit();
+                    this.lstSeleccionDevolucion = guardados;
+                } else {
+                    uTx.commit();   // ya generado antes: solo se reimprime
+                }
+                this.devolucion = dev;
+            } catch (Exception ex) {
+                TxUtil.rollback(uTx);
+                LOG.log(Level.SEVERE, "No se pudo generar el cup\u00f3n/inventario de la devoluci\u00f3n: " + ex.getMessage(), ex);
+                FacesUtil.addErrorMessage(null, bundleLabel.getString("devolucion"), bundleMessage.getString("devolucion_error_inventario"));
+                return;
+            }
+            if (recienGenerado) {
+                this.bitacoraService.registrarAlta("DEVOLUCION_CUPON", "Devolucion", this.devolucion.getIdDevolucion(), com.misistemavendemas.auditoria.AuditoriaUtil.foto(this.devolucion));
+            }
+
+            String host = MyUtil.getVariableAmbiente("main_host");
+            String port = MyUtil.getVariableAmbiente("jasper_port");
+            String url = MyUtil.getVariableAmbiente("path_reporte");
+            String nombre_reporte = "&reportUnit=/reportes/cupon_devolucion&ID_DEVOLUCION=" + this.devolucion.getIdDevolucion();
+
+            String fileName = "cupon_devolucion_" + this.devolucion.getIdDevolucion() + ".pdf";
+            String dir = FacesContext.getCurrentInstance().getExternalContext().getRealPath("/") + "/tmp/";
+            Files.createDirectories(Paths.get(dir));
+            url = host + ":" + port + "/" + url + nombre_reporte;
+            try (InputStream in = new URL(url).openStream()) {
+                Files.copy(in, Paths.get(dir + fileName), StandardCopyOption.REPLACE_EXISTING);
+            }
+            this.tmpFile = "/tmp/" + fileName;
+            this.tmpFileToPrint = url;
+            LOG.log(Level.INFO, this.tmpFile);
+
+            PrimeFaces current = PrimeFaces.current();
+            current.executeScript("PF('popdevoluciondetalle').hide();");
+            this.folio = 0;
+            this.codigoBarras = "";
+            this.codeBarBusqueda = "";
+            this.anio = 0;
+
+            if (configuracionBean.getConfiguracion().getMostrarPdfTicket()) {
+                current.executeScript("PF('poppreview').show();");
+            } else {
+                AmxPrintConf impr = new AmxPrintConf();
+                impr.setComputerId(this.tiendaDispositivo.getComputadoraId());
+                impr.setPrinterId(this.tiendaDispositivo.getImpresoraTicketId());
+                impr.setFileToPrint(this.tmpFileToPrint);
+                List<AmxPrintConf> lst = new ArrayList<>();
+                lst.add(impr);
+                this.impresionBean.setImpresion(lst);
+                this.impresionBean.enviar_impresion();
             }
         } catch (Exception ee) {
             LOG.log(Level.SEVERE, ee.getMessage(), ee);
         }
     }
 
+
     public void generar_cupon_devolucion_sin_detalle() {
         try {
             Calendar cal = Calendar.getInstance();
             cal.add(Calendar.DATE, this.configuracionBean.getConfiguracion().getMaxDiasCambios());
             this.devolucion.setFechaLimiteCobro(cal.getTime());
-            uTx.begin();
-            this.em.persist(this.devolucion);
-            this.em.flush();
-            uTx.commit();
+            synchronized (LOCK_DEVOLUCION) {
+                uTx.begin();
+                this.devolucion.setConsecutivo(siguienteConsecutivoDevolucion(this.devolucion.getAnio()));
+                this.em.persist(this.devolucion);
+                this.em.flush();
+                uTx.commit();
+            }
             this.bitacoraService.registrarAlta("DEVOLUCION_CUPON", "Devolucion", this.devolucion.getIdDevolucion(), com.misistemavendemas.auditoria.AuditoriaUtil.foto(this.devolucion));
 
             String host = MyUtil.getVariableAmbiente("main_host");
@@ -4008,6 +4085,7 @@ public class VentaBean implements Serializable {
                 this.impresionBean.enviar_impresion();
             }
         } catch (Exception ee) {
+            TxUtil.rollback(uTx);
             LOG.log(Level.SEVERE, ee.getMessage(), ee);
         }
     }
