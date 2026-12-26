@@ -9,30 +9,29 @@
     </ui:define>
     <ui:define name="content">
         <f:view>
-            <h:form id="frmTraslado" style="background: #fff;">
+            <h:outputStylesheet name="css/traslado.css" />
+            <h:form id="frmTraslado" styleClass="trs-page" style="background: #fff;">
                 <p:growl id="growl_traslado" showDetail="false" sticky="false" />
-                <p:panelGrid columns="2" styleClass="modulos">
-                    <h:panelGroup>
-                        <h2><h:outputLabel value="#{label.traslado_almacenes}" /></h2>
-                    </h:panelGroup>
-                    <h:panelGroup>
-                        <p:button outcome="TRANSFERENCIA" icon="pi pi-arrow-left" value="#{label.transferencia}" />
-                    </h:panelGroup>
-                </p:panelGrid>
+                <div class="trs-header">
+                    <h2><h:outputText value="#{label.traslado_almacenes}" /></h2>
+                    <p:button outcome="TRANSFERENCIA" icon="pi pi-arrow-left" value="#{label.transferencia}" />
+                </div>
 
                 <p:tabView id="tvTraslado">
                     <!-- NUEVO TRASLADO -->
                     <p:tab title="#{label.nuevo_traslado}">
                         <h:panelGroup rendered="#{!trasladoAlmacenBean.autorizado}">
-                            <h:outputText value="#{msj.traslado_sin_permiso}" style="color: #b91c1c; font-weight: bold;" />
+                            <h:outputText value="#{msj.traslado_sin_permiso}" styleClass="trs-warning err" />
                         </h:panelGroup>
                         <h:panelGroup rendered="#{trasladoAlmacenBean.sinAlmacenesSuficientes}">
-                            <h:outputText value="#{msj.traslado_un_almacen}" style="color: #b45309; font-weight: bold;" />
+                            <h:outputText value="#{msj.traslado_un_almacen}" styleClass="trs-warning warn" />
                         </h:panelGroup>
 
                         <h:panelGroup id="pnlTraslado" layout="block" rendered="#{trasladoAlmacenBean.autorizado and !trasladoAlmacenBean.sinAlmacenesSuficientes}">
-                            <div class="grid">
-                                <div class="field col-12 md:col-4">
+                            <div class="trs-card">
+                            <h3><i class="pi pi-arrows-h"></i><h:outputText value="#{label.traslado_almacenes}" /></h3>
+                            <div class="trs-grid trs-two">
+                                <div class="trs-field">
                                     <p:outputLabel for="cboOrigen" value="#{label.almacen_origen}" />
                                     <p:selectOneMenu id="cboOrigen" value="#{trasladoAlmacenBean.almacenOrigen}" converter="almacenConverter"
                                                      filter="true" filterMatchMode="contains">
@@ -43,7 +42,7 @@
                                                 update="cboDestino dtResultado dtCarrito pnlTotal" />
                                     </p:selectOneMenu>
                                 </div>
-                                <div class="field col-12 md:col-4">
+                                <div class="trs-field">
                                     <p:outputLabel for="cboDestino" value="#{label.almacen_destino}" />
                                     <p:selectOneMenu id="cboDestino" value="#{trasladoAlmacenBean.almacenDestino}" converter="almacenConverter"
                                                      filter="true" filterMatchMode="contains">
@@ -53,11 +52,12 @@
                                     </p:selectOneMenu>
                                 </div>
                             </div>
+                            </div>
 
-                            <p:divider />
-
-                            <div class="grid">
-                                <div class="field col-12 md:col-3">
+                            <div class="trs-card">
+                            <h3><i class="pi pi-search"></i><h:outputText value="#{label.buscar}" /></h3>
+                            <div class="trs-grid">
+                                <div class="trs-field">
                                     <p:outputLabel for="cboMarca" value="#{label.marca}" />
                                     <p:selectOneMenu id="cboMarca" value="#{trasladoAlmacenBean.marca}" converter="marcaConverter"
                                                      filter="true" filterMatchMode="contains">
@@ -66,7 +66,7 @@
                                                        itemLabel="#{mar.nombre.toUpperCase()}" itemValue="#{mar}" />
                                     </p:selectOneMenu>
                                 </div>
-                                <div class="field col-12 md:col-3">
+                                <div class="trs-field">
                                     <p:outputLabel for="cboLinea" value="#{label.linea}" />
                                     <p:selectOneMenu id="cboLinea" value="#{trasladoAlmacenBean.linea}" converter="lineaConverter"
                                                      filter="true" filterMatchMode="contains">
@@ -75,12 +75,12 @@
                                                        itemLabel="#{lin.descripcion.toUpperCase()}" itemValue="#{lin}" />
                                     </p:selectOneMenu>
                                 </div>
-                                <div class="field col-12 md:col-3">
+                                <div class="trs-field">
                                     <p:outputLabel for="txtModelo" value="#{label.clave}" />
                                     <p:inputText id="txtModelo" value="#{trasladoAlmacenBean.modelo}"
                                                  onkeydown="if (event.keyCode === 13) { return false; }" />
                                 </div>
-                                <div class="field col-12 md:col-3" style="align-self: end;">
+                                <div class="trs-field trs-actions">
                                     <p:commandButton id="btnBuscar" icon="pi pi-search" value="#{label.buscar}"
                                                      process="@this cboOrigen cboMarca cboLinea txtModelo"
                                                      update="dtResultado :frmTraslado:growl_traslado"
@@ -119,11 +119,11 @@
                                                      actionListener="#{trasladoAlmacenBean.agregar(r)}" />
                                 </p:column>
                             </p:dataTable>
-
-                            <p:divider />
+                            </div>
 
                             <!-- PRODUCTOS A TRASLADAR -->
-                            <h3><h:outputText value="#{label.productos_traslado}" /></h3>
+                            <div class="trs-card">
+                            <h3><i class="pi pi-box"></i><h:outputText value="#{label.productos_traslado}" /></h3>
                             <p:dataTable id="dtCarrito" var="c" value="#{trasladoAlmacenBean.lstCarrito}" reflow="true"
                                          emptyMessage="#{msj.sin_registros}" styleClass="centrar-filas">
                                 <p:column headerText="#{label.marca}" style="text-align: center;">
@@ -151,20 +151,20 @@
                                 </p:column>
                             </p:dataTable>
 
-                            <h:panelGroup id="pnlTotal" layout="block" style="text-align: right; margin: 8px 0;">
-                                <h:outputText value="#{label.total_piezas}: " style="font-weight: bold;" />
-                                <h:outputText value="#{trasladoAlmacenBean.totalPiezas}" style="font-weight: bold;">
+                            <h:panelGroup id="pnlTotal" layout="block" styleClass="trs-total">
+                                <h:outputText value="#{label.total_piezas}" />
+                                <h:outputText value="#{trasladoAlmacenBean.totalPiezas}" styleClass="trs-badge">
                                     <f:convertNumber minFractionDigits="0" maxFractionDigits="4" />
                                 </h:outputText>
                             </h:panelGroup>
 
-                            <div class="grid">
-                                <div class="field col-12 md:col-8">
+                            <div class="trs-footer">
+                                <div class="trs-field">
                                     <p:outputLabel for="txtObs" value="#{label.observaciones}" />
                                     <p:inputTextarea id="txtObs" value="#{trasladoAlmacenBean.observaciones}" rows="2" maxlength="120"
                                                      style="width: 100%;" />
                                 </div>
-                                <div class="field col-12 md:col-4" style="align-self: end; text-align: right;">
+                                <div class="trs-field trs-actions">
                                     <p:commandButton id="btnGuardar" icon="pi pi-check" value="#{label.guardar_traslado}"
                                                      styleClass="ui-button-success"
                                                      process="@this cboOrigen cboDestino txtObs"
@@ -173,6 +173,7 @@
                                         <p:confirm header="#{label.traslado_almacenes}" message="#{msj.traslado_confirmar}" icon="pi pi-exclamation-triangle" />
                                     </p:commandButton>
                                 </div>
+                            </div>
                             </div>
                             <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
                                 <p:commandButton value="#{label.si}" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="pi pi-check" />
@@ -184,7 +185,7 @@
 
                     <!-- HISTORIAL -->
                     <p:tab title="#{label.historial_traslados}">
-                        <div style="width: 100%; text-align: right;">
+                        <div class="trs-toolbar">
                             <p:outputLabel for="calFechaTraslado" value="#{label.fecha}: " />
                             <p:datePicker id="calFechaTraslado" value="#{trasladoAlmacenBean.lstRango}" showIcon="true"
                                           maxdate="#{trasladoAlmacenBean.fechaActual}" readonlyInput="true"
