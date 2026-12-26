@@ -1,0 +1,38 @@
+/* Traslado entre almacenes: estilos propios (no depende de PrimeFlex) */
+.trs-page { max-width: 1400px; margin: 0 auto; padding: 16px 20px 28px; box-sizing: border-box; }
+.trs-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.trs-header h2 { margin: 0; font-size: 1.5rem; color: #1f2d3d; }
+.trs-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px 18px; margin-bottom: 16px; }
+.trs-card > h3 { margin: 0 0 12px; font-size: 1.05rem; color: #1f2d3d; display: flex; align-items: center; gap: 8px; }
+.trs-card > h3 i { color: #2196f3; }
+.trs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; align-items: end; }
+.trs-grid.trs-two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.trs-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.trs-field > label, .trs-field > .ui-outputlabel { font-size: .85rem; font-weight: 600; color: #475467; }
+.trs-field .ui-selectonemenu, .trs-field .ui-inputfield, .trs-field .ui-inputtextarea, .trs-field .ui-datepicker { width: 100% !important; box-sizing: border-box; }
+.trs-actions .ui-button { width: 100%; justify-content: center; }
+.trs-arrow { display: none; }
+.trs-card .ui-datatable { margin-top: 14px; }
+.trs-card .ui-datatable thead th { background: #f5f7fa; color: #344054; font-size: .85rem; text-transform: uppercase; letter-spacing: .02em; }
+.trs-card .ui-datatable .ui-datatable-data > tr:nth-child(even) { background: #fafbfc; }
+.trs-card .ui-datatable .ui-inputnumber input { width: 90px; text-align: center; }
+.trs-total { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 1rem; color: #344054; }
+.trs-total .trs-badge { background: #e8f5e9; color: #1b5e20; font-weight: 700; padding: 4px 14px; border-radius: 999px; }
+.trs-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; margin-top: 10px; }
+.trs-footer .ui-button { min-width: 190px; justify-content: center; }
+.trs-warning { padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 12px; }
+.trs-warning.err { background: #fef3f2; color: #b42318; }
+.trs-warning.warn { background: #fffaeb; color: #b54708; }
+.trs-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.trs-page .ui-tabs .ui-tabs-panels { background: transparent; padding: 14px 0 0; border: 0; }
+
+@media (max-width: 768px) {
+    .trs-page { padding: 10px 10px 20px; }
+    .trs-header h2 { font-size: 1.25rem; }
+    .trs-card { padding: 12px; }
+    .trs-footer { grid-template-columns: 1fr; }
+    .trs-footer .ui-button { width: 100%; }
+    .trs-total { justify-content: space-between; }
+    .trs-toolbar { justify-content: stretch; }
+    .trs-card .ui-datatable .ui-inputnumber input { width: 100%; }
+}
